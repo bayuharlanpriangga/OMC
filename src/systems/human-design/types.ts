@@ -57,7 +57,7 @@ export interface HDVariableArrow {
   direction: 'left' | 'right';
 }
 
-import type { HDExtendedVariables } from './variables';
+import type { HDExtendedVariables } from './data/variables';
 
 export interface HumanDesignCalculationResult {
   type: HumanDesignType;

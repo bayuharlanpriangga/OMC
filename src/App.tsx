@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { ThemeProvider, CssBaseline, Box } from '@mui/material';
-import { m3Theme } from './theme/m3Theme';
+import { m3Theme } from './theme/m3-theme';
 import { BirthProfile, CreateBirthProfileDto } from './types/birth-data';
 import { AstrologyChartTypeId, BaseChartResult, GenerationConfig, SystemId } from './types/systems';
 import { BirthDataStorage } from './services/birth-data-storage';
@@ -15,19 +15,19 @@ import { GenerationOrchestrator } from './services/generation-orchestrator';
 import { METAPHYSICAL_SYSTEMS } from './systems/registry';
 
 // Layout & Navigation
-import { Navbar } from './components/layout/Navbar';
+import { Navbar } from './components/Navbar';
 
 // Major Views
-import { HomePage } from './features/home/HomePage';
-import { LibraryPage } from './features/library/LibraryPage';
-import { ResultPageRouter } from './features/results/ResultPageRouter';
-import { GenerationLoadingScreen } from './features/generation/GenerationLoadingScreen';
+import { HomePage } from './home/HomePage';
+import { LibraryPage } from './library/LibraryPage';
+import { ResultPageRouter } from './systems/shared/ResultPageRouter';
+import { GenerationLoadingScreen } from './components/Generation/GenerationLoadingScreen';
 
 // Modals
-import { BirthProfileManagerModal } from './features/birth-data/BirthProfileManagerModal';
-import { GenerationWizardModal } from './features/generation/GenerationWizardModal';
-import { AccountModal } from './features/account/AccountModal';
-import { AuthModal } from './features/auth/AuthModal';
+import { BirthDataModal } from './components/BirthData/BirthDataModal';
+import { GenerateChartModal } from './components/Generation/GenerateChartModal';
+import { AccountModal } from './components/Account/AccountModal';
+import { AuthModal } from './components/AuthModal';
 
 export default function App() {
   // Navigation State
@@ -273,7 +273,7 @@ export default function App() {
         </Box>
 
         {/* Profile Menu -> Birth Data Manager Modal */}
-        <BirthProfileManagerModal
+        <BirthDataModal
           open={birthDataModalOpen}
           onClose={() => setBirthDataModalOpen(false)}
           profiles={profiles}
@@ -284,8 +284,8 @@ export default function App() {
           onResetProfiles={handleResetProfiles}
         />
 
-        {/* Core Multi-System Generation Wizard Modal */}
-        <GenerationWizardModal
+        {/* Core Multi-System Generate Chart Modal */}
+        <GenerateChartModal
           open={generationWizardOpen}
           onClose={() => setGenerationWizardOpen(false)}
           profiles={profiles}

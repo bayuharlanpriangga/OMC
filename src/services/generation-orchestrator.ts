@@ -1,31 +1,22 @@
 import { BirthProfile } from '../types/birth-data';
 import { BaseChartResult, GenerationConfig, SystemValidationResult } from '../types/systems';
 import { validateSystemRequirements } from '../systems/registry';
-import { validateAstrologyChartRequirements } from '../systems/astrology/registry';
-
-// Astrology
-import { calculateNatalChart } from '../systems/astrology/natal/calculator';
-import { calculateDraconicChart } from '../systems/astrology/draconic/calculator';
-import { calculateSolarReturnChart } from '../systems/astrology/solar-return/calculator';
-import { calculateLunarReturnChart } from '../systems/astrology/lunar-return/calculator';
-import { calculateProgressedChart } from '../systems/astrology/progressed/calculator';
-import { mapAstrologyResult } from '../systems/astrology/mapper';
+import {
+  validateAstrologyChartRequirements,
+  calculateNatalChart,
+  calculateDraconicChart,
+  calculateSolarReturnChart,
+  calculateLunarReturnChart,
+  calculateProgressedChart,
+  mapAstrologyResult,
+} from '../systems/astrology';
 
 // Other systems
-import { calculateHumanDesign } from '../systems/human-design/calculator';
-import { mapHumanDesignResult } from '../systems/human-design/mapper';
-
-import { calculateNumerology } from '../systems/numerology/calculator';
-import { mapNumerologyResult } from '../systems/numerology/mapper';
-
-import { calculateBaZi } from '../systems/bazi/calculator';
-import { mapBaZiResult } from '../systems/bazi/mapper';
-
-import { calculateZiWeiDouShu } from '../systems/zi-wei-dou-shu/calculator';
-import { mapZiWeiDouShuResult } from '../systems/zi-wei-dou-shu/mapper';
-
-import { calculateTzolkin } from '../systems/tzolkin/calculator';
-import { mapTzolkinResult } from '../systems/tzolkin/mapper';
+import { calculateHumanDesign, mapHumanDesignResult } from '../systems/human-design';
+import { calculateNumerology, mapNumerologyResult } from '../systems/numerology';
+import { calculateBaZi, mapBaZiResult } from '../systems/bazi';
+import { calculateZiWeiDouShu, mapZiWeiDouShuResult } from '../systems/zi-wei-dou-shu';
+import { calculateTzolkin, mapTzolkinResult } from '../systems/tzolkin';
 
 export class GenerationOrchestrator {
   /**

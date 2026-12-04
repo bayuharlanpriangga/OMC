@@ -5,10 +5,10 @@ import {
   normalizeAngle,
   planetEclipticLongitude,
   zonedCivilTimeToUtc,
-} from '../astrology/natal/calculator';
-import { CHANNELS, GATE_CENTER, MOTOR_CENTERS, longitudeToGate } from './gates';
-import { lookupIncarnationCross } from './crosses';
-import { buildExtendedVariables } from './variables';
+} from '../astrology/calculators/natal/calculator';
+import { CHANNELS, GATE_CENTER, MOTOR_CENTERS, longitudeToGate } from './data/gates';
+import { lookupIncarnationCross } from './data/crosses';
+import { buildExtendedVariables } from './data/variables';
 import {
   HDCenterId,
   HDGateActivation,

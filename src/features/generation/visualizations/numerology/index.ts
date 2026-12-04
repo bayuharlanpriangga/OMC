@@ -1,1 +1,0 @@
-export { NumerologyVisualization } from './NumerologyVisualization';

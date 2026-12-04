@@ -1,1 +1,0 @@
-export { TzolkinVisualization } from './TzolkinVisualization';

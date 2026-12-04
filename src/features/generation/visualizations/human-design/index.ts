@@ -1,1 +1,0 @@
-export { HumanDesignVisualization } from './HumanDesignVisualization';

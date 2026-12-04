@@ -49,7 +49,7 @@ function getSealByNumber(n: number): SolarSeal {
   return SEAL_BY_NUMBER[normalized];
 }
 
-// Antipode: seal directly opposite on the 20-seal wheel (+10).
+// Antipode (challenge): opposite seal on the 20-seal wheel (+10).
 function antipodeSealNumber(n: number): number {
   return ((n - 1 + 10) % 20) + 1;
 }
@@ -59,24 +59,72 @@ function occultSealNumber(n: number): number {
   return 21 - n;
 }
 
-// Analog (support): seal pair sums to 19; Storm (19) and Sun (20) are self-analog.
+// Analog (support): pairs sum to 19 for 1..18, and Storm (19) <-> Sun (20) sum to 39.
 function analogSealNumber(n: number): number {
-  return n <= 18 ? 19 - n : n;
+  return n <= 18 ? 19 - n : 39 - n;
 }
 
-// Hidden Guide: used only for tones 5 and 10, fixed +14 offset on the wheel.
-function hiddenGuideSealNumber(n: number): number {
-  return (((n - 1) + 14) % 20) + 1;
-}
-
-// Guide seal depends on which of the 5 tone-groups the destiny tone falls into.
+/**
+ * Dreamspell Guide Seal: MUST always share the same color family as the Destiny Seal
+ * (offsets are multiples of 4 around the 20-seal wheel):
+ * - Tones 1, 6, 11 (group 1): +0 (same seal)
+ * - Tones 2, 7, 12 (group 2): +12
+ * - Tones 3, 8, 13 (group 3): +4
+ * - Tones 4, 9     (group 4): +16 (-4)
+ * - Tones 5, 10    (group 0): +8
+ */
 function guideSealNumber(sealNumber: number, toneNumber: number): number {
   const group = toneNumber % 5;
-  if (group === 1) return sealNumber; // Tones 1, 6, 11: same as destiny seal
-  if (group === 2) return antipodeSealNumber(sealNumber); // Tones 2, 7, 12
-  if (group === 3) return occultSealNumber(sealNumber); // Tones 3, 8, 13
-  if (group === 4) return analogSealNumber(sealNumber); // Tones 4, 9
-  return hiddenGuideSealNumber(sealNumber); // Tones 5, 10
+  let offset = 0;
+  if (group === 2) offset = 12;
+  else if (group === 3) offset = 4;
+  else if (group === 4) offset = 16;
+  else if (group === 0) offset = 8;
+  return ((sealNumber - 1 + offset) % 20) + 1;
+}
+
+function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+function utcDayNumber(year: number, month: number, day: number): number {
+  return Math.floor(Date.UTC(year, month - 1, day) / 86400000);
+}
+
+/**
+ * Counts Dreamspell days elapsed from anchor (1987-07-26) to (year, month, day),
+ * strictly skipping February 29 (0.0 Hunab Ku) in all leap years.
+ * Births on February 29 map to the same Kin as February 28 per Dreamspell convention.
+ */
+function dreamspellElapsedDays(year: number, month: number, day: number): number {
+  const anchorY = 1987;
+  const anchorM = 7;
+  const anchorD = 26;
+
+  // Feb 29 (0.0 Hunab Ku) shares Feb 28's Kin without advancing the 260-day count.
+  const effDay = month === 2 && day === 29 ? 28 : day;
+
+  const anchorDayNum = utcDayNumber(anchorY, anchorM, anchorD);
+  const targetDayNum = utcDayNumber(year, month, effDay);
+  const rawDiff = targetDayNum - anchorDayNum;
+
+  if (rawDiff === 0) return 0;
+
+  let leapDays = 0;
+  const minDay = Math.min(anchorDayNum, targetDayNum);
+  const maxDay = Math.max(anchorDayNum, targetDayNum);
+  const minYear = Math.min(anchorY, year);
+  const maxYear = Math.max(anchorY, year);
+
+  for (let y = minYear; y <= maxYear; y++) {
+    if (!isLeapYear(y)) continue;
+    const feb29 = utcDayNumber(y, 2, 29);
+    if (feb29 > minDay && feb29 < maxDay) {
+      leapDays += 1;
+    }
+  }
+
+  return rawDiff > 0 ? rawDiff - leapDays : rawDiff + leapDays;
 }
 
 export function calculateTzolkin(
@@ -85,18 +133,12 @@ export function calculateTzolkin(
 ): TzolkinCalculationResult {
   const [year, month, day] = profile.birthDate.split('-').map(Number);
 
-  // Classic Dreamspell correlation: July 26, 1987 = Kin 34 (Galactic Wizard)
-  const baseDate = new Date(1987, 6, 26).getTime();
-  const birthDate = new Date(year, month - 1, day).getTime();
-  const diffDays = Math.floor((birthDate - baseDate) / (1000 * 60 * 60 * 24));
-
-  const kinNumber = ((34 + diffDays) % 260 + 260) % 260 || 260;
+  // Classic Dreamspell correlation: July 26, 1987 = Kin 34 (White Galactic Wizard)
+  const diffDays = dreamspellElapsedDays(year, month, day);
+  const kinNumber = ((34 + diffDays - 1) % 260 + 260) % 260 + 1;
 
   const destinyKin = getKin(kinNumber);
 
-  // Oracle Cross: Guide / Antipode / Analog / Occult are Solar Seal companions
-  // of the destiny seal (no independent tone/Kin number of their own) —
-  // only the Destiny Kin itself carries a Kin number.
   const antipodeSeal = getSealByNumber(antipodeSealNumber(destinyKin.seal.number));
   const analogSeal = getSealByNumber(analogSealNumber(destinyKin.seal.number));
   const occultSeal = getSealByNumber(occultSealNumber(destinyKin.seal.number));
@@ -104,11 +146,17 @@ export function calculateTzolkin(
 
   // Wavespell
   const wavespellDay = ((destinyKin.tone.number - 1) % 13) + 1;
-  const wavespellOriginKin = ((destinyKin.kinNumber - wavespellDay + 1) % 260) || 260;
+  const wavespellOriginKin = ((destinyKin.kinNumber - wavespellDay) % 260 + 260) % 260 + 1;
   const wavespellOrigin = getKin(wavespellOriginKin);
 
   // Castle (5 castles of 52 kins each)
-  const castles = ['Red Castle of Turning', 'White Castle of Crossing', 'Blue Castle of Burning', 'Yellow Castle of Giving', 'Green Central Castle of Enchantment'];
+  const castles = [
+    'Red Castle of Turning',
+    'White Castle of Crossing',
+    'Blue Castle of Burning',
+    'Yellow Castle of Giving',
+    'Green Central Castle of Enchantment',
+  ];
   const castle = castles[Math.floor((kinNumber - 1) / 52)];
 
   return {
@@ -127,7 +175,7 @@ export function calculateTzolkin(
 }
 
 function getKin(kinNumber: number): TzolkinKin {
-  const normKin = ((kinNumber - 1) % 260) + 1;
+  const normKin = ((kinNumber - 1) % 260 + 260) % 260 + 1;
   const toneIndex = (normKin - 1) % 13;
   const sealIndex = normKin % 20;
 

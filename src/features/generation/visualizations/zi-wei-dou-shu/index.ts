@@ -1,1 +1,0 @@
-export { ZiWeiVisualization } from './ZiWeiVisualization';

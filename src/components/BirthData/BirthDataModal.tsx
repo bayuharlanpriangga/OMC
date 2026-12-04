@@ -1,0 +1,358 @@
+import React, { useState } from 'react';
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  Box,
+  Typography,
+  IconButton,
+  Chip,
+  Card,
+  CardContent,
+  Tooltip,
+  useMediaQuery,
+  useTheme,
+} from '@mui/material';
+import { SwipeCarousel } from '../SwipeCarousel';
+import {
+  X,
+  Plus,
+  Edit2,
+  Trash2,
+  Calendar,
+  Clock,
+  MapPin,
+  HelpCircle,
+  CheckCircle2,
+  Users,
+  RotateCcw,
+} from 'lucide-react';
+import { BirthProfile, CreateBirthProfileDto } from '../../types/birth-data';
+import { CreateBirthProfileModal } from './CreateBirthProfileModal';
+
+interface BirthDataModalProps {
+  open: boolean;
+  onClose: () => void;
+  profiles: BirthProfile[];
+  selectedProfileIds: string[];
+  onSelectProfiles: (ids: string[]) => void;
+  onSaveProfile: (dto: CreateBirthProfileDto, editingId?: string) => void;
+  onDeleteProfile: (id: string) => void;
+  onResetProfiles: () => void;
+  isSelectionMode?: boolean; // When triggered as part of the chart generation flow
+  onConfirmSelection?: () => void;
+}
+
+export const BirthDataModal: React.FC<BirthDataModalProps> = ({
+  open,
+  onClose,
+  profiles,
+  selectedProfileIds,
+  onSelectProfiles,
+  onSaveProfile,
+  onDeleteProfile,
+  onResetProfiles,
+  isSelectionMode = false,
+  onConfirmSelection,
+}) => {
+  const [wizardOpen, setWizardOpen] = useState(false);
+  const [editingProfile, setEditingProfile] = useState<BirthProfile | null>(null);
+  const theme = useTheme();
+  const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
+
+  const handleOpenCreateWizard = () => {
+    setEditingProfile(null);
+    setWizardOpen(true);
+  };
+
+  const handleOpenEditWizard = (profile: BirthProfile, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setEditingProfile(profile);
+    setWizardOpen(true);
+  };
+
+  const handleDelete = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (window.confirm('Are you sure you want to remove this birth profile?')) {
+      onDeleteProfile(id);
+    }
+  };
+
+  const handleResetAll = () => {
+    if (window.confirm('Reset semua data profil lahir lokal ke keadaan awal? Profil yang sudah dikustomisasi akan hilang.')) {
+      onResetProfiles();
+    }
+  };
+
+  const renderProfileCard = (profile: BirthProfile) => {
+    return (
+      <Card
+        key={profile.id}
+        sx={{
+          height: '100%',
+          border: '1px solid #1C1C1C',
+          backgroundColor: '#080808',
+          transition: 'all 0.18s ease-in-out',
+          '&:hover': {
+            borderColor: '#333333',
+            backgroundColor: '#0F0F0F',
+          },
+        }}
+      >
+        <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
+              <Box>
+                {/* Profile Name & Relationship Tag */}
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.6 }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 600, color: '#EDF1F7' }}>
+                    {profile.name}
+                  </Typography>
+                  <Chip
+                    label={profile.relationship}
+                    size="small"
+                    sx={{
+                      height: 20,
+                      fontSize: '0.7rem',
+                      backgroundColor: profile.relationship === 'Myself' ? 'rgba(224, 201, 154, 0.15)' : '#1A2338',
+                      color: profile.relationship === 'Myself' ? '#E0C99A' : '#94A3B8',
+                      border: '1px solid',
+                      borderColor: profile.relationship === 'Myself' ? 'rgba(224, 201, 154, 0.3)' : '#283755',
+                    }}
+                  />
+                </Box>
+
+                {/* Date and Time (CRITICAL: displays Unknown explicitly, NEVER 00:00) */}
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2, color: '#94A3B8' }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
+                    <Calendar size={14} />
+                    <Typography variant="body2" sx={{ color: '#D4DCED' }}>
+                      {formatDateDisplay(profile.birthDate)}
+                    </Typography>
+                    <Typography variant="caption" sx={{ color: '#64748B' }}>
+                      ·
+                    </Typography>
+                    <Clock size={14} />
+                    {profile.isTimeUnknown || !profile.birthTime ? (
+                      <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
+                        <Typography variant="body2" sx={{ color: '#FBBF24', fontStyle: 'italic' }}>
+                          Unknown
+                        </Typography>
+                        <Tooltip title="Unknown birth time (null). Not assumed as midnight.">
+                          <HelpCircle size={12} className="text-amber-400" />
+                        </Tooltip>
+                      </Box>
+                    ) : (
+                      <Typography variant="body2" sx={{ color: '#D4DCED', fontFamily: '"JetBrains Mono", monospace' }}>
+                        {profile.birthTime}
+                      </Typography>
+                    )}
+                  </Box>
+
+                  {/* Place and Country */}
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
+                    <MapPin size={14} />
+                    <Typography variant="body2" sx={{ color: '#94A3B8' }}>
+                      {profile.birthPlace}, {profile.country}
+                    </Typography>
+                  </Box>
+                </Box>
+              </Box>
+            </Box>
+
+            {/* Card Actions: Edit, Delete */}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+              <Tooltip title="Edit Profile">
+                <IconButton
+                  size="small"
+                  onClick={(e) => handleOpenEditWizard(profile, e)}
+                  sx={{ color: '#94A3B8', '&:hover': { color: '#EDF1F7', backgroundColor: '#1A2338' } }}
+                >
+                  <Edit2 size={16} />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="Delete Profile">
+                <IconButton
+                  size="small"
+                  onClick={(e) => handleDelete(profile.id, e)}
+                  sx={{ color: '#94A3B8', '&:hover': { color: '#F87171', backgroundColor: 'rgba(248, 113, 113, 0.1)' } }}
+                >
+                  <Trash2 size={16} />
+                </IconButton>
+              </Tooltip>
+            </Box>
+          </Box>
+        </CardContent>
+      </Card>
+    );
+  };
+
+  const formatDateDisplay = (isoDate: string) => {
+    try {
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const date = new Date(y, m - 1, d);
+      return date.toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+    } catch {
+      return isoDate;
+    }
+  };
+
+  return (
+    <>
+      <Dialog
+        open={open}
+        onClose={onClose}
+        maxWidth="md"
+        fullWidth
+        aria-labelledby="birth-data-manager-title"
+      >
+        <DialogTitle
+          id="birth-data-manager-title"
+          component="div"
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            borderBottom: '1px solid #1A1A1A',
+            py: 2.2,
+            px: 3,
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box
+              sx={{
+                width: 36,
+                height: 36,
+                borderRadius: '50%',
+                backgroundColor: 'rgba(224, 201, 154, 0.1)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#E0C99A',
+              }}
+            >
+              <Users size={18} />
+            </Box>
+            <Box>
+              <Typography variant="h6" component="div" sx={{ fontFamily: '"Cinzel", serif', fontWeight: 600, color: '#EDF1F7', lineHeight: 1.1 }}>
+                Birth Data
+              </Typography>
+            </Box>
+          </Box>
+
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Button
+              variant="outlined"
+              size="small"
+              onClick={handleOpenCreateWizard}
+              startIcon={<Plus size={16} />}
+              sx={{
+                borderColor: '#E0C99A',
+                color: '#E0C99A',
+                px: 2,
+                borderRadius: 20,
+                fontSize: '0.8125rem',
+              }}
+            >
+              Create New
+            </Button>
+            <IconButton onClick={onClose} size="small" sx={{ color: '#94A3B8' }} aria-label="Close dialog">
+              <X size={20} />
+            </IconButton>
+          </Box>
+        </DialogTitle>
+
+        <DialogContent sx={{ pt: '24px !important', pb: 3, px: 3, minHeight: isDesktop ? 340 : 'auto' }}>
+          {profiles.length === 0 ? (
+            /* EMPTY STATE AS SPECIFIED IN SPEC */
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                py: { xs: 3, md: 8 },
+                textAlign: 'center',
+              }}
+            >
+              <Users size={40} color="#E0C99A" style={{ marginBottom: 16 }} />
+              <Typography variant="h6" sx={{ fontFamily: '"Cinzel", serif', color: '#EDF1F7', mb: 3 }}>
+                Belum Ada Data Profil
+              </Typography>
+              <Button
+                variant="contained"
+                color="primary"
+                onClick={handleOpenCreateWizard}
+                startIcon={<Plus size={16} />}
+              >
+                Create New Profile
+              </Button>
+            </Box>
+          ) : isDesktop ? (
+            /* PROFILES LIST — desktop: plain vertical list, scrolls with the dialog */
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+              {profiles.map((profile) => renderProfileCard(profile))}
+            </Box>
+          ) : (
+            /* PROFILES LIST — mobile: one card at a time, swipe + dot pagination */
+            <SwipeCarousel
+              itemsCount={profiles.length}
+              itemsPerView={{ xs: 1, md: 1 }}
+              renderItem={(index) => renderProfileCard(profiles[index])}
+            />
+          )}
+        </DialogContent>
+
+        <DialogActions sx={{ px: 3, py: 2, borderTop: '1px solid #1A1A1A', justifyContent: 'space-between' }}>
+          {profiles.length > 0 ? (
+            <Button
+              variant="text"
+              color="error"
+              size="small"
+              onClick={handleResetAll}
+              startIcon={<RotateCcw size={14} />}
+              sx={{ color: '#FCA5A5', fontSize: '0.75rem' }}
+            >
+              Hapus Semua Data Lokal
+            </Button>
+          ) : (
+            <Box />
+          )}
+
+          <Box sx={{ display: 'flex', gap: 1.5 }}>
+            <Button onClick={onClose} sx={{ color: '#94A3B8' }}>
+              Close
+            </Button>
+            {isSelectionMode && (
+              <Button
+                variant="contained"
+                color="primary"
+                disabled={selectedProfileIds.length === 0}
+                onClick={() => {
+                  if (onConfirmSelection) onConfirmSelection();
+                }}
+                startIcon={<CheckCircle2 size={16} />}
+              >
+                Use Selected
+              </Button>
+            )}
+          </Box>
+        </DialogActions>
+      </Dialog>
+
+      {/* 3-Step Create/Edit Birth Profile Modal */}
+      <CreateBirthProfileModal
+        open={wizardOpen}
+        onClose={() => setWizardOpen(false)}
+        onSave={onSaveProfile}
+        initialProfile={editingProfile}
+      />
+    </>
+  );
+};
