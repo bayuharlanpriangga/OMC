@@ -1,7 +1,13 @@
 import React from 'react';
-import { Box, Typography, Button, Chip } from '@mui/material';
-import { ArrowLeft, Sliders, Calendar, Clock, MapPin, Globe } from 'lucide-react';
+import {
+  OriasCard,
+  OriasButton,
+  OriasBadge,
+  OriasAvatar,
+  OriasSvgIcon,
+} from '@bayuharlanpriangga/orias-ui';
 import { BaseChartResult } from '../../types/systems';
+import { askMetaphysicaAi } from '../../components/MetaphysicaAiAssistant';
 
 interface ResultHeaderBannerProps {
   result: BaseChartResult;
@@ -19,153 +25,104 @@ export const ResultHeaderBanner: React.FC<ResultHeaderBannerProps> = ({
   const profile = result.profiles[0];
 
   return (
-    <Box sx={{ mb: 4, display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-      {/* Top Action & Navigation Row */}
-      <Box
-        sx={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 2,
-        }}
-      >
-        <Button
-          onClick={onBackToHome}
-          startIcon={<ArrowLeft size={16} />}
-          sx={{
-            color: '#94A3B8',
-            fontSize: '0.875rem',
-            '&:hover': { color: '#EDF1F7', backgroundColor: 'rgba(224, 201, 154, 0.08)' },
-          }}
-        >
+    <div className="mb-8 space-y-4">
+      {/* Top Action Bar */}
+      <div className="no-print flex flex-wrap items-center justify-between gap-3">
+        <OriasButton variant="outline" size="sm" iconId="chevron-left" onClick={onBackToHome}>
           Kembali ke Beranda
-        </Button>
+        </OriasButton>
 
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
-          <Button
-            variant="outlined"
-            size="small"
-            onClick={onReconfigure}
-            startIcon={<Sliders size={15} />}
-            sx={{
-              borderColor: '#2E3952',
-              color: '#EDF1F7',
-              borderRadius: 20,
-              fontSize: '0.8rem',
-              '&:hover': { borderColor: '#E0C99A', backgroundColor: 'rgba(224, 201, 154, 0.05)' },
-            }}
+        <div className="flex flex-wrap items-center gap-2">
+          <OriasButton
+            variant="primary"
+            size="sm"
+            iconId="spark-prism"
+            onClick={() =>
+              askMetaphysicaAi(
+                `Apa arti dari hasil chart ${result.systemName}${result.chartTypeName ? ` (${result.chartTypeName})` : ''} saya yang sedang tampil ini? Jelaskan poin-poin utamanya secara mudah dipahami.`
+              )
+            }
           >
+            Tanya AI
+          </OriasButton>
+          <OriasButton variant="outline" size="sm" iconId="compass" onClick={onCalculateOtherSystem}>
+            Hitung Sistem Lain
+          </OriasButton>
+          <OriasButton variant="ice" size="sm" iconId="sliders" onClick={onReconfigure}>
             Ubah Parameter
-          </Button>
-        </Box>
-      </Box>
+          </OriasButton>
+        </div>
+      </div>
 
-      {/* Main Title & Profile Metadata Card */}
-      <Box
-        sx={{
-          p: { xs: 2.5, md: 3 },
-          borderRadius: 3,
-          backgroundColor: '#080808',
-          border: '1px solid #1C1C1C',
-          display: 'flex',
-          flexDirection: { xs: 'column', md: 'row' },
-          justifyContent: 'space-between',
-          alignItems: { xs: 'flex-start', md: 'center' },
-          gap: 2.5,
-        }}
-      >
-        <Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mb: 1 }}>
-            <Typography
-              variant="h4"
-              component="h1"
-              sx={{
-                fontFamily: '"Cinzel", serif',
-                fontWeight: 700,
-                fontSize: { xs: '1.5rem', md: '1.875rem' },
-                color: '#EDF1F7',
-                letterSpacing: '0.04em',
-              }}
-            >
-              {result.systemName}
-            </Typography>
+      {/* Main Title & Profile Metadata Hero */}
+      <OriasCard sparkle className="p-6 sm:p-7">
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1
+                className="font-display text-2xl font-bold tracking-tight text-[#1A1429] sm:text-3xl"
+                style={{ textWrap: 'balance' }}
+              >
+                {result.systemName}
+              </h1>
+              {result.chartTypeName && (
+                <OriasBadge tone="prism" size="sm" sparkle>
+                  {result.chartTypeName}
+                </OriasBadge>
+              )}
+            </div>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#545A6E]">
+              Kalkulasi matriks kosmik dan arketipe metafisik berdasarkan data astronomis serta
+              tradisi klasik.
+            </p>
+          </div>
 
-            {result.chartTypeName && (
-              <Chip
-                label={result.chartTypeName}
-                size="small"
-                sx={{
-                  backgroundColor: 'rgba(224, 201, 154, 0.12)',
-                  color: '#E0C99A',
-                  border: '1px solid rgba(224, 201, 154, 0.3)',
-                  fontWeight: 600,
-                  fontSize: '0.75rem',
-                }}
-              />
-            )}
-          </Box>
-
-          <Typography variant="body2" sx={{ color: '#94A3B8' }}>
-            Kalkulasi matriks kosmik dan arketipe metafisik berdasarkan data astronomis &amp; tradisi klasik.
-          </Typography>
-        </Box>
-
-        {/* Profile Card */}
-        {profile && (
-          <Box
-            sx={{
-              p: 2,
-              borderRadius: 2.5,
-              backgroundColor: '#000000',
-              border: '1px solid #222222',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 1,
-              minWidth: { xs: '100%', md: 300 },
-            }}
-          >
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#EDF1F7' }}>
-                {profile.name}
-              </Typography>
-              <Chip
-                label={profile.relationship}
-                size="small"
-                sx={{ height: 20, fontSize: '0.65rem', backgroundColor: '#182033', color: '#CBD5E1' }}
-              />
-            </Box>
-
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, fontSize: '0.75rem', color: '#94A3B8' }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.7 }}>
-                <Calendar size={13} className="text-amber-400" />
-                <span>{profile.birthDate}</span>
-              </Box>
-
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.7 }}>
-                <Clock size={13} className="text-amber-400" />
-                {profile.isTimeUnknown ? (
-                  <span style={{ color: '#F59E0B', fontWeight: 600 }}>Waktu Tidak Diketahui</span>
-                ) : (
-                  <span>{profile.birthTime || '12:00'}</span>
-                )}
-              </Box>
-            </Box>
-
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, fontSize: '0.75rem', color: '#94A3B8' }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.7 }}>
-                <MapPin size={13} className="text-emerald-400" />
-                <span>{profile.birthPlace}, {profile.country}</span>
-              </Box>
-
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.7 }}>
-                <Globe size={13} className="text-slate-400" />
-                <span>{profile.timezone}</span>
-              </Box>
-            </Box>
-          </Box>
-        )}
-      </Box>
-    </Box>
+          {profile && (
+            <div className="w-full rounded-2xl border border-[#D4DBE6] bg-[#F4F5F8]/85 p-4 lg:w-auto lg:min-w-[320px]">
+              <div className="flex items-center gap-3">
+                <OriasAvatar name={profile.name} size="sm" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="truncate font-display text-sm font-bold text-[#1A1429]">
+                      {profile.name}
+                    </span>
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5227CC]">
+                      · {profile.relationship}
+                    </span>
+                  </div>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs tabular-nums text-[#545A6E]">
+                    <span className="inline-flex items-center gap-1 text-[#1A1429]">
+                      <OriasSvgIcon id="calendar" size={13} variant="duotone-purple" />
+                      {profile.birthDate}
+                    </span>
+                    <span className="text-[#94A3B8]">·</span>
+                    <span className="inline-flex items-center gap-1">
+                      <OriasSvgIcon id="clock" size={13} variant="duotone-ice" />
+                      {profile.isTimeUnknown || !profile.birthTime ? (
+                        <span className="font-semibold italic text-[#B45309]">
+                          Waktu Tidak Diketahui
+                        </span>
+                      ) : (
+                        <span className="font-mono font-semibold text-[#1A1429]">
+                          {profile.birthTime}
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#545A6E]">
+                    <span className="inline-flex items-center gap-1">
+                      <OriasSvgIcon id="compass" size={13} variant="duotone-purple" />
+                      {profile.birthPlace}, {profile.country}
+                    </span>
+                    <span className="text-[#94A3B8]">·</span>
+                    <span>{profile.timezone}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </OriasCard>
+    </div>
   );
 };

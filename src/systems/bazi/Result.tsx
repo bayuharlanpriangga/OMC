@@ -1,11 +1,48 @@
 import React from 'react';
-import {
-  Box,
-  Typography,
-  LinearProgress,
-} from '@mui/material';
+import { OriasCard, OriasProgress, OriasBadge } from '@bayuharlanpriangga/orias-ui';
 import { BaZiCalculationResult, BaZiPillar, WuXingElement } from './types';
 import { ResultLayout, SystemResultPageProps } from '../shared/ResultLayout';
+
+const WU_XING_THEME: Record<
+  WuXingElement,
+  {
+    box: string;
+    hanzi: string;
+    label: string;
+    progressTone: 'prism' | 'royal' | 'ice' | 'citrine';
+  }
+> = {
+  Wood: {
+    box: 'border-emerald-200/90 bg-emerald-50/85',
+    hanzi: 'text-emerald-800',
+    label: 'text-emerald-700',
+    progressTone: 'ice',
+  },
+  Fire: {
+    box: 'border-rose-200/90 bg-rose-50/85',
+    hanzi: 'text-rose-800',
+    label: 'text-rose-700',
+    progressTone: 'prism',
+  },
+  Earth: {
+    box: 'border-[#FFE678] bg-[#FFF8D4]/85',
+    hanzi: 'text-[#92400E]',
+    label: 'text-[#B45309]',
+    progressTone: 'citrine',
+  },
+  Metal: {
+    box: 'border-[#D4DBE6] bg-[#F4F5F8]',
+    hanzi: 'text-[#1A1429]',
+    label: 'text-[#545A6E]',
+    progressTone: 'royal',
+  },
+  Water: {
+    box: 'border-[#93D2FF] bg-[#E5F4FF]/85',
+    hanzi: 'text-[#0A549E]',
+    label: 'text-[#0A549E]',
+    progressTone: 'ice',
+  },
+};
 
 export const BaZiResult: React.FC<SystemResultPageProps<BaZiCalculationResult>> = ({
   result,
@@ -15,78 +52,76 @@ export const BaZiResult: React.FC<SystemResultPageProps<BaZiCalculationResult>> 
   onNavigateToLibrary,
 }) => {
   const { data } = result;
-  const { pillars, dayMaster, dayMasterStrength, elementPercentages, favorableElements, unfavorableElements } = data;
-
-  const elementTheme: Record<WuXingElement, { color: string; bg: string; border: string }> = {
-    Wood: { color: '#86EFAC', bg: 'rgba(34, 197, 94, 0.12)', border: 'rgba(34, 197, 94, 0.3)' },
-    Fire: { color: '#FCA5A5', bg: 'rgba(239, 68, 68, 0.12)', border: 'rgba(239, 68, 68, 0.3)' },
-    Earth: { color: '#FDE68A', bg: 'rgba(234, 179, 8, 0.12)', border: 'rgba(234, 179, 8, 0.3)' },
-    Metal: { color: '#CBD5E1', bg: 'rgba(148, 163, 184, 0.12)', border: 'rgba(148, 163, 184, 0.3)' },
-    Water: { color: '#93C5FD', bg: 'rgba(59, 130, 246, 0.12)', border: 'rgba(59, 130, 246, 0.3)' },
-  };
+  const {
+    pillars,
+    dayMaster,
+    dayMasterStrength,
+    elementPercentages,
+    favorableElements,
+    unfavorableElements,
+  } = data;
 
   const renderPillarCard = (pillar: BaZiPillar, isDayMasterPillar = false) => {
     if (pillar.isUnknown) {
       return (
-        <Box sx={{ textAlign: 'center', pt: 2 }}>
-          <Typography variant="caption" sx={{ color: '#94A3B8', textTransform: 'uppercase' }}>
+        <OriasCard className="flex flex-col items-center justify-center p-5 text-center">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#545A6E]">
             {pillar.title}
-          </Typography>
-          <Box sx={{ py: 4 }}>
-            <Typography variant="body2" sx={{ color: '#FBBF24', fontStyle: 'italic' }}>
-              Birth Time Unknown
-            </Typography>
-            <Typography variant="caption" sx={{ color: '#64748B', display: 'block', mt: 0.5 }}>
-              Hour pillar requires precise time
-            </Typography>
-          </Box>
-        </Box>
+          </p>
+          <p className="mt-6 text-sm font-semibold italic text-[#B45309]">Birth Time Unknown</p>
+          <p className="mt-1 text-xs text-[#545A6E]">Hour pillar requires precise time</p>
+        </OriasCard>
       );
     }
 
     const stem = pillar.heavenlyStem!;
     const branch = pillar.earthlyBranch!;
-    const stemStyle = elementTheme[stem.element];
-    const branchStyle = elementTheme[branch.element];
+    const stemStyle = WU_XING_THEME[stem.element];
+    const branchStyle = WU_XING_THEME[branch.element];
 
     return (
-      <Box
-        sx={{
-          textAlign: 'center',
-          pt: 2,
-          borderTop: isDayMasterPillar ? '2px solid #E0C99A' : '2px solid transparent',
-        }}
+      <OriasCard
+        selected={isDayMasterPillar}
+        sparkle={isDayMasterPillar}
+        className="flex flex-col gap-3 p-5 text-center"
       >
-        <Typography variant="caption" sx={{ color: isDayMasterPillar ? '#E0C99A' : '#94A3B8', textTransform: 'uppercase', fontWeight: 600 }}>
-          {pillar.title} {isDayMasterPillar ? '(Self)' : ''}
-        </Typography>
+        <div className="flex items-center justify-center gap-1.5">
+          <p
+            className={`text-[11px] font-bold uppercase tracking-wider ${
+              isDayMasterPillar ? 'text-[#5227CC]' : 'text-[#545A6E]'
+            }`}
+          >
+            {pillar.title}
+          </p>
+          {isDayMasterPillar && (
+            <OriasBadge tone="amethyst" size="sm">
+              Self
+            </OriasBadge>
+          )}
+        </div>
 
         {/* Heavenly Stem */}
-        <Box sx={{ my: 1.5, p: 1.5, borderRadius: 2, backgroundColor: stemStyle.bg, border: `1px solid ${stemStyle.border}` }}>
-          <Typography variant="caption" sx={{ color: '#94A3B8', display: 'block' }}>
-            {stem.tenGod}
-          </Typography>
-          <Typography variant="h3" sx={{ color: stemStyle.color, fontFamily: '"Cinzel", serif', my: 0.5, fontWeight: 700 }}>
+        <div className={`rounded-2xl border p-4 ${stemStyle.box}`}>
+          <p className="text-[11px] font-semibold text-[#545A6E]">{stem.tenGod}</p>
+          <p className={`my-1.5 font-display text-4xl font-bold leading-none ${stemStyle.hanzi}`}>
             {stem.chinese}
-          </Typography>
-          <Typography variant="body2" sx={{ color: '#EDF1F7', fontWeight: 600 }}>
+          </p>
+          <p className="text-xs font-bold text-[#1A1429]">
             {stem.name} ({stem.yinYang} {stem.element})
-          </Typography>
-        </Box>
+          </p>
+        </div>
 
         {/* Earthly Branch */}
-        <Box sx={{ p: 1.5, borderRadius: 2, backgroundColor: branchStyle.bg, border: `1px solid ${branchStyle.border}` }}>
-          <Typography variant="h3" sx={{ color: branchStyle.color, fontFamily: '"Cinzel", serif', my: 0.5, fontWeight: 700 }}>
+        <div className={`rounded-2xl border p-4 ${branchStyle.box}`}>
+          <p className={`my-1.5 font-display text-4xl font-bold leading-none ${branchStyle.hanzi}`}>
             {branch.chinese}
-          </Typography>
-          <Typography variant="body2" sx={{ color: '#EDF1F7', fontWeight: 600 }}>
+          </p>
+          <p className="text-xs font-bold text-[#1A1429]">
             {branch.name} ({branch.zodiacAnimal})
-          </Typography>
-          <Typography variant="caption" sx={{ color: '#94A3B8', display: 'block', mt: 0.5 }}>
-            {branch.element} Branch
-          </Typography>
-        </Box>
-      </Box>
+          </p>
+          <p className="mt-0.5 text-[11px] font-medium text-[#545A6E]">{branch.element} Branch</p>
+        </div>
+      </OriasCard>
     );
   };
 
@@ -95,19 +130,6 @@ export const BaZiResult: React.FC<SystemResultPageProps<BaZiCalculationResult>> 
       systemId="bazi"
       result={result}
       backdropSrc="/backgrounds/bazi-bg.webp"
-      watermark={
-        <Box
-          sx={{
-            position: 'absolute',
-            top: 60,
-            left: 40,
-            width: 450,
-            height: 450,
-            border: '1px solid rgba(251, 146, 60, 0.03)',
-            pointerEvents: 'none',
-          }}
-        />
-      }
       libraryTitle="Pelajari Lebih Lanjut di Library BaZi"
       libraryDescription="Pelajari Empat Pilar Takdir (Four Pillars), 10 Batang Langit, 12 Cabang Bumi, dan Keseimbangan Lima Elemen (Wu Xing)."
       libraryButtonLabel="Buka Codex BaZi"
@@ -116,126 +138,92 @@ export const BaZiResult: React.FC<SystemResultPageProps<BaZiCalculationResult>> 
       onCalculateOtherSystem={onCalculateOtherSystem}
       onNavigateToLibrary={onNavigateToLibrary}
     >
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3.5 }}>
-        {/* Day Master Highlight Banner */}
-        <Box sx={{ pb: 3, borderBottom: '1px solid #1E283D' }}>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
-            <Box>
-              <Typography variant="caption" sx={{ color: '#E0C99A', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>
-                Day Master Sovereign Spirit (Ri Zhu)
-              </Typography>
-              <Typography variant="h5" sx={{ color: '#EDF1F7', fontFamily: '"Cinzel", serif', mt: 0.5, fontWeight: 700 }}>
-                {dayMaster.name} ({dayMaster.chinese}) — {dayMaster.yinYang} {dayMaster.element}
-              </Typography>
-              <Typography variant="body2" sx={{ color: '#94A3B8', mt: 0.3 }}>
-                Elemental Constitution: <strong className="text-amber-300">{dayMasterStrength}</strong> Day Master
-              </Typography>
-            </Box>
+      {/* Day Master Sovereign Spirit Highlight */}
+      <OriasCard selected sparkle className="p-6 sm:p-7">
+        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">
+              Day Master Sovereign Spirit (Ri Zhu)
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-bold text-[#1A1429]">
+              {dayMaster.name} ({dayMaster.chinese}) — {dayMaster.yinYang} {dayMaster.element}
+            </h2>
+            <p className="mt-1.5 text-sm text-[#545A6E]">
+              Elemental Constitution:{' '}
+              <strong className="font-semibold text-[#5227CC]">{dayMasterStrength}</strong> Day
+              Master
+            </p>
+          </div>
 
-            <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
-              <Box sx={{ pl: 0, pr: 2.5, borderRight: '1px solid #1E283D' }}>
-                <Typography variant="caption" sx={{ color: '#34D399', display: 'block', fontWeight: 600 }}>
-                  Favorable Elements
-                </Typography>
-                <Typography variant="body2" sx={{ color: '#EDF1F7', fontWeight: 600 }}>
-                  {favorableElements.join(', ')}
-                </Typography>
-              </Box>
-              <Box sx={{ pl: 2.5, pr: 0 }}>
-                <Typography variant="caption" sx={{ color: '#F87171', display: 'block', fontWeight: 600 }}>
-                  Unfavorable Elements
-                </Typography>
-                <Typography variant="body2" sx={{ color: '#EDF1F7', fontWeight: 600 }}>
-                  {unfavorableElements.join(', ')}
-                </Typography>
-              </Box>
-            </Box>
-          </Box>
-        </Box>
+          <div className="grid grid-cols-2 gap-4 rounded-2xl border border-[#D4DBE6] bg-[#F4F5F8]/85 p-4">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                Favorable
+              </p>
+              <p className="mt-1 text-sm font-semibold text-[#1A1429]">
+                {favorableElements.join(', ')}
+              </p>
+            </div>
+            <div className="border-l border-[#D4DBE6] pl-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-rose-700">
+                Unfavorable
+              </p>
+              <p className="mt-1 text-sm font-semibold text-[#1A1429]">
+                {unfavorableElements.join(', ')}
+              </p>
+            </div>
+          </div>
+        </div>
+      </OriasCard>
 
-        {/* The Four Pillars Row */}
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', sm: 'repeat(4, 1fr)' },
-            '& > *': {
-              borderBottom: { xs: '1px solid #1E283D', sm: 'none' },
-              borderRight: { xs: 'none', sm: '1px solid #1E283D' },
-              pb: { xs: 2, sm: 0 },
-              px: { xs: 0, sm: 2 },
-            },
-            '& > *:first-of-type': { pl: 0 },
-            '& > *:last-child': { borderBottom: 'none', borderRight: 'none', pr: 0 },
-          }}
-        >
-          {renderPillarCard(pillars.year)}
-          {renderPillarCard(pillars.month)}
-          {renderPillarCard(pillars.day, true)}
-          {renderPillarCard(pillars.hour)}
-        </Box>
+      {/* Four Pillars Grid */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {renderPillarCard(pillars.year)}
+        {renderPillarCard(pillars.month)}
+        {renderPillarCard(pillars.day, true)}
+        {renderPillarCard(pillars.hour)}
+      </div>
 
-        {/* Five Elements Distribution */}
-        <Box sx={{ pt: 3, borderTop: '1px solid #1E283D' }}>
-          <Typography variant="subtitle2" sx={{ color: '#E0C99A', mb: 2, fontFamily: '"Cinzel", serif' }}>
-            Five Elements (Wu Xing) Balance
-          </Typography>
+      {/* Five Elements (Wu Xing) Balance */}
+      <OriasCard className="p-6">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">Wu Xing</p>
+        <h2 className="mt-0.5 font-display text-lg font-bold text-[#1A1429]">
+          Five Elements Balance
+        </h2>
 
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            {(['Wood', 'Fire', 'Earth', 'Metal', 'Water'] as WuXingElement[]).map((elem) => {
-              const pct = elementPercentages[elem];
-              const theme = elementTheme[elem];
-              return (
-                <Box key={elem}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                    <Typography variant="body2" sx={{ color: theme.color, fontWeight: 600 }}>
-                      {elem} Element
-                    </Typography>
-                    <Typography variant="body2" sx={{ color: '#94A3B8', fontFamily: '"JetBrains Mono", monospace' }}>
-                      {pct}%
-                    </Typography>
-                  </Box>
-                  <LinearProgress
-                    variant="determinate"
-                    value={pct}
-                    sx={{
-                      height: 8,
-                      borderRadius: 4,
-                      backgroundColor: '#161D2B',
-                      '& .MuiLinearProgress-bar': {
-                        backgroundColor: theme.color,
-                        borderRadius: 4,
-                      },
-                    }}
-                  />
-                </Box>
-              );
-            })}
-          </Box>
-        </Box>
+        <div className="mt-5 space-y-4">
+          {(['Wood', 'Fire', 'Earth', 'Metal', 'Water'] as WuXingElement[]).map((elem) => {
+            const pct = elementPercentages[elem];
+            const theme = WU_XING_THEME[elem];
+            return (
+              <OriasProgress
+                key={elem}
+                value={pct}
+                label={`${elem} Element`}
+                statusText={`${pct}%`}
+                tone={theme.progressTone}
+                size="md"
+              />
+            );
+          })}
+        </div>
+      </OriasCard>
 
-        {/* Interpretations */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', borderTop: '1px solid #1E283D' }}>
-          <Typography variant="h6" sx={{ fontFamily: '"Cinzel", serif', color: '#EDF1F7', pt: 3 }}>
-            Classical BaZi Readings
-          </Typography>
+      {/* Interpretations */}
+      <div className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A1429]">Classical BaZi Readings</h2>
+        <div className="grid grid-cols-1 gap-4">
           {result.interpretations.map((sec, idx) => (
-            <Box
-              key={idx}
-              sx={{ py: 3, borderBottom: idx === result.interpretations.length - 1 ? 'none' : '1px solid #1E283D' }}
-            >
-              <Typography variant="caption" sx={{ color: '#E0C99A', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, display: 'block', mb: 0.5 }}>
+            <OriasCard key={idx} className="p-6">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">
                 {sec.category}
-              </Typography>
-              <Typography variant="h6" sx={{ color: '#EDF1F7', mb: 1, fontFamily: '"Cinzel", serif' }}>
-                {sec.title}
-              </Typography>
-              <Typography variant="body1" sx={{ color: '#D4DCED', mb: 1.5 }}>
-                {sec.content}
-              </Typography>
-            </Box>
+              </span>
+              <h3 className="mt-1 font-display text-lg font-bold text-[#1A1429]">{sec.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#545A6E]">{sec.content}</p>
+            </OriasCard>
           ))}
-        </Box>
-      </Box>
+        </div>
+      </div>
     </ResultLayout>
   );
 };

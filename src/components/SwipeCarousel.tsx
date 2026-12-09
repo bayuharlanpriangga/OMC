@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Box, useMediaQuery, useTheme } from '@mui/material';
 
 interface SwipeCarouselProps {
   itemsCount: number;
@@ -11,14 +10,6 @@ interface SwipeCarouselProps {
   maxDots?: number;
 }
 
-/**
- * Horizontal, touch-swipeable carousel with native scroll-snap (so it always
- * settles fully on a card, never a free/partial horizontal scroll) and a
- * dot-pagination indicator underneath instead of a visible scrollbar. When
- * there are more pages than `maxDots`, the hidden pages on either side
- * collapse into a "+N" counter that slides to whichever side the user has
- * scrolled past.
- */
 export const SwipeCarousel: React.FC<SwipeCarouselProps> = ({
   itemsCount,
   renderItem,
@@ -26,8 +17,18 @@ export const SwipeCarousel: React.FC<SwipeCarouselProps> = ({
   gap = 16,
   maxDots = 4,
 }) => {
-  const theme = useTheme();
-  const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
   const perView = Math.max(1, isDesktop ? itemsPerView.md : itemsPerView.xs);
   const totalPages = Math.max(1, Math.ceil(itemsCount / perView));
 
@@ -58,17 +59,12 @@ export const SwipeCarousel: React.FC<SwipeCarouselProps> = ({
     setPage((prev) => (prev === newPage ? prev : newPage));
   }, [totalPages]);
 
-  // Don't strand the view on a page that no longer exists after the item
-  // count or breakpoint (itemsPerView) changes.
   useEffect(() => {
     setPage(0);
     const el = containerRef.current;
     if (el) el.scrollTo({ left: 0 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [itemsCount, perView]);
 
-  // Windowed pagination: at most `maxDots` slots. Overflow on either side
-  // collapses into a "+N" badge, which slides across as `page` changes.
   let windowStart = 0;
   let windowEnd = totalPages - 1;
   let leftOverflow = 0;
@@ -90,97 +86,65 @@ export const SwipeCarousel: React.FC<SwipeCarouselProps> = ({
   }
 
   return (
-    <Box sx={{ width: '100%' }}>
-      <Box
+    <div className="w-full">
+      <div
         ref={containerRef}
         onScroll={handleScroll}
-        sx={{
-          display: 'flex',
-          width: '100%',
-          boxSizing: 'border-box',
-          overflowX: 'auto',
-          scrollSnapType: 'x mandatory',
-          scrollPaddingLeft: 0,
-          WebkitOverflowScrolling: 'touch',
-          gap: `${gap}px`,
-          scrollbarWidth: 'none',
-          msOverflowStyle: 'none',
-          '&::-webkit-scrollbar': { display: 'none' },
-        }}
+        className="flex w-full overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-1"
+        style={{ gap: `${gap}px` }}
       >
         {Array.from({ length: itemsCount }).map((_, i) => (
-          <Box
+          <div
             key={i}
-            sx={{
+            className="min-w-0 snap-start snap-always"
+            style={{
               flex: `0 0 calc(${100 / perView}% - ${(gap * (perView - 1)) / perView}px)`,
-              minWidth: 0,
-              boxSizing: 'border-box',
-              scrollSnapAlign: 'start',
-              scrollSnapStop: 'always',
-              '& > *': { width: '100%' },
             }}
           >
             {renderItem(i)}
-          </Box>
+          </div>
         ))}
-      </Box>
+      </div>
 
       {totalPages > 1 && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 0.75, mt: 2 }}>
+        <div className="flex justify-center items-center gap-2 mt-4">
           {leftOverflow > 0 && (
-            <Box
+            <button
+              type="button"
               onClick={() => scrollToPage(windowStart - 1)}
-              sx={{
-                cursor: 'pointer',
-                fontSize: '0.65rem',
-                fontWeight: 600,
-                color: '#94A3B8',
-                px: 0.5,
-                minWidth: 20,
-                textAlign: 'center',
-                userSelect: 'none',
-              }}
+              className="cursor-pointer text-[11px] font-semibold text-[#545A6E] hover:text-[#5227CC] px-1 min-w-[20px] text-center select-none"
             >
               +{leftOverflow}
-            </Box>
+            </button>
           )}
           {Array.from({ length: windowEnd - windowStart + 1 }).map((_, i) => {
             const pageIndex = windowStart + i;
             const active = pageIndex === page;
             return (
-              <Box
+              <button
+                type="button"
                 key={pageIndex}
+                aria-label={`Halaman ${pageIndex + 1}`}
                 onClick={() => scrollToPage(pageIndex)}
-                sx={{
-                  width: active ? 18 : 7,
-                  height: 7,
-                  borderRadius: 4,
-                  backgroundColor: active ? '#E0C99A' : '#3A3A3A',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s ease',
-                }}
+                className={`h-2 rounded-full cursor-pointer transition-all duration-200 ${
+                  active
+                    ? 'w-5 bg-gradient-to-r from-[#5227CC] via-[#49A6F2] to-[#FFD426] shadow-sm'
+                    : 'w-2 bg-[#D4DBE6] hover:bg-[#93D2FF]'
+                }`}
               />
             );
           })}
           {rightOverflow > 0 && (
-            <Box
+            <button
+              type="button"
               onClick={() => scrollToPage(windowEnd + 1)}
-              sx={{
-                cursor: 'pointer',
-                fontSize: '0.65rem',
-                fontWeight: 600,
-                color: '#94A3B8',
-                px: 0.5,
-                minWidth: 20,
-                textAlign: 'center',
-                userSelect: 'none',
-              }}
+              className="cursor-pointer text-[11px] font-semibold text-[#545A6E] hover:text-[#5227CC] px-1 min-w-[20px] text-center select-none"
             >
               +{rightOverflow}
-            </Box>
+            </button>
           )}
-        </Box>
+        </div>
       )}
-    </Box>
+    </div>
   );
 };

@@ -1,19 +1,12 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Box,
-  Container,
-  Typography,
-  Tabs,
-  Tab,
-  TextField,
-  Chip,
-  Button,
-  InputAdornment,
-  MenuItem,
-  Select,
-  FormControl,
-} from '@mui/material';
-import { BookOpen, Search } from 'lucide-react';
+  OriasDropDown,
+  OriasEmptyState,
+  OriasMagicTabs,
+  OriasPageStage,
+  OriasSearchBar,
+  OriasTabs,
+} from '@bayuharlanpriangga/orias-ui';
 import { LibraryArticle } from '../types/library';
 import { LIBRARY_ARTICLES } from './data';
 import { SystemId } from '../types/systems';
@@ -42,63 +35,78 @@ const SUB_TOPICS_BY_SYSTEM: Partial<Record<SystemId, SubTopicDef[]>> = {
   ],
 };
 
-const ASPECT_GROUP_OPTIONS: Array<{ id: string; label: string }> = [
-  { id: 'all', label: 'All Aspects' },
-  { id: 'Conjunction', label: 'Conjunction (0°)' },
-  { id: 'Sextile', label: 'Sextile (60°)' },
-  { id: 'Square', label: 'Square (90°)' },
-  { id: 'Trine', label: 'Trine (120°)' },
-  { id: 'Opposition', label: 'Opposition (180°)' },
+const ASPECT_GROUP_OPTIONS: Array<{ value: string; label: string; swatch?: string }> = [
+  { value: 'all', label: 'All Aspects', swatch: '#5227CC' },
+  { value: 'Conjunction', label: 'Conjunction (0°)', swatch: '#FFD426' },
+  { value: 'Sextile', label: 'Sextile (60°)', swatch: '#49A6F2' },
+  { value: 'Square', label: 'Square (90°)', swatch: '#E11D48' },
+  { value: 'Trine', label: 'Trine (120°)', swatch: '#10B981' },
+  { value: 'Opposition', label: 'Opposition (180°)', swatch: '#F97316' },
+];
+
+const CATEGORIES: ReadonlyArray<{ id: SystemId; label: string }> = [
+  { id: 'astrology', label: 'Astrology' },
+  { id: 'human-design', label: 'Human Design' },
+  { id: 'numerology', label: 'Numerology' },
+  { id: 'bazi', label: 'BaZi' },
+  { id: 'zi-wei-dou-shu', label: 'Zi Wei Dou Shu' },
+  { id: 'tzolkin', label: 'Tzolkin' },
 ];
 
 export const LibraryPage: React.FC<LibraryPageProps> = ({
   initialCategory = 'astrology',
   onStartCalculationForSystem,
 }) => {
-  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory || 'astrology');
+  const [selectedCategory, setSelectedCategory] = useState<SystemId>(initialCategory || 'astrology');
   const [selectedTopic, setSelectedTopic] = useState<string>('all');
   const [selectedAspectGroup, setSelectedAspectGroup] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [readingArticle, setReadingArticle] = useState<LibraryArticle | null>(null);
   const readerRef = useRef<HTMLDivElement | null>(null);
 
-  const categories = [
-    { id: 'astrology', label: 'Astrology' },
-    { id: 'human-design', label: 'Human Design' },
-    { id: 'numerology', label: 'Numerology' },
-    { id: 'bazi', label: 'BaZi' },
-    { id: 'zi-wei-dou-shu', label: 'Zi Wei Dou Shu' },
-    { id: 'tzolkin', label: 'Tzolkin' },
-  ];
+  useEffect(() => {
+    if (initialCategory) {
+      setSelectedCategory(initialCategory);
+      setSelectedTopic('all');
+      setSelectedAspectGroup('all');
+    }
+  }, [initialCategory]);
 
-  const availableSubTopics = SUB_TOPICS_BY_SYSTEM[selectedCategory as SystemId] || null;
+  const availableSubTopics = SUB_TOPICS_BY_SYSTEM[selectedCategory] || null;
   const showAspectFilter = selectedCategory === 'astrology' && selectedTopic === 'aspects';
 
-  const topicCounts = useMemo(() => {
-    if (!availableSubTopics) return new Map<string, number>();
-    const map = new Map<string, number>();
+  const subTopicTabs = useMemo(() => {
+    if (!availableSubTopics) return [];
     const systemItems = LIBRARY_ARTICLES.filter((a) => a.category === selectedCategory);
-    map.set('all', systemItems.length);
-    for (const st of availableSubTopics) {
-      if (st.id === 'all') continue;
-      map.set(st.id, systemItems.filter((a) => a.topic === st.id).length);
-    }
-    return map;
+    return availableSubTopics.map((st) => {
+      const count =
+        st.id === 'all'
+          ? systemItems.length
+          : systemItems.filter((a) => a.topic === st.id).length;
+      return {
+        id: st.id,
+        label: `${st.label} (${count})`,
+      };
+    });
   }, [availableSubTopics, selectedCategory]);
 
   const filteredArticles = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
     return LIBRARY_ARTICLES.filter((article) => {
-      const matchesCategory = selectedCategory === 'all' || article.category === selectedCategory;
+      const matchesCategory = q.length > 0 || article.category === selectedCategory;
       const matchesTopic =
-        !availableSubTopics || selectedTopic === 'all' || article.topic === selectedTopic;
+        q.length > 0 || !availableSubTopics || selectedTopic === 'all' || article.topic === selectedTopic;
       const matchesSubGroup =
-        !showAspectFilter || selectedAspectGroup === 'all' || article.subGroup === selectedAspectGroup;
+        q.length > 0 ||
+        !showAspectFilter ||
+        selectedAspectGroup === 'all' ||
+        article.subGroup === selectedAspectGroup;
       const matchesSearch =
         !q ||
         article.title.toLowerCase().includes(q) ||
         article.subtitle.toLowerCase().includes(q) ||
         article.summary.toLowerCase().includes(q) ||
+        article.categoryName.toLowerCase().includes(q) ||
         article.tags.some((t) => t.toLowerCase().includes(q));
 
       return matchesCategory && matchesTopic && matchesSubGroup && matchesSearch;
@@ -109,10 +117,10 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
     if (!showAspectFilter || selectedAspectGroup !== 'all' || searchQuery.trim()) {
       return null;
     }
-    return ASPECT_GROUP_OPTIONS.filter((opt) => opt.id !== 'all')
+    return ASPECT_GROUP_OPTIONS.filter((opt) => opt.value !== 'all')
       .map((opt) => ({
         group: opt,
-        items: filteredArticles.filter((a) => a.subGroup === opt.id),
+        items: filteredArticles.filter((a) => a.subGroup === opt.value),
       }))
       .filter((sec) => sec.items.length > 0);
   }, [filteredArticles, searchQuery, selectedAspectGroup, showAspectFilter]);
@@ -128,304 +136,150 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
     setReadingArticle(null);
   };
 
+  const handleResetFilters = () => {
+    setSelectedCategory('astrology');
+    setSelectedTopic('all');
+    setSelectedAspectGroup('all');
+    setSearchQuery('');
+  };
+
   return (
-    <Box
-      sx={{
-        py: 6,
-        minHeight: '100vh',
-        position: 'relative',
-        backgroundColor: '#000000',
-        overflow: 'hidden',
-      }}
-    >
-      <Box
-        aria-hidden
-        sx={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: 0,
-          pointerEvents: 'none',
-          backgroundColor: '#000000',
-          backgroundImage: {
-            xs: 'url(/backgrounds/library-bg-mobile.png)',
-            md: 'url(/backgrounds/library-bg.png)',
-          },
-          backgroundSize: 'cover',
-          backgroundPosition: { xs: 'top center', md: 'center top' },
-          backgroundRepeat: 'no-repeat',
-        }}
-      />
-      <Container maxWidth="xl" sx={{ position: 'relative', zIndex: 1 }}>
-        {/* Header */}
-        <Box sx={{ mb: 5 }}>
-          <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
-            <Box
-              sx={{
-                width: 32,
-                height: 32,
-                borderRadius: '50%',
-                backgroundColor: 'rgba(224, 201, 154, 0.1)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#E0C99A',
-              }}
-            >
-              <BookOpen size={16} />
-            </Box>
-            <Typography variant="overline" sx={{ color: '#E0C99A', letterSpacing: '0.12em' }}>
-              Metaphysica Codex
-            </Typography>
-          </Box>
-
-          <Typography
-            variant="h2"
-            sx={{
-              fontFamily: '"Cinzel", serif',
-              color: '#EDF1F7',
-              fontWeight: 600,
-              fontSize: { xs: '2rem', md: '2.8rem' },
-            }}
-          >
-            Educational Library
-          </Typography>
-          <Typography variant="body1" sx={{ color: '#94A3B8', mt: 1, maxWidth: 680 }}>
-            Curated treatises, foundational mechanics, mathematical concepts, and interpretation methodology across all six sovereign metaphysical systems.
-          </Typography>
-        </Box>
-
-        {/* Level 1: Primary System Tabs + Search + Contextual Aspect Filter */}
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 2,
-            mb: 4,
-            pb: 2.5,
-            borderBottom: '1px solid #1A1A1A',
-          }}
-        >
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: { xs: 'column', md: 'row' },
-              justifyContent: 'space-between',
-              alignItems: { xs: 'stretch', md: 'center' },
-              gap: 2,
-            }}
-          >
-            {/* Categories Tab Bar */}
-            <Tabs
-              value={categories.some((c) => c.id === selectedCategory) ? selectedCategory : false}
-              onChange={(_, val) => {
-                setSelectedCategory(val);
-                setSelectedTopic('all');
-                setSelectedAspectGroup('all');
-                handleBackToGrid();
-              }}
-              variant="scrollable"
-              scrollButtons="auto"
-              sx={{ minHeight: 44 }}
-            >
-              {categories.map((c) => (
-                <Tab
-                  key={c.id}
-                  value={c.id}
-                  label={c.label}
-                  onClick={handleBackToGrid}
-                  sx={{
-                    color: selectedCategory === c.id ? '#E0C99A' : '#94A3B8',
-                    minHeight: 44,
-                    fontSize: '0.8125rem',
+    <OriasPageStage pageKey="library" showPortalSweep>
+      <div className="min-h-screen pb-28 pt-20 sm:pt-20 lg:pb-12">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+          {/* Primary OriasMagicTabs + Expanding OriasSearchBar + Sub-Topic Filter */}
+          <div className="mb-8 space-y-4 border-b border-[#D4DBE6] pb-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="min-w-0 flex-1">
+                <OriasMagicTabs
+                  tabs={CATEGORIES}
+                  value={selectedCategory}
+                  defaultTabId="astrology"
+                  defaultOpen
+                  onChange={(val) => {
+                    setSelectedCategory(val);
+                    setSelectedTopic('all');
+                    setSelectedAspectGroup('all');
+                    handleBackToGrid();
                   }}
+                  ariaLabel="Metaphysical Systems"
                 />
-              ))}
-            </Tabs>
+              </div>
 
-            {/* Search Field (stationary on top-right) */}
-            <TextField
-              size="small"
-              placeholder="Search concepts, tags, systems..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              slotProps={{
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <Search size={16} className="text-slate-400" />
-                    </InputAdornment>
-                  ),
-                },
-              }}
-              sx={{ minWidth: { xs: '100%', md: 280 }, flexShrink: 0 }}
-            />
-          </Box>
+              {/* Expanding OriasSearchBar (replaces the old Library search input) */}
+              <div className="flex shrink-0 items-center justify-end">
+                <OriasSearchBar
+                  value={searchQuery}
+                  onChange={setSearchQuery}
+                  expandDirection="left"
+                  size="md"
+                  expandedWidthClass="w-[240px] sm:w-[320px]"
+                  placeholder="Cari konsep, planet, zodiak, tag..."
+                  ariaLabel="Cari artikel perpustakaan"
+                  openAriaLabel="Buka kolom pencarian perpustakaan"
+                />
+              </div>
+            </div>
 
-          {/* Level 2: Sub-Topic Strip + Contextual Aspect Select on the right */}
-          {availableSubTopics && (
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: { xs: 'column', sm: 'row' },
-                justifyContent: 'space-between',
-                alignItems: { xs: 'stretch', sm: 'center' },
-                gap: 1.5,
-                minHeight: 34,
-              }}
-            >
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 0.75,
-                  flexWrap: 'wrap',
-                }}
-              >
-                {availableSubTopics.map((topic) => {
-                  const isActive = selectedTopic === topic.id;
-                  const count = topicCounts.get(topic.id) ?? 0;
-                  return (
-                    <Chip
-                      key={topic.id}
-                      label={`${topic.label} (${count})`}
-                      onClick={() => {
-                        setSelectedTopic(topic.id);
-                        if (topic.id !== 'aspects') {
-                          setSelectedAspectGroup('all');
-                        }
-                        handleBackToGrid();
-                      }}
-                      size="small"
-                      sx={{
-                        cursor: 'pointer',
-                        height: 28,
-                        fontSize: '0.75rem',
-                        fontWeight: isActive ? 600 : 400,
-                        backgroundColor: isActive ? 'rgba(224, 201, 154, 0.14)' : '#080808',
-                        color: isActive ? '#E0C99A' : '#94A3B8',
-                        border: '1px solid',
-                        borderColor: isActive ? '#E0C99A' : '#1C1C1C',
-                        '&:hover': {
-                          borderColor: isActive ? '#E0C99A' : '#3A3A3A',
-                          color: '#EDF1F7',
-                        },
-                      }}
-                    />
-                  );
-                })}
-              </Box>
-
-              {showAspectFilter && (
-                <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 190 }, flexShrink: 0 }}>
-                  <Select
-                    value={selectedAspectGroup}
-                    onChange={(e) => {
-                      setSelectedAspectGroup(e.target.value);
+            {/* Level 2: Sub-Topic Horizontally Scrollable OriasTabs + Aspect Dropdown */}
+            {subTopicTabs.length > 0 && !searchQuery.trim() && (
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <div className="min-w-0 flex-1 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  <OriasTabs
+                    tabs={subTopicTabs}
+                    value={selectedTopic}
+                    onChange={(topicId) => {
+                      setSelectedTopic(topicId);
+                      if (topicId !== 'aspects') {
+                        setSelectedAspectGroup('all');
+                      }
                       handleBackToGrid();
                     }}
-                    displayEmpty
-                    sx={{
-                      height: 32,
-                      backgroundColor: '#080808',
-                      color: '#E0C99A',
-                      fontSize: '0.78rem',
-                      '& .MuiOutlinedInput-notchedOutline': { borderColor: '#262626' },
-                      '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#E0C99A' },
-                    }}
-                  >
-                    {ASPECT_GROUP_OPTIONS.map((opt) => (
-                      <MenuItem key={opt.id} value={opt.id} sx={{ fontSize: '0.8rem' }}>
-                        {opt.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              )}
-            </Box>
-          )}
-        </Box>
+                    ariaLabel="Filter topik artikel"
+                    size="sm"
+                    wrap={false}
+                    className="w-max"
+                  />
+                </div>
 
-        {/* Content area */}
-        {readingArticle ? (
-          <ArticleReader
-            ref={readerRef}
-            article={readingArticle}
-            onBack={handleBackToGrid}
-            onStartCalculationForSystem={onStartCalculationForSystem}
-          />
-        ) : filteredArticles.length === 0 ? (
-          <Box sx={{ textAlign: 'center', py: 8 }}>
-            <Typography variant="h6" sx={{ color: '#94A3B8', fontFamily: '"Cinzel", serif' }}>
-              No articles found matching criteria.
-            </Typography>
-            <Button
-              size="small"
-              onClick={() => {
-                setSelectedCategory('astrology');
-                setSelectedTopic('all');
-                setSelectedAspectGroup('all');
-                setSearchQuery('');
-              }}
-              sx={{ mt: 2, color: '#E0C99A' }}
-            >
-              Reset Filters
-            </Button>
-          </Box>
-        ) : groupedAspectSections ? (
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-            {groupedAspectSections.map(({ group, items }) => (
-              <Box key={group.id}>
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'baseline',
-                    justifyContent: 'space-between',
-                    mb: 2,
-                    pb: 1,
-                    borderBottom: '1px solid #1A1A1A',
-                  }}
-                >
-                  <Typography
-                    variant="h6"
-                    sx={{ fontFamily: '"Cinzel", serif', color: '#E0C99A', fontWeight: 600 }}
-                  >
-                    {group.label}
-                  </Typography>
-                  <Button
-                    size="small"
-                    onClick={() => setSelectedAspectGroup(group.id)}
-                    sx={{ color: '#94A3B8', fontSize: '0.75rem', minWidth: 0, '&:hover': { color: '#E0C99A' } }}
-                  >
-                    Filter only {group.id} ({items.length})
-                  </Button>
-                </Box>
-
-                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr', lg: 'repeat(3, 1fr)' }, gap: 3 }}>
-                  {items.map((article) => (
-                    <ArticleCard
-                      key={article.id}
-                      article={article}
-                      isActive={false}
-                      onSelect={handleSelectArticle}
+                {showAspectFilter && (
+                  <div className="w-full shrink-0 sm:w-[210px]">
+                    <OriasDropDown
+                      ariaLabel="Filter aspect type"
+                      value={selectedAspectGroup}
+                      options={ASPECT_GROUP_OPTIONS}
+                      size="sm"
+                      onChange={(val) => {
+                        setSelectedAspectGroup(val);
+                        handleBackToGrid();
+                      }}
                     />
-                  ))}
-                </Box>
-              </Box>
-            ))}
-          </Box>
-        ) : (
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr', lg: 'repeat(3, 1fr)' }, gap: 3 }}>
-            {filteredArticles.map((article) => (
-              <ArticleCard
-                key={article.id}
-                article={article}
-                isActive={false}
-                onSelect={handleSelectArticle}
-              />
-            ))}
-          </Box>
-        )}
-      </Container>
-    </Box>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Content Area */}
+          {readingArticle ? (
+            <ArticleReader
+              ref={readerRef}
+              article={readingArticle}
+              onBack={handleBackToGrid}
+              onStartCalculationForSystem={onStartCalculationForSystem}
+            />
+          ) : filteredArticles.length === 0 ? (
+            <OriasEmptyState
+              illustration="search"
+              title="No articles found matching criteria"
+              description="Try clearing your search query or switching to another metaphysical discipline."
+              actionLabel="Reset Filters"
+              onAction={handleResetFilters}
+            />
+          ) : groupedAspectSections ? (
+            <div className="space-y-10">
+              {groupedAspectSections.map(({ group, items }) => (
+                <section key={group.value} className="space-y-4">
+                  <div className="flex items-baseline justify-between border-b border-[#D4DBE6] pb-2">
+                    <h2 className="font-display text-xl font-bold text-[#1A1429]">
+                      {group.label}
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedAspectGroup(group.value)}
+                      className="cursor-pointer text-xs font-semibold text-[#5227CC] hover:text-[#3B1899]"
+                    >
+                      Filter only {group.value} ({items.length})
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {items.map((article) => (
+                      <ArticleCard
+                        key={article.id}
+                        article={article}
+                        isActive={false}
+                        onSelect={handleSelectArticle}
+                      />
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {filteredArticles.map((article) => (
+                <ArticleCard
+                  key={article.id}
+                  article={article}
+                  isActive={false}
+                  onSelect={handleSelectArticle}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </OriasPageStage>
   );
 };

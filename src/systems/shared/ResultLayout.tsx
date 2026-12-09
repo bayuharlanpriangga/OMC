@@ -1,6 +1,9 @@
 import React from 'react';
-import { Box, Container, Typography, Button } from '@mui/material';
-import { BookOpen } from 'lucide-react';
+import {
+  OriasPageStage,
+  OriasCard,
+  OriasButton,
+} from '@bayuharlanpriangga/orias-ui';
 import { BaseChartResult, SystemId } from '../../types/systems';
 import { ResultHeaderBanner } from './ResultHeaderBanner';
 
@@ -26,8 +29,6 @@ interface ResultLayoutProps extends Omit<SystemResultPageProps, 'result'> {
 export const ResultLayout: React.FC<ResultLayoutProps> = ({
   systemId,
   result,
-  backdropSrc,
-  watermark,
   libraryTitle,
   libraryDescription,
   libraryButtonLabel,
@@ -38,27 +39,11 @@ export const ResultLayout: React.FC<ResultLayoutProps> = ({
   children,
 }) => {
   return (
-    <Box className={`system-result-page system-bg-${systemId}`} sx={{ py: 4, position: 'relative' }}>
-      <Box className="system-backdrop-slot">
-        <Box
-          component="img"
-          src={backdropSrc}
-          alt=""
-          onError={(e: any) => {
-            e.currentTarget.style.display = 'none';
-          }}
-          sx={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            opacity: 0.15,
-            display: 'block',
-          }}
-        />
-        {watermark}
-      </Box>
-
-      <Container maxWidth="xl" sx={{ position: 'relative', zIndex: 1 }}>
+    <OriasPageStage
+      pageKey={`result-${systemId}`}
+      className="min-h-screen px-4 pb-28 pt-20 sm:px-6 lg:px-8 lg:pb-12"
+    >
+      <div className="mx-auto w-full max-w-6xl">
         <ResultHeaderBanner
           result={result}
           onBackToHome={onBackToHome}
@@ -66,43 +51,34 @@ export const ResultLayout: React.FC<ResultLayoutProps> = ({
           onCalculateOtherSystem={onCalculateOtherSystem}
         />
 
-        {children}
+        <div className="space-y-8">{children}</div>
 
-        <Box
-          sx={{
-            mt: 6,
-            pt: 3,
-            borderTop: '1px solid #1E283D',
-            display: 'flex',
-            flexDirection: { xs: 'column', sm: 'row' },
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 2,
-          }}
-        >
-          <Box>
-            <Typography variant="subtitle1" sx={{ fontFamily: '"Cinzel", serif', fontWeight: 600, color: '#EDF1F7' }}>
-              {libraryTitle}
-            </Typography>
-            <Typography variant="body2" sx={{ color: '#94A3B8' }}>
-              {libraryDescription}
-            </Typography>
-          </Box>
-          <Button
-            variant="outlined"
-            onClick={onNavigateToLibrary}
-            startIcon={<BookOpen size={16} />}
-            sx={{
-              borderColor: '#E0C99A',
-              color: '#E0C99A',
-              whiteSpace: 'nowrap',
-              '&:hover': { backgroundColor: 'rgba(224, 201, 154, 0.08)' },
-            }}
-          >
-            {libraryButtonLabel}
-          </Button>
-        </Box>
-      </Container>
-    </Box>
+        {/* Educational Library Footer CTA */}
+        <OriasCard className="mt-10 p-6 sm:p-7">
+          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+            <div className="max-w-2xl">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">
+                Referensi &amp; Pembelajaran
+              </p>
+              <h3 className="mt-1 font-display text-lg font-bold text-[#1A1429]">
+                {libraryTitle}
+              </h3>
+              <p className="mt-1 text-sm leading-relaxed text-[#545A6E]">
+                {libraryDescription}
+              </p>
+            </div>
+            <OriasButton
+              variant="ice"
+              size="md"
+              iconId="layers"
+              onClick={onNavigateToLibrary}
+              className="shrink-0 whitespace-nowrap"
+            >
+              {libraryButtonLabel}
+            </OriasButton>
+          </div>
+        </OriasCard>
+      </div>
+    </OriasPageStage>
   );
 };

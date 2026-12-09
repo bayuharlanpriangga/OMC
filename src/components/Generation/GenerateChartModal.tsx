@@ -1,42 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Box,
-  Typography,
-  Stepper,
-  Step,
-  StepLabel,
-  Card,
-  CardContent,
-  Chip,
-  IconButton,
-  Alert,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  TextField,
-  Radio,
-  useMediaQuery,
-  useTheme,
-} from '@mui/material';
-import {
-  X,
-  Sparkles,
-  ArrowRight,
-  ArrowLeft,
-  Calendar,
-  Clock,
-  MapPin,
-  AlertTriangle,
-  Users,
-  Compass,
-  CheckCircle2,
-} from 'lucide-react';
+  OriasModal,
+  OriasCard,
+  OriasButton,
+  OriasBanner,
+  OriasDropDown,
+  OriasInput,
+  OriasDatePicker,
+  OriasEmptyState,
+  OriasAstrologyIcon,
+  OriasSvgIcon,
+  OriasTzolkinNawalArtwork,
+  ORIAS_TZOLKIN_NAWALS,
+} from '@bayuharlanpriangga/orias-ui';
 import { BirthProfile, CreateBirthProfileDto } from '../../types/birth-data';
 import { AstrologyChartTypeId, GenerationConfig, SystemId, SystemValidationResult } from '../../types/systems';
 import { METAPHYSICAL_SYSTEMS, SYSTEMS_LIST } from '../../systems/registry';
@@ -58,6 +34,42 @@ interface GenerateChartModalProps {
   onExecuteGeneration: (config: GenerationConfig, profiles: BirthProfile[]) => void;
 }
 
+const renderWizardSystemIcon = (systemId: SystemId, active: boolean) => {
+  switch (systemId) {
+    case 'astrology':
+      return <OriasAstrologyIcon id="sun" size={22} active={active} showSpark={active} />;
+    case 'human-design':
+      return <OriasAstrologyIcon id="uranus" size={22} active={active} showSpark={active} />;
+    case 'numerology':
+      return <OriasSvgIcon id="grid" size={20} active={active} />;
+    case 'bazi':
+      return <OriasSvgIcon id="layers" size={20} active={active} />;
+    case 'zi-wei-dou-shu':
+      return <OriasAstrologyIcon id="jupiter" size={22} active={active} showSpark={active} />;
+    case 'tzolkin':
+      return <OriasTzolkinNawalArtwork nawal={ORIAS_TZOLKIN_NAWALS[19]} className="h-7 w-7" />;
+    default:
+      return <OriasSvgIcon id="compass" size={20} active={active} />;
+  }
+};
+
+const HOUSE_SYSTEM_OPTIONS = [
+  { value: 'placidus', label: 'Placidus (Standar Barat)' },
+  { value: 'whole-sign', label: 'Whole Sign (Hellenistik)' },
+  { value: 'koch', label: 'Koch' },
+  { value: 'equal', label: 'Equal House' },
+];
+
+const ZODIAC_OPTIONS = [
+  { value: 'tropical', label: 'Tropis (Musiman / Western)' },
+  { value: 'sidereal', label: 'Sideris (Konstelasi / Veda)' },
+];
+
+const NUMEROLOGY_OPTIONS = [
+  { value: 'pythagorean', label: 'Pythagorean (Standar Barat 1-9)' },
+  { value: 'chaldean', label: 'Chaldean (Tradisi Mistis Kuno 1-8)' },
+];
+
 export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
   open,
   onClose,
@@ -70,14 +82,19 @@ export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
   onOpenBirthDataManager,
   onExecuteGeneration,
 }) => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 639px)').matches : false
+  );
 
-  // Wizard Steps:
-  // 0: Select Profile(s)
-  // 1: Select System
-  // 2: (Astrology only) Select Astrology Chart Type
-  // 3: Configuration & Validation
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 639px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   const [currentStep, setCurrentStep] = useState(initialStep);
   const [selectedProfileIds, setSelectedProfileIds] = useState<string[]>([]);
   const [selectedSystemId, setSelectedSystemId] = useState<SystemId>(initialSystemId || 'astrology');
@@ -92,14 +109,10 @@ export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
     }
   );
 
-  // Validation state
   const [validationResult, setValidationResult] = useState<SystemValidationResult>({ isValid: true });
-
-  // Profile Edit modal within wizard
   const [editProfileModalOpen, setEditProfileModalOpen] = useState(false);
   const [profileToEdit, setProfileToEdit] = useState<BirthProfile | null>(null);
 
-  // Initialize selected profile if available
   useEffect(() => {
     if (profiles.length > 0 && selectedProfileIds.length === 0) {
       setSelectedProfileIds([profiles[0].id]);
@@ -107,15 +120,11 @@ export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
   }, [profiles]);
 
   useEffect(() => {
-    if (initialSystemId) {
-      setSelectedSystemId(initialSystemId);
-    }
+    if (initialSystemId) setSelectedSystemId(initialSystemId);
   }, [initialSystemId]);
 
   useEffect(() => {
-    if (initialAstrologyChartTypeId) {
-      setSelectedAstrologyChartType(initialAstrologyChartTypeId);
-    }
+    if (initialAstrologyChartTypeId) setSelectedAstrologyChartType(initialAstrologyChartTypeId);
   }, [initialAstrologyChartTypeId]);
 
   useEffect(() => {
@@ -127,7 +136,6 @@ export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
     }
   }, [open, initialStep, initialSettings]);
 
-  // Selected profiles objects
   const selectedProfiles = profiles.filter((p) => selectedProfileIds.includes(p.id));
   const primaryProfile = selectedProfiles[0];
 
@@ -135,7 +143,6 @@ export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
     setSelectedProfileIds([id]);
   };
 
-  // Re-run validation whenever system, chart type, or profiles change
   useEffect(() => {
     if (!primaryProfile) {
       setValidationResult({ isValid: false, message: 'Harap pilih profil lahir terlebih dahulu.' });
@@ -159,9 +166,9 @@ export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
       setCurrentStep(1);
     } else if (currentStep === 1) {
       if (selectedSystemId === 'astrology') {
-        setCurrentStep(2); // Go to astrology chart types
+        setCurrentStep(2);
       } else {
-        setCurrentStep(3); // Skip directly to configuration & validation
+        setCurrentStep(3);
       }
     } else if (currentStep === 2) {
       setCurrentStep(3);
@@ -170,11 +177,7 @@ export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
 
   const handleBackStep = () => {
     if (currentStep === 3) {
-      if (selectedSystemId === 'astrology') {
-        setCurrentStep(2);
-      } else {
-        setCurrentStep(1);
-      }
+      setCurrentStep(selectedSystemId === 'astrology' ? 2 : 1);
     } else if (currentStep === 2) {
       setCurrentStep(1);
     } else if (currentStep === 1) {
@@ -203,327 +206,274 @@ export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
     }
   };
 
-  const getStepLabels = () => {
-    if (selectedSystemId === 'astrology') {
-      return ['Pilih Profil', 'Pilih Sistem', 'Tipe Chart', 'Konfigurasi'];
-    }
-    return ['Pilih Profil', 'Pilih Sistem', 'Konfigurasi'];
-  };
+  const stepLabels =
+    selectedSystemId === 'astrology'
+      ? ['Pilih Profil', 'Pilih Sistem', 'Tipe Chart', 'Konfigurasi']
+      : ['Pilih Profil', 'Pilih Sistem', 'Konfigurasi'];
 
-  const activeStepperIndex = () => {
-    if (selectedSystemId === 'astrology') {
-      return currentStep;
-    }
-    if (currentStep === 3) return 2;
-    return currentStep;
-  };
+  const activeStepperIndex =
+    selectedSystemId === 'astrology' ? currentStep : currentStep === 3 ? 2 : currentStep;
 
   const renderSystemCard = (sys: (typeof SYSTEMS_LIST)[number]) => {
     const isSelected = selectedSystemId === sys.id;
     return (
-      <Card
+      <OriasCard
         key={sys.id}
+        as="button"
+        interactive
+        selected={isSelected}
+        sparkle={isSelected}
         onClick={() => setSelectedSystemId(sys.id)}
-        sx={{
-          cursor: 'pointer',
-          height: '100%',
-          backgroundColor: isSelected ? 'rgba(224, 201, 154, 0.05)' : '#080808',
-          border: isSelected ? '1.5px solid #E0C99A' : '1px solid #1C1C1C',
-          transition: 'all 0.18s ease-in-out',
-          '&:hover': {
-            borderColor: isSelected ? '#E0C99A' : '#333333',
-            backgroundColor: isSelected ? 'rgba(224, 201, 154, 0.08)' : '#0F0F0F',
-          },
-        }}
+        className="flex h-full w-full items-center gap-3.5 p-4 text-left"
       >
-        <CardContent sx={{ p: 2.5, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Box
-            sx={{
-              flexShrink: 0,
-              width: 36,
-              height: 36,
-              borderRadius: '50%',
-              backgroundColor: isSelected ? 'rgba(224, 201, 154, 0.2)' : '#182033',
-              color: isSelected ? '#E0C99A' : '#94A3B8',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Compass size={18} />
-          </Box>
-
-          <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#EDF1F7', flexGrow: 1 }}>
-            {sys.name}
-          </Typography>
-
-          {isSelected && <CheckCircle2 size={18} className="text-amber-300" />}
-        </CardContent>
-      </Card>
+        <div
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl transition-colors ${
+            isSelected
+              ? 'bg-[#EFEAFE] text-[#5227CC]'
+              : 'bg-[#F4F5F8] text-[#545A6E]'
+          }`}
+        >
+          {renderWizardSystemIcon(sys.id, isSelected)}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-sm font-bold text-[#1A1429]">{sys.name}</p>
+          <p className="mt-0.5 line-clamp-1 text-xs text-[#545A6E]">{sys.tagline}</p>
+        </div>
+        {isSelected && <OriasSvgIcon id="check-bezel" size={18} active className="shrink-0" />}
+      </OriasCard>
     );
   };
 
   const renderChartTypeCard = (ct: (typeof ASTROLOGY_CHART_TYPES)[keyof typeof ASTROLOGY_CHART_TYPES]) => {
     const isSelected = selectedAstrologyChartType === ct.id;
     return (
-      <Card
+      <OriasCard
         key={ct.id}
+        as="button"
+        interactive
+        selected={isSelected}
+        sparkle={isSelected}
         onClick={() => setSelectedAstrologyChartType(ct.id)}
-        sx={{
-          cursor: 'pointer',
-          height: '100%',
-          backgroundColor: isSelected ? 'rgba(224, 201, 154, 0.05)' : '#080808',
-          border: isSelected ? '1.5px solid #E0C99A' : '1px solid #1C1C1C',
-          transition: 'all 0.18s ease-in-out',
-          '&:hover': {
-            borderColor: isSelected ? '#E0C99A' : '#333333',
-            backgroundColor: isSelected ? 'rgba(224, 201, 154, 0.08)' : '#0F0F0F',
-          },
-        }}
+        className="flex h-full w-full items-center justify-between gap-3 p-4 text-left"
       >
-        <CardContent sx={{ p: 2.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#EDF1F7' }}>
-            {ct.name}
-          </Typography>
-          {isSelected && <CheckCircle2 size={18} className="text-amber-300" />}
-        </CardContent>
-      </Card>
+        <div className="min-w-0">
+          <p className="font-display text-sm font-bold text-[#1A1429]">{ct.name}</p>
+          <p className="mt-0.5 text-xs text-[#545A6E]">{ct.description}</p>
+        </div>
+        {isSelected && <OriasSvgIcon id="check-bezel" size={18} active className="shrink-0" />}
+      </OriasCard>
     );
   };
 
   return (
     <>
-      <Dialog
+      <OriasModal
         open={open}
         onClose={onClose}
-        maxWidth="lg"
-        fullWidth
-        aria-labelledby="generation-wizard-title"
-        slotProps={{
-          paper: {
-            sx: {
-              minHeight: { xs: '65vh', md: '75vh' },
-              display: 'flex',
-              flexDirection: 'column',
-              backgroundColor: '#000000',
-              border: '1px solid #1E1E1E',
-            },
-          },
-        }}
-      >
-        {/* Header */}
-        <DialogTitle
-          id="generation-wizard-title"
-          component="div"
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            borderBottom: '1px solid #1A1A1A',
-            py: 2.2,
-            px: 3,
-          }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Box
-              sx={{
-                width: 36,
-                height: 36,
-                borderRadius: '50%',
-                backgroundColor: 'rgba(224, 201, 154, 0.1)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#E0C99A',
-              }}
-            >
-              <Sparkles size={18} />
-            </Box>
-            <Box>
-              <Typography variant="h6" component="div" sx={{ fontFamily: '"Cinzel", serif', fontWeight: 600, color: '#EDF1F7', lineHeight: 1.1 }}>
-                Generate Chart
-              </Typography>
-            </Box>
-          </Box>
-          <IconButton onClick={onClose} size="small" sx={{ color: '#94A3B8' }} aria-label="Close dialog">
-            <X size={18} />
-          </IconButton>
-        </DialogTitle>
-
-        {/* Content Body */}
-        <DialogContent sx={{ p: { xs: 2.5, md: 3.5 }, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-          {/* Progress Stepper */}
-          <Box sx={{ mb: 3.5, mt: 2 }}>
-            <Stepper
-              activeStep={activeStepperIndex()}
-              alternativeLabel
-              sx={{ '& .MuiStepLabel-labelContainer': { mt: 0.25 } }}
-            >
-              {getStepLabels().map((label, idx) => (
-                <Step key={label} completed={activeStepperIndex() > idx}>
-                  <StepLabel
-                    slotProps={{
-                      stepIcon: {
-                        sx: {
-                          '&.Mui-active': { color: '#E0C99A' },
-                          '&.Mui-completed': { color: '#34D399' },
-                        },
-                      },
-                    }}
-                  >
-                    <Typography
-                      variant="caption"
-                      sx={{
-                        fontSize: '0.75rem',
-                        fontWeight: activeStepperIndex() === idx ? 600 : 400,
-                        color: activeStepperIndex() === idx ? '#E0C99A' : '#94A3B8',
-                      }}
-                    >
-                      {label}
-                    </Typography>
-                  </StepLabel>
-                </Step>
-              ))}
-            </Stepper>
-          </Box>
-
-          {/* ============================================================== */}
-          {/* STEP 0: SELECT PROFILE                                         */}
-          {/* ============================================================== */}
-          {currentStep === 0 && (
-            <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-              <Box sx={{ mb: 3, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 1.5 }}>
-                <Typography variant="h6" sx={{ fontFamily: '"Cinzel", serif', fontWeight: 600, color: '#EDF1F7' }}>
-                  1. Pilih Profil
-                </Typography>
-                <Button
-                  variant="outlined"
-                  size="small"
-                  onClick={onOpenBirthDataManager}
-                  startIcon={<Users size={16} />}
-                  sx={{ borderColor: '#2E3952', color: '#E0C99A', whiteSpace: 'nowrap' }}
+        title="Generate Chart"
+        subtitle="Pilih profil kelahiran, sistem metafisika, dan parameter perhitungan"
+        size="lg"
+        footer={
+          <div className="flex items-center justify-between gap-3">
+            <OriasButton variant="outline" size="sm" onClick={onClose}>
+              Batal
+            </OriasButton>
+            <div className="flex items-center gap-2.5">
+              {currentStep > 0 && (
+                <OriasButton
+                  variant="outline"
+                  size="sm"
+                  iconId="chevron-left"
+                  onClick={handleBackStep}
                 >
-                  Kelola
-                </Button>
-              </Box>
+                  {!isMobile && 'Kembali'}
+                </OriasButton>
+              )}
+              {currentStep < 3 ? (
+                <OriasButton
+                  variant="primary"
+                  size="sm"
+                  iconId="arrow-chamfer"
+                  disabled={selectedProfileIds.length === 0}
+                  onClick={handleNextStep}
+                >
+                  Lanjutkan
+                </OriasButton>
+              ) : (
+                <OriasButton
+                  variant="primary"
+                  size="sm"
+                  iconId="spark-prism"
+                  disabled={!validationResult.isValid}
+                  onClick={handleExecuteGeneration}
+                >
+                  {isMobile ? 'Generate' : 'Generate Chart'}
+                </OriasButton>
+              )}
+            </div>
+          </div>
+        }
+      >
+        <div className="space-y-6">
+          {/* Orias Crystal Stepper */}
+          <ol
+            className="grid gap-2"
+            style={{ gridTemplateColumns: `repeat(${stepLabels.length}, minmax(0, 1fr))` }}
+          >
+            {stepLabels.map((label, idx) => {
+              const isCompleted = activeStepperIndex > idx;
+              const isActive = activeStepperIndex === idx;
+              return (
+                <li key={label} className="flex flex-col items-center text-center">
+                  <div className="flex w-full items-center">
+                    <div
+                      className={`h-[2px] flex-1 ${
+                        idx === 0
+                          ? 'bg-transparent'
+                          : isCompleted || isActive
+                            ? 'bg-[#5227CC]'
+                            : 'bg-[#D4DBE6]'
+                      }`}
+                    />
+                    <div
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums transition-all ${
+                        isCompleted
+                          ? 'bg-emerald-500 text-white'
+                          : isActive
+                            ? 'bg-gradient-to-br from-[#5227CC] to-[#49A6F2] text-white shadow-[0_4px_14px_rgba(82,39,204,0.3)]'
+                            : 'border border-[#D4DBE6] bg-[#F4F5F8] text-[#545A6E]'
+                      }`}
+                    >
+                      {isCompleted ? <OriasSvgIcon id="check-bezel" size={14} className="text-white" /> : idx + 1}
+                    </div>
+                    <div
+                      className={`h-[2px] flex-1 ${
+                        idx === stepLabels.length - 1
+                          ? 'bg-transparent'
+                          : isCompleted
+                            ? 'bg-[#5227CC]'
+                            : 'bg-[#D4DBE6]'
+                      }`}
+                    />
+                  </div>
+                  <span
+                    className={`mt-1.5 text-[11px] font-semibold leading-tight ${
+                      isActive
+                        ? 'text-[#5227CC]'
+                        : isCompleted
+                          ? 'text-emerald-700'
+                          : 'text-[#545A6E]'
+                    }`}
+                  >
+                    {label}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+
+          {/* STEP 0: SELECT PROFILE */}
+          {currentStep === 0 && (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-display text-lg font-bold text-[#1A1429]">
+                  1. Pilih Profil Kelahiran
+                </h3>
+                <OriasButton
+                  variant="outline"
+                  size="sm"
+                  iconId="users"
+                  onClick={onOpenBirthDataManager}
+                >
+                  Kelola Profil
+                </OriasButton>
+              </div>
 
               {profiles.length === 0 ? (
-                <Box
-                  sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    py: { xs: 3, md: 8 },
-                    textAlign: 'center',
-                    my: 'auto',
+                <OriasEmptyState
+                  illustration="empty"
+                  title="Belum Ada Data Profil"
+                  description="Buat profil kelahiran terlebih dahulu untuk melanjutkan kalkulasi chart."
+                  actionLabel="Buat Profil Lahir Baru"
+                  onAction={() => {
+                    setProfileToEdit(null);
+                    setEditProfileModalOpen(true);
                   }}
-                >
-                  <Users size={40} color="#E0C99A" style={{ marginBottom: 16 }} />
-                  <Typography variant="subtitle1" sx={{ color: '#EDF1F7', mb: 3, fontWeight: 600 }}>
-                    Belum Ada Data Profil
-                  </Typography>
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    onClick={() => {
-                      setProfileToEdit(null);
-                      setEditProfileModalOpen(true);
-                    }}
-                  >
-                    + Buat Profil Lahir Baru
-                  </Button>
-                </Box>
+                />
               ) : (
-                <Box sx={{ mb: 2 }}>
-                  <SwipeCarousel
-                    itemsCount={profiles.length}
-                    itemsPerView={{ xs: 1, md: 2 }}
-                    renderItem={(index) => {
-                      const p = profiles[index];
-                      const isSelected = selectedProfileIds.includes(p.id);
-                      return (
-                        <Card
-                          key={p.id}
-                          onClick={() => toggleSelectProfile(p.id)}
-                          sx={{
-                            cursor: 'pointer',
-                            height: '100%',
-                            backgroundColor: isSelected ? 'rgba(224, 201, 154, 0.05)' : '#080808',
-                            border: isSelected ? '1.5px solid #E0C99A' : '1px solid #1C1C1C',
-                            transition: 'all 0.18s ease-in-out',
-                            '&:hover': {
-                              borderColor: isSelected ? '#E0C99A' : '#333333',
-                              backgroundColor: isSelected ? 'rgba(224, 201, 154, 0.08)' : '#0F0F0F',
-                            },
-                          }}
-                        >
-                          <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5 }}>
-                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                <Radio checked={isSelected} sx={{ p: 0, color: '#4B5565', '&.Mui-checked': { color: '#E0C99A' } }} />
-                                <Typography variant="subtitle1" sx={{ fontWeight: 600, color: '#EDF1F7' }}>
-                                  {p.name}
-                                </Typography>
-                              </Box>
-                              <Chip
-                                label={p.relationship}
-                                size="small"
-                                sx={{
-                                  height: 20,
-                                  fontSize: '0.7rem',
-                                  backgroundColor: isSelected ? 'rgba(224, 201, 154, 0.15)' : '#1A2338',
-                                  color: isSelected ? '#E0C99A' : '#94A3B8',
-                                }}
-                              />
-                            </Box>
+                <SwipeCarousel
+                  itemsCount={profiles.length}
+                  itemsPerView={{ xs: 1, md: 2 }}
+                  renderItem={(index) => {
+                    const p = profiles[index];
+                    const isSelected = selectedProfileIds.includes(p.id);
+                    return (
+                      <OriasCard
+                        key={p.id}
+                        as="button"
+                        interactive
+                        selected={isSelected}
+                        sparkle={isSelected}
+                        onClick={() => toggleSelectProfile(p.id)}
+                        className="h-full w-full p-4 text-left"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-2.5">
+                            <span
+                              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
+                                isSelected
+                                  ? 'border-[#5227CC] bg-[#5227CC] text-white'
+                                  : 'border-[#D4DBE6] bg-white'
+                              }`}
+                            >
+                              {isSelected && <span className="h-2 w-2 rounded-full bg-[#FFD426]" />}
+                            </span>
+                            <span className="font-display text-base font-bold text-[#1A1429]">
+                              {p.name}
+                            </span>
+                          </div>
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5227CC]">
+                            {p.relationship}
+                          </span>
+                        </div>
 
-                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.8, pl: 4.5 }}>
-                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, color: '#94A3B8' }}>
-                                <Calendar size={14} />
-                                <Typography variant="body2" sx={{ color: '#D4DCED' }}>
-                                  {p.birthDate}
-                                </Typography>
-                                <Typography variant="caption" sx={{ color: '#64748B' }}>
-                                  ·
-                                </Typography>
-                                <Clock size={14} />
-                                {p.isTimeUnknown ? (
-                                  <Typography variant="body2" sx={{ color: '#FBBF24', fontStyle: 'italic' }}>
-                                    Waktu Tidak Diketahui
-                                  </Typography>
-                                ) : (
-                                  <Typography variant="body2" sx={{ color: '#D4DCED', fontFamily: '"JetBrains Mono", monospace' }}>
-                                    {p.birthTime || '12:00'}
-                                  </Typography>
-                                )}
-                              </Box>
-                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, color: '#94A3B8' }}>
-                                <MapPin size={14} />
-                                <Typography variant="body2" sx={{ color: '#94A3B8' }}>
-                                  {p.birthPlace}, {p.country} ({p.timezone})
-                                </Typography>
-                              </Box>
-                            </Box>
-                          </CardContent>
-                        </Card>
-                      );
-                    }}
-                  />
-                </Box>
+                        <div className="mt-3 space-y-1.5 pl-7 text-xs text-[#545A6E]">
+                          <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
+                            <OriasSvgIcon id="calendar" size={13} active />
+                            <span className="font-medium text-[#1A1429]">{p.birthDate}</span>
+                            <span>·</span>
+                            <OriasSvgIcon id="clock" size={13} />
+                            {p.isTimeUnknown || !p.birthTime ? (
+                              <span className="font-medium italic text-[#B45309]">
+                                Waktu Tidak Diketahui
+                              </span>
+                            ) : (
+                              <span className="font-mono font-semibold text-[#1A1429]">
+                                {p.birthTime}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <OriasSvgIcon id="compass" size={13} active className="shrink-0" />
+                            <span className="truncate">
+                              {p.birthPlace}, {p.country} ({p.timezone})
+                            </span>
+                          </div>
+                        </div>
+                      </OriasCard>
+                    );
+                  }}
+                />
               )}
-            </Box>
+            </div>
           )}
 
-          {/* ============================================================== */}
-          {/* STEP 1: SELECT SYSTEM                                          */}
-          {/* ============================================================== */}
+          {/* STEP 1: SELECT SYSTEM */}
           {currentStep === 1 && (
-            <Box sx={{ flexGrow: 1 }}>
-              <Box sx={{ mb: 3 }}>
-                <Typography variant="h6" sx={{ fontFamily: '"Cinzel", serif', fontWeight: 600, color: '#EDF1F7' }}>
-                  2. Pilih Sistem Metafisika
-                </Typography>
-              </Box>
+            <div className="space-y-4">
+              <h3 className="font-display text-lg font-bold text-[#1A1429]">
+                2. Pilih Sistem Metafisika
+              </h3>
 
               {isMobile ? (
                 <SwipeCarousel
@@ -532,29 +482,19 @@ export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
                   renderItem={(index) => renderSystemCard(SYSTEMS_LIST[index])}
                 />
               ) : (
-                <Box
-                  sx={{
-                    display: 'grid',
-                    gridTemplateColumns: { sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' },
-                    gap: 2,
-                  }}
-                >
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {SYSTEMS_LIST.map((sys) => renderSystemCard(sys))}
-                </Box>
+                </div>
               )}
-            </Box>
+            </div>
           )}
 
-          {/* ============================================================== */}
-          {/* STEP 2: SELECT ASTROLOGY CHART TYPE                            */}
-          {/* ============================================================== */}
+          {/* STEP 2: SELECT ASTROLOGY CHART TYPE */}
           {currentStep === 2 && selectedSystemId === 'astrology' && (
-            <Box sx={{ flexGrow: 1 }}>
-              <Box sx={{ mb: 3 }}>
-                <Typography variant="h6" sx={{ fontFamily: '"Cinzel", serif', fontWeight: 600, color: '#EDF1F7' }}>
-                  3. Pilih Tipe Chart Astrologi
-                </Typography>
-              </Box>
+            <div className="space-y-4">
+              <h3 className="font-display text-lg font-bold text-[#1A1429]">
+                3. Pilih Tipe Chart Astrologi
+              </h3>
 
               {isMobile ? (
                 <SwipeCarousel
@@ -563,293 +503,199 @@ export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
                   renderItem={(index) => renderChartTypeCard(Object.values(ASTROLOGY_CHART_TYPES)[index])}
                 />
               ) : (
-                <Box
-                  sx={{
-                    display: 'grid',
-                    gridTemplateColumns: { md: 'repeat(2, 1fr)' },
-                    gap: 2,
-                  }}
-                >
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {Object.values(ASTROLOGY_CHART_TYPES).map((ct) => renderChartTypeCard(ct))}
-                </Box>
+                </div>
               )}
-            </Box>
+            </div>
           )}
 
-          {/* ============================================================== */}
-          {/* STEP 3: CONFIGURATION & SYSTEM VALIDATION                      */}
-          {/* ============================================================== */}
+          {/* STEP 3: CONFIGURATION & VALIDATION */}
           {currentStep === 3 && (
-            <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 3 }}>
-              <Box>
-                <Typography variant="h6" sx={{ fontFamily: '"Cinzel", serif', fontWeight: 600, color: '#EDF1F7' }}>
+            <div className="space-y-5">
+              <div>
+                <h3 className="font-display text-lg font-bold text-[#1A1429]">
                   Konfigurasi &amp; Validasi Persyaratan
-                </Typography>
-                <Typography variant="body2" sx={{ color: '#94A3B8' }}>
-                  Menyiapkan parameter kalkulasi untuk sistem{' '}
-                  <strong style={{ color: '#E0C99A' }}>{METAPHYSICAL_SYSTEMS[selectedSystemId].name}</strong>
-                  {selectedSystemId === 'astrology' && ` (${selectedAstrologyChartType.toUpperCase()} Chart)`}.
-                </Typography>
-              </Box>
+                </h3>
+                <p className="mt-1 text-sm text-[#545A6E]">
+                  Menyiapkan parameter kalkulasi untuk{' '}
+                  <strong className="font-semibold text-[#5227CC]">
+                    {METAPHYSICAL_SYSTEMS[selectedSystemId].name}
+                  </strong>
+                  {selectedSystemId === 'astrology' &&
+                    ` (${selectedAstrologyChartType.toUpperCase()} Chart)`}
+                  .
+                </p>
+              </div>
 
-              {/* Requirement Validation Alert */}
               {!validationResult.isValid && (
-                <Alert
-                  severity="error"
-                  icon={<AlertTriangle size={20} />}
-                  sx={{
-                    backgroundColor: '#2B1214',
-                    color: '#FCA5A5',
-                    border: '1px solid #5C1D24',
-                    '& .MuiAlert-message': { width: '100%' },
-                  }}
-                  action={
-                    primaryProfile?.isTimeUnknown ? (
-                      <Button
-                        color="inherit"
-                        size="small"
-                        onClick={handleEditPrimaryProfile}
-                        sx={{ textDecoration: 'underline', fontWeight: 700 }}
-                      >
-                        Edit Waktu Lahir
-                      </Button>
-                    ) : undefined
-                  }
-                >
-                  <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-                    {validationResult.title || 'Persyaratan Data Belum Terpenuhi'}
-                  </Typography>
-                  <Typography variant="body2" sx={{ mt: 0.5, fontSize: '0.85rem' }}>
-                    {validationResult.message}
-                  </Typography>
-                </Alert>
+                <OriasBanner
+                  tone="danger"
+                  title={validationResult.title || 'Persyaratan Data Belum Terpenuhi'}
+                  message={validationResult.message || 'Lengkapi data profil sebelum melanjutkan.'}
+                  actionLabel={primaryProfile?.isTimeUnknown ? 'Edit Waktu Lahir' : undefined}
+                  onAction={primaryProfile?.isTimeUnknown ? handleEditPrimaryProfile : undefined}
+                />
               )}
 
               {validationResult.warningOnly && (
-                <Alert
-                  severity="warning"
-                  icon={<AlertTriangle size={20} />}
-                  sx={{
-                    backgroundColor: '#2B1E08',
-                    color: '#FDE68A',
-                    border: '1px solid #66460C',
-                  }}
-                >
-                  <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-                    {validationResult.title || 'Catatan Akurasi Waktu'}
-                  </Typography>
-                  <Typography variant="body2" sx={{ mt: 0.5, fontSize: '0.85rem' }}>
-                    {validationResult.message}
-                  </Typography>
-                </Alert>
+                <OriasBanner
+                  tone="warning"
+                  title={validationResult.title || 'Catatan Akurasi Waktu'}
+                  message={validationResult.message || ''}
+                />
               )}
 
-              {/* Selected Profile Summary Box */}
               {primaryProfile && (
-                <Box
-                  sx={{
-                    p: 2.5,
-                    borderRadius: 2.5,
-                    backgroundColor: 'rgba(224, 201, 154, 0.08)',
-                    border: '1px solid #E0C99A',
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 2,
-                  }}
-                >
-                  <Box>
-                    <Typography variant="caption" sx={{ color: '#E0C99A', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                      Profil Terpilih
-                    </Typography>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#EDF1F7' }}>
-                      {primaryProfile.name} ({primaryProfile.relationship})
-                    </Typography>
-                    <Typography variant="caption" sx={{ color: '#94A3B8' }}>
-                      {primaryProfile.birthDate} ·{' '}
-                      {primaryProfile.isTimeUnknown ? 'Waktu Tidak Diketahui' : primaryProfile.birthTime} ·{' '}
-                      {primaryProfile.birthPlace}, {primaryProfile.country}
-                    </Typography>
-                  </Box>
-                  <Button
-                    size="small"
-                    variant="outlined"
-                    onClick={handleEditPrimaryProfile}
-                    sx={{ borderColor: '#E0C99A', color: '#E0C99A' }}
-                  >
-                    Ubah Data Profil
-                  </Button>
-                </Box>
+                <OriasCard selected className="p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">
+                        Profil Terpilih
+                      </p>
+                      <p className="mt-0.5 font-display text-base font-bold text-[#1A1429]">
+                        {primaryProfile.name}{' '}
+                        <span className="text-xs font-medium text-[#545A6E]">
+                          ({primaryProfile.relationship})
+                        </span>
+                      </p>
+                      <p className="mt-0.5 text-xs tabular-nums text-[#545A6E]">
+                        {primaryProfile.birthDate} ·{' '}
+                        {primaryProfile.isTimeUnknown || !primaryProfile.birthTime
+                          ? 'Waktu Tidak Diketahui'
+                          : primaryProfile.birthTime}{' '}
+                        · {primaryProfile.birthPlace}, {primaryProfile.country}
+                      </p>
+                    </div>
+                    <OriasButton variant="outline" size="sm" onClick={handleEditPrimaryProfile}>
+                      Ubah Data Profil
+                    </OriasButton>
+                  </div>
+                </OriasCard>
               )}
 
-              {/* System-Specific Form Fields */}
-              <Box
-                sx={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 2.5,
-                }}
-              >
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#E0C99A' }}>
+              {/* System Parameters */}
+              <div className="space-y-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#0A549E]">
                   Parameter Kalkulasi Sistem
-                </Typography>
+                </p>
 
                 {selectedSystemId === 'astrology' && (
-                  <>
-                    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
-                      <FormControl fullWidth size="small">
-                        <InputLabel sx={{ color: '#94A3B8' }}>Sistem Rumah (Houses)</InputLabel>
-                        <Select
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div className="space-y-1.5">
+                        <label className="block text-xs font-semibold text-[#1A1429]">
+                          Sistem Rumah (Houses)
+                        </label>
+                        <OriasDropDown
                           value={systemSettings.houseSystem || 'placidus'}
-                          label="Sistem Rumah (Houses)"
-                          onChange={(e) => setSystemSettings({ ...systemSettings, houseSystem: e.target.value })}
-                        >
-                          <MenuItem value="placidus">Placidus (Standar Barat)</MenuItem>
-                          <MenuItem value="whole-sign">Whole Sign (Tradisi Kuno/Hellenistik)</MenuItem>
-                          <MenuItem value="koch">Koch</MenuItem>
-                          <MenuItem value="equal">Equal House</MenuItem>
-                        </Select>
-                      </FormControl>
+                          options={HOUSE_SYSTEM_OPTIONS}
+                          onChange={(val) =>
+                            setSystemSettings({ ...systemSettings, houseSystem: val })
+                          }
+                          ariaLabel="Sistem Rumah"
+                        />
+                      </div>
 
-                      <FormControl fullWidth size="small">
-                        <InputLabel sx={{ color: '#94A3B8' }}>Sistem Zodiak</InputLabel>
-                        <Select
+                      <div className="space-y-1.5">
+                        <label className="block text-xs font-semibold text-[#1A1429]">
+                          Sistem Zodiak
+                        </label>
+                        <OriasDropDown
                           value={systemSettings.zodiac || 'tropical'}
-                          label="Sistem Zodiak"
-                          onChange={(e) => setSystemSettings({ ...systemSettings, zodiac: e.target.value })}
-                        >
-                          <MenuItem value="tropical">Tropis (Musiman / Western)</MenuItem>
-                          <MenuItem value="sidereal">Sideris (Konstelasi / Veda)</MenuItem>
-                        </Select>
-                      </FormControl>
-                    </Box>
+                          options={ZODIAC_OPTIONS}
+                          onChange={(val) =>
+                            setSystemSettings({ ...systemSettings, zodiac: val })
+                          }
+                          ariaLabel="Sistem Zodiak"
+                        />
+                      </div>
+                    </div>
 
                     {selectedAstrologyChartType === 'solar-return' && (
-                      <TextField
-                        fullWidth
-                        size="small"
+                      <OriasInput
                         type="number"
                         label="Tahun Solar Return"
                         value={systemSettings.returnYear || new Date().getFullYear()}
-                        onChange={(e) => setSystemSettings({ ...systemSettings, returnYear: Number(e.target.value) })}
+                        onChange={(e) =>
+                          setSystemSettings({
+                            ...systemSettings,
+                            returnYear: Number(e.target.value),
+                          })
+                        }
                       />
                     )}
 
                     {selectedAstrologyChartType === 'progressed' && (
-                      <TextField
-                        fullWidth
-                        size="small"
-                        type="date"
+                      <OriasDatePicker
+                        mode="single"
+                        size="sm"
                         label="Target Tanggal Progresi"
-                        value={systemSettings.targetDate || new Date().toISOString().slice(0, 10)}
-                        onChange={(e) => setSystemSettings({ ...systemSettings, targetDate: e.target.value })}
-                        slotProps={{ inputLabel: { shrink: true } }}
+                        value={(() => {
+                          const raw = systemSettings.targetDate || new Date().toISOString().slice(0, 10);
+                          const [y, m, d] = raw.split('-').map(Number);
+                          return y && m && d ? new Date(y, m - 1, d) : null;
+                        })()}
+                        onChange={(date) => {
+                          if (!date) return;
+                          const iso = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+                          setSystemSettings({ ...systemSettings, targetDate: iso });
+                        }}
+                        placeholder="Pilih target tanggal progresi..."
+                        ariaLabel="Target Tanggal Progresi"
                       />
                     )}
-                  </>
+                  </div>
                 )}
 
                 {selectedSystemId === 'numerology' && (
-                  <FormControl fullWidth size="small">
-                    <InputLabel sx={{ color: '#94A3B8' }}>Tradisi Perhitungan</InputLabel>
-                    <Select
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-semibold text-[#1A1429]">
+                      Tradisi Perhitungan
+                    </label>
+                    <OriasDropDown
                       value={systemSettings.method || 'pythagorean'}
-                      label="Tradisi Perhitungan"
-                      onChange={(e) => setSystemSettings({ ...systemSettings, method: e.target.value })}
-                    >
-                      <MenuItem value="pythagorean">Pythagorean (Standar Barat 1-9)</MenuItem>
-                      <MenuItem value="chaldean">Chaldean (Tradisi Mistis Kuno 1-8)</MenuItem>
-                    </Select>
-                  </FormControl>
+                      options={NUMEROLOGY_OPTIONS}
+                      onChange={(val) => setSystemSettings({ ...systemSettings, method: val })}
+                      ariaLabel="Tradisi Perhitungan Numerologi"
+                    />
+                  </div>
                 )}
 
                 {selectedSystemId === 'human-design' && (
-                  <Typography variant="body2" sx={{ color: '#94A3B8' }}>
-                    Human Design Bodygraph dikalkulasikan menggunakan posisi Matahari 88 derajat busur sebelum kelahiran (Fase Desain Bawah Sadar) dan posisi saat kelahiran (Fase Kepribadian Sadar).
-                  </Typography>
+                  <p className="rounded-2xl border border-[#D4DBE6] bg-[#F4F5F8]/80 p-4 text-sm leading-relaxed text-[#545A6E]">
+                    Human Design Bodygraph dikalkulasikan menggunakan posisi Matahari 88 derajat
+                    busur sebelum kelahiran (Fase Desain Bawah Sadar) dan posisi saat kelahiran
+                    (Fase Kepribadian Sadar).
+                  </p>
                 )}
 
                 {selectedSystemId === 'bazi' && (
-                  <Typography variant="body2" sx={{ color: '#94A3B8' }}>
-                    Empat Pilar Takdir dihitung berdasarkan penyesuaian Waktu Matahari Sejati (True Solar Time) untuk memastikan ketepatan Pilar Jam dan Pilar Hari.
-                  </Typography>
+                  <p className="rounded-2xl border border-[#D4DBE6] bg-[#F4F5F8]/80 p-4 text-sm leading-relaxed text-[#545A6E]">
+                    Empat Pilar Takdir dihitung berdasarkan penyesuaian Waktu Matahari Sejati
+                    (True Solar Time) untuk memastikan ketepatan Pilar Jam dan Pilar Hari.
+                  </p>
                 )}
 
                 {selectedSystemId === 'zi-wei-dou-shu' && (
-                  <Typography variant="body2" sx={{ color: '#94A3B8' }}>
-                    12 Istana dan Bintang Kaisar Ungu diplot menggunakan kalender lunar Tiongkok kuno dan Jam Kelahiran (Shichen).
-                  </Typography>
+                  <p className="rounded-2xl border border-[#D4DBE6] bg-[#F4F5F8]/80 p-4 text-sm leading-relaxed text-[#545A6E]">
+                    12 Istana dan Bintang Kaisar Ungu diplot menggunakan kalender lunar Tiongkok
+                    kuno dan Jam Kelahiran (Shichen).
+                  </p>
                 )}
 
                 {selectedSystemId === 'tzolkin' && (
-                  <Typography variant="body2" sx={{ color: '#94A3B8' }}>
-                    Koreksi Tanggal Kalender Suci 260-Kin Dreamspell / Maya Tradisional diselaraskan dengan Koreksi GMT (584283).
-                  </Typography>
+                  <p className="rounded-2xl border border-[#D4DBE6] bg-[#F4F5F8]/80 p-4 text-sm leading-relaxed text-[#545A6E]">
+                    Koreksi Tanggal Kalender Suci 260-Kin Dreamspell / Maya Tradisional diselaraskan
+                    dengan Koreksi GMT (584283).
+                  </p>
                 )}
-              </Box>
-            </Box>
+              </div>
+            </div>
           )}
-        </DialogContent>
+        </div>
+      </OriasModal>
 
-        {/* Footer Actions */}
-        <DialogActions
-          sx={{
-            px: 3,
-            py: 2,
-            borderTop: '1px solid #1E2638',
-            justifyContent: 'space-between',
-          }}
-        >
-          <Button onClick={onClose} sx={{ color: '#94A3B8' }}>
-            Batal
-          </Button>
-
-          <Box sx={{ display: 'flex', gap: 1.5 }}>
-            {currentStep > 0 && (
-              <Button
-                onClick={handleBackStep}
-                variant="outlined"
-                startIcon={isMobile ? undefined : <ArrowLeft size={16} />}
-                sx={{
-                  borderColor: '#2E3952',
-                  color: '#94A3B8',
-                  minWidth: isMobile ? 0 : undefined,
-                  px: isMobile ? 1.25 : undefined,
-                }}
-                aria-label="Kembali"
-              >
-                {isMobile ? <ArrowLeft size={18} /> : 'Kembali'}
-              </Button>
-            )}
-
-            {currentStep < 3 ? (
-              <Button
-                onClick={handleNextStep}
-                variant="contained"
-                color="primary"
-                disabled={selectedProfileIds.length === 0}
-                endIcon={<ArrowRight size={16} />}
-              >
-                Lanjutkan
-              </Button>
-            ) : (
-              <Button
-                onClick={handleExecuteGeneration}
-                variant="contained"
-                color="primary"
-                disabled={!validationResult.isValid}
-                startIcon={<Sparkles size={16} />}
-                sx={{ px: 3, fontWeight: 700 }}
-              >
-                {isMobile ? 'Generate' : 'Generate Chart'}
-              </Button>
-            )}
-          </Box>
-        </DialogActions>
-      </Dialog>
-
-      {/* Profile Edit/Create Sub-modal */}
       <CreateBirthProfileModal
         open={editProfileModalOpen}
         onClose={() => setEditProfileModalOpen(false)}

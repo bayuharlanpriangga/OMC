@@ -1,6 +1,15 @@
 import React from 'react';
-import { Card, CardContent, Typography, Chip, Box, Button } from '@mui/material';
-import { Clock, ArrowRight } from 'lucide-react';
+import {
+  OriasAstrologyIcon,
+  OriasCard,
+  OriasSvgIcon,
+  OriasTzolkinCastleArtwork,
+  OriasTzolkinNawalArtwork,
+  ORIAS_TZOLKIN_CASTLES,
+  ORIAS_TZOLKIN_NAWALS,
+  getAstrologyIconById,
+  type OriasAstrologyIconId,
+} from '@bayuharlanpriangga/orias-ui';
 import { LibraryArticle } from '../../types/library';
 
 interface ArticleCardProps {
@@ -9,7 +18,85 @@ interface ArticleCardProps {
   onSelect: (article: LibraryArticle) => void;
 }
 
-const formatTopicBadge = (article: LibraryArticle): string => {
+const ASTRO_IDS: readonly OriasAstrologyIconId[] = [
+  'sun',
+  'moon',
+  'mercury',
+  'venus',
+  'mars',
+  'jupiter',
+  'saturn',
+  'uranus',
+  'neptune',
+  'pluto',
+  'north-node',
+  'south-node',
+  'chiron',
+  'lilith',
+  'fortune',
+  'aries',
+  'taurus',
+  'gemini',
+  'cancer',
+  'leo',
+  'virgo',
+  'libra',
+  'scorpio',
+  'sagittarius',
+  'capricorn',
+  'aquarius',
+  'pisces',
+];
+
+export function resolveArticleVisual(article: LibraryArticle): React.ReactNode {
+  const haystack = `${article.id} ${article.title}`.toLowerCase();
+
+  if (article.category === 'astrology') {
+    for (const id of ASTRO_IDS) {
+      const pattern = new RegExp(`\\b${id.replace('-', '[\\s-]')}\\b`, 'i');
+      if (pattern.test(haystack) && getAstrologyIconById(id)) {
+        return <OriasAstrologyIcon id={id} size={24} active showSpark />;
+      }
+    }
+    return <OriasAstrologyIcon id="sun" size={24} active showSpark />;
+  }
+
+  if (article.category === 'tzolkin') {
+    if (haystack.includes('castle')) {
+      return <OriasTzolkinCastleArtwork castle={ORIAS_TZOLKIN_CASTLES[0]} className="h-8 w-8" />;
+    }
+    const matchedNawal = ORIAS_TZOLKIN_NAWALS.find(
+      (n) =>
+        haystack.includes(n.name.toLowerCase()) || haystack.includes(n.mayanName.toLowerCase())
+    );
+    return (
+      <OriasTzolkinNawalArtwork
+        nawal={matchedNawal || ORIAS_TZOLKIN_NAWALS[19]}
+        className="h-8 w-8"
+      />
+    );
+  }
+
+  if (article.category === 'human-design') {
+    return <OriasAstrologyIcon id="uranus" size={24} active showSpark />;
+  }
+
+  if (article.category === 'zi-wei-dou-shu') {
+    return <OriasAstrologyIcon id="jupiter" size={24} active showSpark />;
+  }
+
+  if (article.category === 'numerology') {
+    return <OriasSvgIcon id="grid" size={21} active />;
+  }
+
+  if (article.category === 'bazi') {
+    return <OriasSvgIcon id="layers" size={21} active />;
+  }
+
+  return <OriasSvgIcon id="spark-prism" size={21} active />;
+}
+
+const formatTopicLine = (article: LibraryArticle): string => {
   if (!article.topic) return article.categoryName;
   const topicLabel = article.topic.charAt(0).toUpperCase() + article.topic.slice(1);
   if (article.subGroup) {
@@ -20,67 +107,56 @@ const formatTopicBadge = (article: LibraryArticle): string => {
 
 export const ArticleCard: React.FC<ArticleCardProps> = ({ article, isActive, onSelect }) => {
   return (
-    <Card
+    <OriasCard
+      as="button"
+      type="button"
+      selected={isActive}
+      interactive
       onClick={() => onSelect(article)}
-      sx={{
-        backgroundColor: isActive ? '#0F0F0F' : '#080808',
-        border: '1px solid',
-        borderColor: isActive ? '#E0C99A' : '#1C1C1C',
-        cursor: 'pointer',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        transition: 'all 0.2s ease',
-        '&:hover': {
-          borderColor: '#E0C99A',
-          transform: 'translateY(-2px)',
-          backgroundColor: '#0F0F0F',
-        },
-      }}
+      className="group flex h-full w-full cursor-pointer flex-col justify-between bg-white/95 p-5 text-left sm:p-6"
     >
-      <CardContent sx={{ p: 3 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-          <Chip
-            label={formatTopicBadge(article)}
-            size="small"
-            sx={{
-              height: 20,
-              fontSize: '0.68rem',
-              backgroundColor: 'rgba(224, 201, 154, 0.12)',
-              color: '#E0C99A',
-              border: '1px solid rgba(224, 201, 154, 0.25)',
-            }}
-          />
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: '#94A3B8' }}>
-            <Clock size={12} />
-            <Typography variant="caption">{article.readTime}</Typography>
-          </Box>
-        </Box>
+      <div className="w-full">
+        {/* Zone 1: Aligned Icon + Quiet Metadata Row */}
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#D8E6F8] bg-gradient-to-br from-[#F4F0FF] via-[#EEF7FF] to-[#FFFBEA]">
+              {resolveArticleVisual(article)}
+            </div>
+            <span className="truncate text-xs font-semibold text-[#5227CC]">
+              {formatTopicLine(article)}
+            </span>
+          </div>
 
-        <Typography variant="h6" sx={{ color: '#EDF1F7', fontFamily: '"Cinzel", serif', fontWeight: 600, mb: 0.8, lineHeight: 1.25 }}>
+          <span className="shrink-0 whitespace-nowrap text-xs tabular-nums text-[#64748B]">
+            {article.readTime}
+          </span>
+        </div>
+
+        {/* Zone 2: Clean Editorial Title + Single Breathable Summary */}
+        <h3
+          className="mb-2 line-clamp-2 font-display text-[17px] font-bold leading-snug tracking-[-0.01em] text-[#1A1429] transition-colors group-hover:text-[#5227CC]"
+          style={{ textWrap: 'balance' }}
+        >
           {article.title}
-        </Typography>
-        <Typography variant="caption" sx={{ color: '#9BB8DE', display: 'block', mb: 1.5 }}>
-          {article.subtitle}
-        </Typography>
+        </h3>
 
-        <Typography variant="body2" sx={{ color: '#94A3B8', fontSize: '0.8125rem', mb: 2.5, lineHeight: 1.5 }}>
+        <p className="line-clamp-3 text-[13.5px] leading-[1.6] text-[#545A6E]">
           {article.summary}
-        </Typography>
+        </p>
+      </div>
 
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.8 }}>
-          {article.tags.map((t) => (
-            <Chip key={t} label={t} size="small" sx={{ height: 18, fontSize: '0.65rem', backgroundColor: '#121212', color: '#CBD5E1' }} />
-          ))}
-        </Box>
-      </CardContent>
-
-      <Box sx={{ px: 3, pb: 2.5, pt: 1, borderTop: '1px solid #1A1A1A', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Chip label={article.level} size="small" sx={{ height: 18, fontSize: '0.65rem' }} />
-        <Button size="small" endIcon={<ArrowRight size={14} />} sx={{ color: '#E0C99A', p: 0, minWidth: 0 }}>
+      {/* Zone 3: Calm Uncluttered Footer */}
+      <div className="mt-5 flex w-full items-center justify-between gap-3 border-t border-[#ECEFF5] pt-3.5">
+        <span className="text-xs font-medium text-[#64748B]">{article.level}</span>
+        <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-semibold text-[#5227CC]">
           {isActive ? 'Reading Now' : 'Read Guide'}
-        </Button>
-      </Box>
-    </Card>
+          <OriasSvgIcon
+            id="arrow-chamfer"
+            size={14}
+            className="transition-transform duration-150 group-hover:translate-x-0.5"
+          />
+        </span>
+      </div>
+    </OriasCard>
   );
 };

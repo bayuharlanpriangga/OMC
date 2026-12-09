@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Box } from '@mui/material';
 
-// 12 Astrology Classical & Modern Planets
 const PLANETS = [
   { symbol: '☉', name: 'Sun', angle: 0 },
   { symbol: '☽', name: 'Moon', angle: 30 },
@@ -17,7 +15,6 @@ const PLANETS = [
   { symbol: '⚸', name: 'Lilith', angle: 330 },
 ];
 
-// Sacred Numerology Core & Master Numbers
 const NUMEROLOGY_NUMBERS = [
   { num: '1', angle: 0 },
   { num: '2', angle: 30 },
@@ -33,8 +30,6 @@ const NUMEROLOGY_NUMBERS = [
   { num: '33', angle: 330 },
 ];
 
-// Human Design Bodygraph 9 Energy Centers
-// Scaled & centered inside the r=110 core circle (center is 300, 300)
 const HD_CENTERS = {
   head: { x: 300, y: 220, label: 'Head', shape: 'triangle-up' },
   ajna: { x: 300, y: 248, label: 'Ajna', shape: 'triangle-down' },
@@ -47,29 +42,26 @@ const HD_CENTERS = {
   root: { x: 300, y: 382, label: 'Root', shape: 'square' },
 };
 
-// Human Design Connecting Channels (between centers)
 const HD_CHANNELS = [
-  { id: 'head-ajna', from: 'head', to: 'ajna', name: 'Inspiration / Awareness' },
-  { id: 'ajna-throat', from: 'ajna', to: 'throat', name: 'Conceptualization' },
-  { id: 'throat-g', from: 'throat', to: 'gCenter', name: 'Identity & Direction' },
-  { id: 'throat-heart', from: 'throat', to: 'heart', name: 'Manifestation / Ego' },
-  { id: 'g-heart', from: 'gCenter', to: 'heart', name: 'Initiation' },
-  { id: 'g-spleen', from: 'gCenter', to: 'spleen', name: 'Survival Awakening' },
-  { id: 'g-sacral', from: 'gCenter', to: 'sacral', name: 'Response & Energy' },
-  { id: 'heart-solar', from: 'heart', to: 'solarPlexus', name: 'Community Rhythm' },
-  { id: 'spleen-sacral', from: 'spleen', to: 'sacral', name: 'Instinct & Preservation' },
-  { id: 'spleen-root', from: 'spleen', to: 'root', name: 'Adrenaline Pressure' },
-  { id: 'sacral-solar', from: 'sacral', to: 'solarPlexus', name: 'Emotional Power' },
-  { id: 'sacral-root', from: 'sacral', to: 'root', name: 'Evolutionary Mutation' },
-  { id: 'solar-root', from: 'solarPlexus', to: 'root', name: 'Cycles & Feelings' },
+  { id: 'head-ajna', from: 'head', to: 'ajna' },
+  { id: 'ajna-throat', from: 'ajna', to: 'throat' },
+  { id: 'throat-g', from: 'throat', to: 'gCenter' },
+  { id: 'throat-heart', from: 'throat', to: 'heart' },
+  { id: 'g-heart', from: 'gCenter', to: 'heart' },
+  { id: 'g-spleen', from: 'gCenter', to: 'spleen' },
+  { id: 'g-sacral', from: 'gCenter', to: 'sacral' },
+  { id: 'heart-solar', from: 'heart', to: 'solarPlexus' },
+  { id: 'spleen-sacral', from: 'spleen', to: 'sacral' },
+  { id: 'spleen-root', from: 'spleen', to: 'root' },
+  { id: 'sacral-solar', from: 'sacral', to: 'solarPlexus' },
+  { id: 'sacral-root', from: 'sacral', to: 'root' },
+  { id: 'solar-root', from: 'solarPlexus', to: 'root' },
 ];
 
 export const CelestialMachineAnimation: React.FC = () => {
-  // Step for animating Human Design channels sequentially
   const [activeChannelIndex, setActiveChannelIndex] = useState(0);
 
   useEffect(() => {
-    // Cycles through connected channels every 750ms
     const interval = setInterval(() => {
       setActiveChannelIndex((prev) => (prev + 1) % HD_CHANNELS.length);
     }, 750);
@@ -77,82 +69,64 @@ export const CelestialMachineAnimation: React.FC = () => {
   }, []);
 
   return (
-    <Box
-      sx={{
-        position: 'absolute',
-        left: { xs: '50%', md: 'auto' },
-        right: { xs: 'auto', md: '-8%' },
-        top: '50%',
-        transform: { xs: 'translate(-50%, -50%)', md: 'translateY(-50%)' },
-        width: { xs: 520, md: 760 },
-        height: { xs: 520, md: 760 },
-        pointerEvents: 'none',
-        zIndex: 0,
-        opacity: 0.9,
-      }}
-    >
-      <svg
-        viewBox="0 0 600 600"
-        width="100%"
-        height="100%"
-        style={{ overflow: 'visible' }}
-      >
+    <div className="relative w-full max-w-[480px] aspect-square mx-auto select-none pointer-events-none">
+      <svg viewBox="0 0 600 600" width="100%" height="100%" className="overflow-visible">
         <defs>
+          <linearGradient id="orias-astrolabe-prism" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#5227CC" />
+            <stop offset="50%" stopColor="#49A6F2" />
+            <stop offset="100%" stopColor="#FFD426" />
+          </linearGradient>
+          <radialGradient id="orias-core-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#EFEAFE" stopOpacity="0.95" />
+            <stop offset="65%" stopColor="#E5F4FF" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          </radialGradient>
           <style>
             {`
-              @keyframes rotateClockwise {
+              @keyframes oriasRotateCW {
                 from { transform: rotate(0deg); }
                 to { transform: rotate(360deg); }
               }
-              @keyframes rotateCounterClockwise {
+              @keyframes oriasRotateCCW {
                 from { transform: rotate(360deg); }
                 to { transform: rotate(0deg); }
               }
-              @keyframes pulseChannel {
-                0%, 100% { stroke-opacity: 0.95; stroke-width: 2.8; }
-                50% { stroke-opacity: 0.6; stroke-width: 2.2; }
-              }
-              .planet-ring-rotation {
+              .orias-planet-ring {
                 transform-origin: 300px 300px;
-                animation: rotateClockwise 45s linear infinite;
+                animation: oriasRotateCW 48s linear infinite;
               }
-              .numerology-ring-rotation {
+              .orias-num-ring {
                 transform-origin: 300px 300px;
-                animation: rotateCounterClockwise 36s linear infinite;
-              }
-              .active-channel-pulse {
-                animation: pulseChannel 1.5s ease-in-out infinite;
+                animation: oriasRotateCCW 36s linear infinite;
               }
             `}
           </style>
         </defs>
 
-        {/* 1. Static Sacred Astrolabe Framework Circles */}
-        <circle cx="300" cy="300" r="285" fill="none" stroke="#222222" strokeWidth="1" strokeDasharray="4 6" opacity="0.4" />
-        <circle cx="300" cy="300" r="230" fill="none" stroke="#333333" strokeWidth="1" strokeDasharray="2 4" opacity="0.5" />
-        <circle cx="300" cy="300" r="165" fill="none" stroke="#222222" strokeWidth="1" opacity="0.6" />
-        <circle cx="300" cy="300" r="110" fill="none" stroke="#262626" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.7" />
+        {/* Soft Crystal Halo */}
+        <circle cx="300" cy="300" r="275" fill="url(#orias-core-glow)" />
 
-        {/* Background Axial Cross Lines */}
-        <line x1="300" y1="15" x2="300" y2="585" stroke="#1A1A1A" strokeWidth="1" />
-        <line x1="15" y1="300" x2="585" y2="300" stroke="#1A1A1A" strokeWidth="1" />
-        <line x1="98" y1="98" x2="502" y2="502" stroke="#171717" strokeWidth="1" strokeDasharray="2 4" />
-        <line x1="98" y1="502" x2="502" y2="98" stroke="#171717" strokeWidth="1" strokeDasharray="2 4" />
+        {/* Astrolabe Framework Circles */}
+        <circle cx="300" cy="300" r="280" fill="none" stroke="#93D2FF" strokeWidth="1.2" strokeDasharray="4 6" opacity="0.7" />
+        <circle cx="300" cy="300" r="230" fill="none" stroke="url(#orias-astrolabe-prism)" strokeWidth="1.6" opacity="0.65" />
+        <circle cx="300" cy="300" r="165" fill="none" stroke="#93D2FF" strokeWidth="1.2" opacity="0.75" />
+        <circle cx="300" cy="300" r="112" fill="#FFFFFF" fillOpacity="0.88" stroke="#D4DBE6" strokeWidth="1.5" />
 
-        {/* ============================================================== */}
-        {/* 2. OUTER RING (R=230): ANIMATED ASTROLOGY PLANETS (CLOCKWISE)  */}
-        {/* ============================================================== */}
-        <g className="planet-ring-rotation">
-          {/* Subtle Orbit Track */}
-          <circle cx="300" cy="300" r="230" fill="none" stroke="#E0C99A" strokeWidth="1" opacity="0.3" />
+        {/* Axial Hairlines */}
+        <line x1="300" y1="20" x2="300" y2="580" stroke="#D4DBE6" strokeWidth="1" opacity="0.65" />
+        <line x1="20" y1="300" x2="580" y2="300" stroke="#D4DBE6" strokeWidth="1" opacity="0.65" />
+        <line x1="102" y1="102" x2="498" y2="498" stroke="#D4DBE6" strokeWidth="1" strokeDasharray="3 5" opacity="0.5" />
+        <line x1="102" y1="498" x2="498" y2="102" stroke="#D4DBE6" strokeWidth="1" strokeDasharray="3 5" opacity="0.5" />
 
-          {/* 36 Degree Minor Ticks for Zodiac Divisions */}
+        {/* Outer Ring: 12 Planets */}
+        <g className="orias-planet-ring">
           {Array.from({ length: 36 }).map((_, i) => {
             const rad = (i * 10 * Math.PI) / 180;
-            const x1 = 300 + 226 * Math.cos(rad);
-            const y1 = 300 + 226 * Math.sin(rad);
-            const x2 = 300 + 234 * Math.cos(rad);
-            const y2 = 300 + 234 * Math.sin(rad);
+            const x1 = 300 + 225 * Math.cos(rad);
+            const y1 = 300 + 225 * Math.sin(rad);
+            const x2 = 300 + 235 * Math.cos(rad);
+            const y2 = 300 + 235 * Math.sin(rad);
             return (
               <line
                 key={`tick-${i}`}
@@ -160,54 +134,28 @@ export const CelestialMachineAnimation: React.FC = () => {
                 y1={y1}
                 x2={x2}
                 y2={y2}
-                stroke="#444444"
-                strokeWidth={i % 3 === 0 ? '1.5' : '0.8'}
-                opacity={i % 3 === 0 ? '0.7' : '0.3'}
+                stroke={i % 3 === 0 ? '#5227CC' : '#93D2FF'}
+                strokeWidth={i % 3 === 0 ? '1.8' : '1'}
+                opacity={i % 3 === 0 ? '0.8' : '0.5'}
               />
             );
           })}
 
-          {/* The 12 Astrology Planets with Glyphs and Orbit Nodes */}
           {PLANETS.map((planet, idx) => {
             const rad = (planet.angle * Math.PI) / 180;
             const cx = 300 + 230 * Math.cos(rad);
             const cy = 300 + 230 * Math.sin(rad);
-
-            // Keep planet symbols right-side up relative to viewer or radial
             return (
               <g key={`planet-${idx}`}>
-                {/* Orbital Node Dot */}
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r="4"
-                  fill="#E0C99A"
-                  opacity="0.9"
-                />
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r="7"
-                  fill="none"
-                  stroke="#E0C99A"
-                  strokeWidth="0.8"
-                  opacity="0.4"
-                />
-
-                {/* Astrological Glyph Label */}
+                <circle cx={cx} cy={cy} r="13" fill="#FFFFFF" stroke="#93D2FF" strokeWidth="1.4" />
                 <text
                   x={cx}
-                  y={cy - 12}
+                  y={cy + 0.5}
                   textAnchor="middle"
                   dominantBaseline="central"
-                  fill="#E0C99A"
-                  fontSize="14"
-                  fontWeight="600"
-                  fontFamily="'Cinzel', serif"
-                  style={{
-                    textShadow: '0 0 8px rgba(224, 201, 154, 0.6)',
-                    pointerEvents: 'none',
-                  }}
+                  fill={idx % 3 === 0 ? '#5227CC' : idx % 3 === 1 ? '#0A549E' : '#B58900'}
+                  fontSize="13"
+                  fontWeight="700"
                 >
                   {planet.symbol}
                 </text>
@@ -216,45 +164,33 @@ export const CelestialMachineAnimation: React.FC = () => {
           })}
         </g>
 
-        {/* ============================================================== */}
-        {/* 3. INNER RING (R=165): NUMEROLOGY NUMBERS (COUNTER-CLOCKWISE)  */}
-        {/* ============================================================== */}
-        <g className="numerology-ring-rotation">
-          {/* Subtle Ring Track */}
-          <circle cx="300" cy="300" r="165" fill="none" stroke="#60A5FA" strokeWidth="0.8" opacity="0.25" strokeDasharray="3 5" />
-
-          {/* 12 Numerology Numbers (1-9, Master 11, 22, 33) */}
+        {/* Inner Ring: Numerology Numbers */}
+        <g className="orias-num-ring">
+          <circle cx="300" cy="300" r="165" fill="none" stroke="#49A6F2" strokeWidth="1" opacity="0.45" strokeDasharray="3 5" />
           {NUMEROLOGY_NUMBERS.map((item, idx) => {
             const rad = (item.angle * Math.PI) / 180;
             const nx = 300 + 165 * Math.cos(rad);
             const ny = 300 + 165 * Math.sin(rad);
-
+            const isMaster = item.num.length > 1;
             return (
               <g key={`num-${idx}`}>
-                {/* Micro accent point */}
                 <circle
                   cx={nx}
                   cy={ny}
-                  r="2"
-                  fill="#94A3B8"
-                  opacity="0.5"
+                  r="11"
+                  fill={isMaster ? '#FFF8D4' : '#F4F5F8'}
+                  stroke={isMaster ? '#E5B800' : '#D4DBE6'}
+                  strokeWidth="1.2"
                 />
-
-                {/* Sacred Number Label */}
                 <text
                   x={nx}
-                  y={ny}
+                  y={ny + 0.5}
                   textAnchor="middle"
                   dominantBaseline="central"
-                  fill="#EDF1F7"
-                  fontSize={item.num.length > 1 ? '11' : '12'}
-                  fontFamily="'Cinzel', serif"
+                  fill={isMaster ? '#1A1429' : '#5227CC'}
+                  fontSize={isMaster ? '10' : '11'}
+                  fontFamily="var(--font-mono)"
                   fontWeight="700"
-                  opacity="0.85"
-                  style={{
-                    letterSpacing: '0.05em',
-                    pointerEvents: 'none',
-                  }}
                 >
                   {item.num}
                 </text>
@@ -263,19 +199,12 @@ export const CelestialMachineAnimation: React.FC = () => {
           })}
         </g>
 
-        {/* ============================================================== */}
-        {/* 4. CENTER VOID (R=110): ANIMATED HUMAN DESIGN BODYGRAPH        */}
-        {/* ============================================================== */}
-        <g id="human-design-bodygraph-center">
-          {/* Core Void Protective Glow Ring */}
-          <circle cx="300" cy="300" r="98" fill="#000000" fillOpacity="0.4" stroke="#262626" strokeWidth="1" />
-
-          {/* Human Design Connecting Channels */}
+        {/* Center: Human Design Bodygraph */}
+        <g>
           {HD_CHANNELS.map((ch, idx) => {
-            const p1 = (HD_CENTERS as any)[ch.from];
-            const p2 = (HD_CENTERS as any)[ch.to];
+            const p1 = (HD_CENTERS as Record<string, { x: number; y: number }>)[ch.from];
+            const p2 = (HD_CENTERS as Record<string, { x: number; y: number }>)[ch.to];
             const isActive = idx === activeChannelIndex;
-
             return (
               <line
                 key={`channel-${ch.id}`}
@@ -283,119 +212,45 @@ export const CelestialMachineAnimation: React.FC = () => {
                 y1={p1.y}
                 x2={p2.x}
                 y2={p2.y}
-                stroke={isActive ? '#E0C99A' : '#333333'}
-                strokeWidth={isActive ? '2.5' : '1.2'}
+                stroke={isActive ? '#5227CC' : '#D4DBE6'}
+                strokeWidth={isActive ? '2.8' : '1.4'}
                 strokeDasharray={isActive ? 'none' : '2 3'}
-                className={isActive ? 'active-channel-pulse' : undefined}
-                style={{
-                  transition: 'stroke 0.3s ease, stroke-width 0.3s ease',
-                  filter: isActive ? 'drop-shadow(0 0 6px #E0C99A)' : 'none',
-                }}
+                style={{ transition: 'stroke 0.25s ease, stroke-width 0.25s ease' }}
               />
             );
           })}
 
-          {/* Human Design Centers (9 Energy Centers) */}
           {Object.entries(HD_CENTERS).map(([key, center]) => {
-            // Check if this center is currently attached to the active channel
             const currentChannel = HD_CHANNELS[activeChannelIndex];
             const isCenterActive = currentChannel.from === key || currentChannel.to === key;
-
-            const strokeColor = isCenterActive ? '#E0C99A' : '#555555';
-            const fillColor = isCenterActive ? '#1C160B' : '#0B0B0B';
+            const strokeColor = isCenterActive ? '#5227CC' : '#49A6F2';
+            const fillColor = isCenterActive ? '#FFD426' : '#FFFFFF';
 
             if (center.shape === 'triangle-up') {
-              // Head center
               const points = `${center.x},${center.y - 10} ${center.x - 10},${center.y + 7} ${center.x + 10},${center.y + 7}`;
-              return (
-                <polygon
-                  key={key}
-                  points={points}
-                  fill={fillColor}
-                  stroke={strokeColor}
-                  strokeWidth="1.5"
-                  style={{ transition: 'all 0.3s ease' }}
-                />
-              );
+              return <polygon key={key} points={points} fill={fillColor} stroke={strokeColor} strokeWidth="1.6" />;
             }
-
             if (center.shape === 'triangle-down') {
-              // Ajna center
               const points = `${center.x - 10},${center.y - 7} ${center.x + 10},${center.y - 7} ${center.x},${center.y + 10}`;
-              return (
-                <polygon
-                  key={key}
-                  points={points}
-                  fill={fillColor}
-                  stroke={strokeColor}
-                  strokeWidth="1.5"
-                  style={{ transition: 'all 0.3s ease' }}
-                />
-              );
+              return <polygon key={key} points={points} fill={fillColor} stroke={strokeColor} strokeWidth="1.6" />;
             }
-
             if (center.shape === 'diamond') {
-              // G-Center
               const s = 10;
               const points = `${center.x},${center.y - s} ${center.x + s},${center.y} ${center.x},${center.y + s} ${center.x - s},${center.y}`;
-              return (
-                <polygon
-                  key={key}
-                  points={points}
-                  fill={fillColor}
-                  stroke={strokeColor}
-                  strokeWidth="1.5"
-                  style={{ transition: 'all 0.3s ease' }}
-                />
-              );
+              return <polygon key={key} points={points} fill={fillColor} stroke={strokeColor} strokeWidth="1.6" />;
             }
-
             if (center.shape === 'triangle-small') {
-              // Heart center
               const points = `${center.x},${center.y - 7} ${center.x + 8},${center.y + 6} ${center.x - 8},${center.y + 6}`;
-              return (
-                <polygon
-                  key={key}
-                  points={points}
-                  fill={fillColor}
-                  stroke={strokeColor}
-                  strokeWidth="1.4"
-                  style={{ transition: 'all 0.3s ease' }}
-                />
-              );
+              return <polygon key={key} points={points} fill={fillColor} stroke={strokeColor} strokeWidth="1.5" />;
             }
-
             if (center.shape === 'triangle-left') {
-              // Spleen center
               const points = `${center.x + 7},${center.y - 8} ${center.x + 7},${center.y + 8} ${center.x - 8},${center.y}`;
-              return (
-                <polygon
-                  key={key}
-                  points={points}
-                  fill={fillColor}
-                  stroke={strokeColor}
-                  strokeWidth="1.4"
-                  style={{ transition: 'all 0.3s ease' }}
-                />
-              );
+              return <polygon key={key} points={points} fill={fillColor} stroke={strokeColor} strokeWidth="1.5" />;
             }
-
             if (center.shape === 'triangle-right') {
-              // Solar Plexus center
               const points = `${center.x - 7},${center.y - 8} ${center.x - 7},${center.y + 8} ${center.x + 8},${center.y}`;
-              return (
-                <polygon
-                  key={key}
-                  points={points}
-                  fill={fillColor}
-                  stroke={strokeColor}
-                  strokeWidth="1.4"
-                  style={{ transition: 'all 0.3s ease' }}
-                />
-              );
+              return <polygon key={key} points={points} fill={fillColor} stroke={strokeColor} strokeWidth="1.5" />;
             }
-
-            // Square centers: Throat, Sacral, Root
             return (
               <rect
                 key={key}
@@ -403,16 +258,15 @@ export const CelestialMachineAnimation: React.FC = () => {
                 y={center.y - 9}
                 width="18"
                 height="18"
-                rx="2"
+                rx="3"
                 fill={fillColor}
                 stroke={strokeColor}
-                strokeWidth="1.5"
-                style={{ transition: 'all 0.3s ease' }}
+                strokeWidth="1.6"
               />
             );
           })}
         </g>
       </svg>
-    </Box>
+    </div>
   );
 };

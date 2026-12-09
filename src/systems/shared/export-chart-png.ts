@@ -1,10 +1,13 @@
 // Dipakai bersama oleh chart Astrology & Human Design.
-/** Ekspor elemen <svg> chart ke PNG 2x berlatar hitam (glyph <image> di-inline sebagai data URI). */
+/** Ekspor elemen <svg> chart ke PNG 2x berlatar Putih Perak Orias (glyph <image> di-inline sebagai data URI). */
 export async function downloadSvgAsPng(svg: SVGSVGElement, filename: string) {
   const vb = svg.viewBox.baseVal;
+  const rect = svg.getBoundingClientRect();
+  const baseW = vb && vb.width > 0 ? vb.width : rect.width || 600;
+  const baseH = vb && vb.height > 0 ? vb.height : rect.height || 600;
   const scale = 2;
-  const w = vb.width * scale;
-  const h = vb.height * scale;
+  const w = Math.round(baseW * scale);
+  const h = Math.round(baseH * scale);
 
   const clone = svg.cloneNode(true) as SVGSVGElement;
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
@@ -41,7 +44,7 @@ export async function downloadSvgAsPng(svg: SVGSVGElement, filename: string) {
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext('2d')!;
-    ctx.fillStyle = '#000000';
+    ctx.fillStyle = '#F4F5F8';
     ctx.fillRect(0, 0, w, h);
     ctx.drawImage(image, 0, 0, w, h);
     const a = document.createElement('a');

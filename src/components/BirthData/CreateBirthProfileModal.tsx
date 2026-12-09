@@ -1,30 +1,36 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Box,
-  Typography,
-  TextField,
-  FormControlLabel,
-  Checkbox,
-  RadioGroup,
-  Radio,
-  FormControl,
-  FormLabel,
-  Stepper,
-  Step,
-  StepLabel,
-  Autocomplete,
-  Alert,
-  IconButton,
-  CircularProgress,
-} from '@mui/material';
-import { X, Calendar, MapPin, User, Clock, AlertTriangle } from 'lucide-react';
+  OriasModal,
+  OriasInput,
+  OriasDatePicker,
+  OriasTimePicker,
+  OriasCheckbox,
+  OriasRadioGroup,
+  OriasBanner,
+  OriasButton,
+  OriasSpinner,
+  OriasCard,
+  OriasSvgIcon,
+  parseOriasTime,
+  formatTime24,
+} from '@bayuharlanpriangga/orias-ui';
 import tzlookup from 'tz-lookup';
 import { BirthLocation, BirthProfile, CreateBirthProfileDto, ProfileRelationship } from '../../types/birth-data';
+
+function parseIsoDate(iso: string): Date | null {
+  if (!iso) return null;
+  const parts = iso.split('-').map(Number);
+  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return null;
+  return new Date(parts[0], parts[1] - 1, parts[2]);
+}
+
+function formatIsoDate(date: Date | null): string {
+  if (!date) return '';
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
 
 interface CreateBirthProfileModalProps {
   open: boolean;
@@ -35,7 +41,6 @@ interface CreateBirthProfileModalProps {
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN as string | undefined;
 
-// Fallback used only if a save is somehow attempted with no location resolved.
 const DEFAULT_LOCATION: BirthLocation = {
   placeName: 'Jakarta',
   country: 'Indonesia',
@@ -44,11 +49,6 @@ const DEFAULT_LOCATION: BirthLocation = {
   timezone: 'Asia/Jakarta',
 };
 
-/**
- * Queries the Mapbox Geocoding API for cities/towns matching the given
- * text and resolves each result's IANA timezone offline via tz-lookup
- * (Mapbox does not return timezone directly).
- */
 async function geocodeCities(query: string, signal: AbortSignal): Promise<BirthLocation[]> {
   if (!MAPBOX_TOKEN) return [];
 
@@ -56,28 +56,25 @@ async function geocodeCities(query: string, signal: AbortSignal): Promise<BirthL
     `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json` +
     `?access_token=${MAPBOX_TOKEN}&autocomplete=true&limit=8&types=place,locality,region`;
 
-  console.log('[citysearch] GET', url);
   const response = await fetch(url, { signal });
-  console.log('[citysearch] response status:', response.status);
   if (!response.ok) {
-    const bodyText = await response.text().catch(() => '(could not read body)');
-    console.error('[citysearch] error body:', bodyText);
     throw new Error(`Mapbox geocoding failed: ${response.status}`);
   }
   const data = await response.json();
-
   const features: any[] = Array.isArray(data.features) ? data.features : [];
 
   return features.map((feature) => {
     const [longitude, latitude] = feature.center as [number, number];
-    const countryContext = (feature.context || []).find((c: any) => typeof c.id === 'string' && c.id.startsWith('country'));
+    const countryContext = (feature.context || []).find(
+      (c: any) => typeof c.id === 'string' && c.id.startsWith('country')
+    );
     const country = countryContext?.text || feature.place_name?.split(',').pop()?.trim() || '';
 
     let timezone = 'UTC';
     try {
       timezone = tzlookup(latitude, longitude);
     } catch {
-      // Point falls outside all known timezone polygons (rare, e.g. open ocean) — keep UTC.
+      // Open ocean fallback
     }
 
     return {
@@ -90,7 +87,16 @@ async function geocodeCities(query: string, signal: AbortSignal): Promise<BirthL
   });
 }
 
-const STEPS = ['Birth Date & Time', 'Birth Place', 'Profile & Relationship'];
+const STEPS = ['Tanggal & Waktu', 'Lokasi Lahir', 'Identitas Profil'];
+
+const RELATIONSHIP_OPTIONS: { value: ProfileRelationship; label: string }[] = [
+  { value: 'Myself', label: 'Myself' },
+  { value: 'Someone Else', label: 'Someone Else' },
+  { value: 'Family', label: 'Family' },
+  { value: 'Partner', label: 'Partner' },
+  { value: 'Friend', label: 'Friend' },
+  { value: 'Other', label: 'Other' },
+];
 
 export const CreateBirthProfileModal: React.FC<CreateBirthProfileModalProps> = ({
   open,
@@ -100,21 +106,22 @@ export const CreateBirthProfileModal: React.FC<CreateBirthProfileModalProps> = (
 }) => {
   const [activeStep, setActiveStep] = useState(0);
 
-  // Step 1: Date & Time state
+  // Step 1: Date & Time
   const [birthDate, setBirthDate] = useState('');
   const [birthTime, setBirthTime] = useState('');
   const [isTimeUnknown, setIsTimeUnknown] = useState(false);
 
-  // Step 2: Location state
+  // Step 2: Location
   const [selectedLocation, setSelectedLocation] = useState<BirthLocation | null>(null);
   const [customPlace, setCustomPlace] = useState('');
   const [customCountry, setCustomCountry] = useState('');
   const [useCustomLocation, setUseCustomLocation] = useState(false);
 
-  // Live city search (Mapbox Geocoding), replaces the old static shortlist
+  // Mapbox live city search
   const [cityInput, setCityInput] = useState('');
   const [cityOptions, setCityOptions] = useState<BirthLocation[]>([]);
   const [isSearchingCity, setIsSearchingCity] = useState(false);
+  const [cityDropdownOpen, setCityDropdownOpen] = useState(false);
   const [citySearchError, setCitySearchError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -123,21 +130,16 @@ export const CreateBirthProfileModal: React.FC<CreateBirthProfileModalProps> = (
   const [profileName, setProfileName] = useState('');
   const [relationship, setRelationship] = useState<ProfileRelationship>('Myself');
 
-  // Validation errors
   const [validationError, setValidationError] = useState<string | null>(null);
 
-  // Populate if editing
   useEffect(() => {
     if (initialProfile) {
       setBirthDate(initialProfile.birthDate);
       setIsTimeUnknown(initialProfile.isTimeUnknown);
-      // Strictly maintain null vs time
       setBirthTime(initialProfile.birthTime || '');
       setProfileName(initialProfile.name);
       setRelationship(initialProfile.relationship);
 
-      // Trust the profile's own stored coordinates/timezone directly —
-      // no need to re-match against any curated list.
       const existingLocation: BirthLocation = {
         placeName: initialProfile.birthPlace,
         country: initialProfile.country,
@@ -152,7 +154,6 @@ export const CreateBirthProfileModal: React.FC<CreateBirthProfileModalProps> = (
       setCustomPlace('');
       setCustomCountry('');
     } else {
-      // Default reset to empty clean fields
       setBirthDate('');
       setBirthTime('');
       setIsTimeUnknown(false);
@@ -166,25 +167,20 @@ export const CreateBirthProfileModal: React.FC<CreateBirthProfileModalProps> = (
       setCityOptions([]);
       setCitySearchError(null);
     }
+    setCityDropdownOpen(false);
     setActiveStep(0);
     setValidationError(null);
   }, [initialProfile, open]);
 
-  // Debounced live city search against Mapbox Geocoding as the user types
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
     const query = cityInput.trim();
-    console.log('[citysearch] effect fired. cityInput=', JSON.stringify(cityInput), 'selectedLocation=', selectedLocation);
-
-    // Don't re-search right after picking an option (input mirrors the pick)
     if (selectedLocation && query === `${selectedLocation.placeName}, ${selectedLocation.country}`) {
-      console.log('[citysearch] skip: input matches the currently selected location');
       return;
     }
 
     if (query.length < 2) {
-      console.log('[citysearch] skip: query shorter than 2 chars');
       setCityOptions([]);
       setIsSearchingCity(false);
       setCitySearchError(null);
@@ -192,29 +188,24 @@ export const CreateBirthProfileModal: React.FC<CreateBirthProfileModalProps> = (
     }
 
     if (!MAPBOX_TOKEN) {
-      console.error('[citysearch] MAPBOX_TOKEN is falsy at runtime! value =', JSON.stringify(MAPBOX_TOKEN));
       setCitySearchError('Mapbox token is not configured (VITE_MAPBOX_TOKEN).');
       return;
     }
-
-    console.log('[citysearch] scheduling geocode fetch for query =', query);
 
     debounceRef.current = setTimeout(() => {
       if (abortRef.current) abortRef.current.abort();
       const controller = new AbortController();
       abortRef.current = controller;
 
-      console.log('[citysearch] firing fetch now for query =', query);
       setIsSearchingCity(true);
       setCitySearchError(null);
+      setCityDropdownOpen(true);
 
       geocodeCities(query, controller.signal)
         .then((results) => {
-          console.log('[citysearch] got', results.length, 'result(s):', results);
           setCityOptions(results);
         })
         .catch((err) => {
-          console.error('[citysearch] fetch failed:', err);
           if (err?.name === 'AbortError') return;
           setCitySearchError('Could not reach city search. You can enter a custom location instead.');
         })
@@ -234,21 +225,21 @@ export const CreateBirthProfileModal: React.FC<CreateBirthProfileModalProps> = (
 
     if (activeStep === 0) {
       if (!birthDate) {
-        setValidationError('Please specify a valid birth date.');
+        setValidationError('Harap tentukan tanggal lahir yang valid.');
         return;
       }
       if (!isTimeUnknown && !birthTime) {
-        setValidationError('Please enter a birth time or check "I don\'t know my birth time".');
+        setValidationError('Harap masukkan waktu lahir atau centang "Saya tidak mengetahui waktu lahir".');
         return;
       }
       setActiveStep(1);
     } else if (activeStep === 1) {
       if (useCustomLocation && (!customPlace.trim() || !customCountry.trim())) {
-        setValidationError('Please provide both city/place name and country.');
+        setValidationError('Harap isi nama kota/tempat dan negara.');
         return;
       }
       if (!useCustomLocation && !selectedLocation) {
-        setValidationError('Please select a birth place from the list.');
+        setValidationError('Harap pilih lokasi lahir dari daftar pencarian.');
         return;
       }
       setActiveStep(2);
@@ -262,7 +253,7 @@ export const CreateBirthProfileModal: React.FC<CreateBirthProfileModalProps> = (
 
   const handleSave = () => {
     if (!profileName.trim()) {
-      setValidationError('Please enter a name for this profile.');
+      setValidationError('Harap masukkan nama untuk profil ini.');
       return;
     }
 
@@ -280,7 +271,7 @@ export const CreateBirthProfileModal: React.FC<CreateBirthProfileModalProps> = (
       name: profileName.trim(),
       relationship,
       birthDate,
-      // CRITICAL RULE: Unknown time MUST be null, never 00:00!
+      // CRITICAL RULE: Unknown time MUST stay strictly null, never 00:00
       birthTime: isTimeUnknown ? null : birthTime,
       isTimeUnknown,
       birthPlace: location.placeName,
@@ -295,364 +286,325 @@ export const CreateBirthProfileModal: React.FC<CreateBirthProfileModalProps> = (
   };
 
   return (
-    <Dialog
+    <OriasModal
       open={open}
       onClose={onClose}
-      maxWidth="sm"
-      fullWidth
-      aria-labelledby="birth-profile-dialog-title"
+      title={initialProfile ? 'Edit Birth Profile' : 'Create Birth Profile'}
+      subtitle="Data astronomis yang akurat untuk semua kalkulasi sistem metafisika"
+      size="md"
+      footer={
+        <div className="flex items-center justify-between gap-3">
+          <OriasButton variant="outline" size="sm" onClick={onClose}>
+            Batal
+          </OriasButton>
+          <div className="flex items-center gap-2.5">
+            {activeStep > 0 && (
+              <OriasButton variant="outline" size="sm" onClick={handleBack}>
+                Kembali
+              </OriasButton>
+            )}
+            {activeStep < STEPS.length - 1 ? (
+              <OriasButton variant="primary" size="sm" onClick={handleNext}>
+                Lanjut
+              </OriasButton>
+            ) : (
+              <OriasButton variant="primary" size="sm" onClick={handleSave}>
+                Simpan Profil
+              </OriasButton>
+            )}
+          </div>
+        </div>
+      }
     >
-      <DialogTitle
-        id="birth-profile-dialog-title"
-        component="div"
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          borderBottom: '1px solid #1E2638',
-          py: 2,
-          px: 3,
-        }}
-      >
-        <Typography variant="h6" component="div" sx={{ fontFamily: '"Cinzel", serif', fontWeight: 600, color: '#EDF1F7' }}>
-          {initialProfile ? 'Edit Birth Profile' : 'Create Birth Profile'}
-        </Typography>
-        <IconButton onClick={onClose} size="small" sx={{ color: '#94A3B8' }} aria-label="Close dialog">
-          <X size={20} />
-        </IconButton>
-      </DialogTitle>
-
-      <DialogContent sx={{ py: 3, px: 3 }}>
-        {/* M3 Stepper Progress */}
-        <Box sx={{ mb: 3.5, mt: 2 }}>
-          <Stepper
-            activeStep={activeStep}
-            alternativeLabel
-            sx={{ '& .MuiStepLabel-labelContainer': { mt: 0.25 } }}
-          >
-            {STEPS.map((label, index) => (
-              <Step key={label} completed={activeStep > index}>
-                <StepLabel
-                  slotProps={{
-                    stepIcon: {
-                      sx: {
-                        '&.Mui-active': { color: '#E0C99A' },
-                        '&.Mui-completed': { color: '#34D399' },
-                      },
-                    },
-                  }}
-                >
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      fontSize: '0.75rem',
-                      fontWeight: activeStep === index ? 600 : 400,
-                      color: activeStep === index ? '#E0C99A' : '#94A3B8',
-                    }}
+      <div className="space-y-6">
+        {/* Orias Crystal Stepper */}
+        <ol className="grid grid-cols-3 gap-2">
+          {STEPS.map((label, idx) => {
+            const isCompleted = activeStep > idx;
+            const isActive = activeStep === idx;
+            return (
+              <li key={label} className="flex flex-col items-center text-center">
+                <div className="flex w-full items-center">
+                  <div
+                    className={`h-[2px] flex-1 transition-colors ${
+                      idx === 0
+                        ? 'bg-transparent'
+                        : isCompleted || isActive
+                          ? 'bg-[#5227CC]'
+                          : 'bg-[#D4DBE6]'
+                    }`}
+                  />
+                  <div
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums transition-all ${
+                      isCompleted
+                        ? 'bg-emerald-500 text-white shadow-sm'
+                        : isActive
+                          ? 'bg-gradient-to-br from-[#5227CC] to-[#49A6F2] text-white shadow-[0_4px_14px_rgba(82,39,204,0.3)]'
+                          : 'border border-[#D4DBE6] bg-[#F4F5F8] text-[#545A6E]'
+                    }`}
                   >
-                    {label}
-                  </Typography>
-                </StepLabel>
-              </Step>
-            ))}
-          </Stepper>
-        </Box>
+                    {isCompleted ? <OriasSvgIcon id="check-bezel" size={14} className="text-white" /> : idx + 1}
+                  </div>
+                  <div
+                    className={`h-[2px] flex-1 transition-colors ${
+                      idx === STEPS.length - 1
+                        ? 'bg-transparent'
+                        : isCompleted
+                          ? 'bg-[#5227CC]'
+                          : 'bg-[#D4DBE6]'
+                    }`}
+                  />
+                </div>
+                <span
+                  className={`mt-1.5 text-[11px] font-semibold leading-tight ${
+                    isActive
+                      ? 'text-[#5227CC]'
+                      : isCompleted
+                        ? 'text-emerald-700'
+                        : 'text-[#545A6E]'
+                  }`}
+                >
+                  {label}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
 
         {validationError && (
-          <Alert severity="error" sx={{ mb: 2.5, backgroundColor: '#2B1214', color: '#FCA5A5', border: '1px solid #5C1D24' }}>
-            {validationError}
-          </Alert>
+          <OriasBanner tone="danger" title="Validasi Data" message={validationError} />
         )}
 
         {/* STEP 1: BIRTH DATE & TIME */}
         {activeStep === 0 && (
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-            <Box>
-              <Typography variant="subtitle2" sx={{ mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Calendar size={16} /> Date of Birth
-              </Typography>
-              <TextField
-                fullWidth
-                type="date"
-                value={birthDate}
-                onChange={(e) => setBirthDate(e.target.value)}
-                slotProps={{ inputLabel: { shrink: true } }}
-                helperText="Day, month, and year of solar entry"
+          <div className="space-y-5">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#5227CC]">
+                <OriasSvgIcon id="calendar" size={14} active />
+                Date of Birth
+              </div>
+              <OriasDatePicker
+                mode="single"
+                size="sm"
+                value={parseIsoDate(birthDate)}
+                onChange={(d) => setBirthDate(formatIsoDate(d))}
+                placeholder="Pilih tanggal lahir..."
+                clearable
+                ariaLabel="Date of Birth"
               />
-            </Box>
+              <p className="text-xs text-[#545A6E]">Hari, bulan, dan tahun kelahiran</p>
+            </div>
 
-            <Box>
-              <Typography variant="subtitle2" sx={{ mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Clock size={16} /> Time of Birth
-              </Typography>
-              <TextField
-                fullWidth
-                type="time"
-                value={isTimeUnknown ? '' : birthTime}
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0A549E]">
+                <OriasSvgIcon id="clock" size={14} active />
+                Time of Birth
+              </div>
+              <OriasTimePicker
+                size="sm"
+                value={isTimeUnknown ? null : parseOriasTime(birthTime)}
+                onChange={(t) => setBirthTime(t ? formatTime24(t) : '')}
+                format="24h"
+                minuteStep={1}
+                showPresets
+                clearable
                 disabled={isTimeUnknown}
-                onChange={(e) => setBirthTime(e.target.value)}
-                slotProps={{ inputLabel: { shrink: true } }}
-                placeholder={isTimeUnknown ? 'Birth time unknown' : undefined}
-                helperText={
-                  isTimeUnknown
-                    ? 'Time is marked as unknown. House cusps & Ascendant will adjust accordingly.'
-                    : 'Exact 24-hour military format (HH:MM)'
-                }
+                placeholder="Pilih waktu lahir (HH:MM)..."
+                ariaLabel="Time of Birth"
               />
-            </Box>
+              <p className="text-xs text-[#545A6E]">
+                {isTimeUnknown
+                  ? 'Waktu ditandai tidak diketahui (null). Ascendant & House cusps akan menyesuaikan.'
+                  : 'Format 24 jam (HH:MM) dengan presisi 1 menit'}
+              </p>
+            </div>
 
-            {/* Explicit unknown birth time checkbox */}
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={isTimeUnknown}
-                  onChange={(e) => {
-                    setIsTimeUnknown(e.target.checked);
-                    if (e.target.checked) {
-                      // Keep time strictly null in domain state
-                    }
-                  }}
-                  sx={{ color: '#E0C99A', '&.Mui-checked': { color: '#E0C99A' } }}
-                />
-              }
-              label={
-                <Typography variant="body2" sx={{ fontWeight: 600, color: isTimeUnknown ? '#E0C99A' : '#EDF1F7' }}>
-                  I don't know my birth time
-                </Typography>
-              }
+            <OriasCheckbox
+              variant="card"
+              checked={isTimeUnknown}
+              onChange={(checked) => setIsTimeUnknown(checked)}
+              label="I don't know my birth time"
+              description="Waktu lahir akan disimpan sebagai null secara eksplisit, bukan 00:00."
             />
-          </Box>
+          </div>
         )}
 
         {/* STEP 2: BIRTH PLACE */}
         {activeStep === 1 && (
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-            <Typography variant="subtitle2" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <MapPin size={16} /> Location Coordinates &amp; Timezone
-            </Typography>
+          <div className="space-y-4">
+            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#5227CC]">
+              <OriasSvgIcon id="compass" size={14} active />
+              Location Coordinates &amp; Timezone
+            </div>
 
             {!useCustomLocation ? (
-              <Box>
-                <Autocomplete
-                  options={cityOptions}
-                  filterOptions={(opts) => opts}
-                  getOptionLabel={(option) => `${option.placeName}, ${option.country}`}
-                  isOptionEqualToValue={(opt, val) =>
-                    opt.placeName === val.placeName &&
-                    opt.country === val.country &&
-                    opt.latitude === val.latitude &&
-                    opt.longitude === val.longitude
-                  }
-                  value={selectedLocation}
-                  inputValue={cityInput}
-                  onInputChange={(_, val) => setCityInput(val)}
-                  onChange={(_, val) => {
-                    setSelectedLocation(val);
-                    setCityInput(val ? `${val.placeName}, ${val.country}` : '');
-                  }}
-                  loading={isSearchingCity}
-                  noOptionsText={
-                    cityInput.trim().length < 2
-                      ? 'Type at least 2 characters to search…'
-                      : 'No cities found. Try a different spelling, or enter a custom location.'
-                  }
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      label="Search or select birth city"
-                      placeholder="Type city name..."
-                      slotProps={{
-                        ...params.slotProps,
-                        input: {
-                          ...params.slotProps.input,
-                          endAdornment: (
-                            <>
-                              {isSearchingCity ? <CircularProgress color="inherit" size={16} /> : null}
-                              {params.slotProps.input.endAdornment}
-                            </>
-                          ),
-                        },
-                      }}
-                    />
+              <div className="space-y-3">
+                <div className="relative">
+                  <OriasInput
+                    label="Cari atau pilih kota kelahiran"
+                    placeholder="Ketik nama kota... (min. 2 huruf)"
+                    value={cityInput}
+                    onFocus={() => {
+                      if (cityOptions.length > 0) setCityDropdownOpen(true);
+                    }}
+                    onChange={(e) => {
+                      setCityInput(e.target.value);
+                      if (selectedLocation) setSelectedLocation(null);
+                      setCityDropdownOpen(true);
+                    }}
+                    className="pr-10"
+                  />
+                  <div className="pointer-events-none absolute right-3 top-[38px] flex h-6 w-6 items-center justify-center text-[#545A6E]">
+                    {isSearchingCity ? (
+                      <OriasSpinner size="sm" />
+                    ) : (
+                      <OriasSvgIcon id="search" size={15} />
+                    )}
+                  </div>
+
+                  {cityDropdownOpen && cityInput.trim().length >= 2 && (
+                    <div className="orias-dropdown-prism relative z-20 mt-2 max-h-56 overflow-y-auto rounded-2xl border border-[#D4DBE6] bg-white p-1.5 shadow-[0_14px_34px_rgba(26,20,41,0.12)]">
+                      {isSearchingCity ? (
+                        <div className="flex items-center justify-center gap-2.5 py-4 text-xs font-medium text-[#545A6E]">
+                          <OriasSpinner size="sm" />
+                          Mencari koordinat kota...
+                        </div>
+                      ) : cityOptions.length === 0 ? (
+                        <p className="px-3 py-3 text-xs text-[#545A6E]">
+                          Kota tidak ditemukan. Coba ejaan lain atau gunakan lokasi kustom.
+                        </p>
+                      ) : (
+                        <ul className="space-y-1">
+                          {cityOptions.map((option) => (
+                            <li key={`${option.placeName}-${option.latitude}-${option.longitude}`}>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedLocation(option);
+                                  setCityInput(`${option.placeName}, ${option.country}`);
+                                  setCityDropdownOpen(false);
+                                }}
+                                className="flex w-full flex-col rounded-xl px-3 py-2 text-left transition-colors hover:bg-[#EFEAFE]"
+                              >
+                                <span className="text-sm font-semibold text-[#1A1429]">
+                                  {option.placeName}, {option.country}
+                                </span>
+                                <span className="font-mono text-[11px] tabular-nums text-[#545A6E]">
+                                  Lat {option.latitude.toFixed(2)}° · Lon {option.longitude.toFixed(2)}° · {option.timezone}
+                                </span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
                   )}
-                  renderOption={(props, option) => (
-                    <li {...props} key={`${option.placeName}-${option.latitude}-${option.longitude}`}>
-                      <Box>
-                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                          {option.placeName}, {option.country}
-                        </Typography>
-                        <Typography variant="caption" sx={{ color: '#94A3B8' }}>
-                          Lat: {option.latitude.toFixed(2)}°, Lon: {option.longitude.toFixed(2)}° · {option.timezone}
-                        </Typography>
-                      </Box>
-                    </li>
-                  )}
-                />
+                </div>
 
                 {citySearchError && (
-                  <Alert severity="warning" sx={{ mt: 1.5 }}>
-                    {citySearchError}
-                  </Alert>
+                  <OriasBanner tone="warning" title="Pencarian Kota" message={citySearchError} />
                 )}
 
                 {selectedLocation && (
-                  <Box
-                    sx={{
-                      mt: 1.5,
-                      p: 1.5,
-                      borderRadius: 2,
-                      border: '1px solid #34D399',
-                    }}
-                  >
-                    <Typography variant="body2" sx={{ fontWeight: 600, color: '#34D399' }}>
+                  <div className="rounded-2xl border border-emerald-300/80 bg-emerald-50/70 px-4 py-3">
+                    <p className="text-sm font-bold text-emerald-900">
                       {selectedLocation.placeName}, {selectedLocation.country}
-                    </Typography>
-                    <Typography variant="caption" sx={{ color: '#94A3B8' }}>
-                      Coordinates: {selectedLocation.latitude.toFixed(4)}° N, {selectedLocation.longitude.toFixed(4)}° E · {selectedLocation.timezone}
-                    </Typography>
-                  </Box>
+                    </p>
+                    <p className="mt-0.5 font-mono text-xs tabular-nums text-emerald-700">
+                      {selectedLocation.latitude.toFixed(4)}° N, {selectedLocation.longitude.toFixed(4)}° E · {selectedLocation.timezone}
+                    </p>
+                  </div>
                 )}
 
-                <Button
-                  size="small"
+                <button
+                  type="button"
                   onClick={() => setUseCustomLocation(true)}
-                  sx={{ mt: 1.5, color: '#94A3B8', textDecoration: 'underline', fontSize: '0.75rem' }}
+                  className="text-xs font-semibold text-[#5227CC] underline-offset-4 hover:underline"
                 >
-                  Can't find your city? Enter custom location
-                </Button>
-              </Box>
+                  Tidak menemukan kota Anda? Masukkan lokasi kustom
+                </button>
+              </div>
             ) : (
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <TextField
-                  fullWidth
-                  label="City / Town"
+              <div className="space-y-3.5">
+                <OriasInput
+                  label="Kota / Tempat"
                   value={customPlace}
                   onChange={(e) => setCustomPlace(e.target.value)}
-                  placeholder="e.g. Kyoto"
+                  placeholder="Contoh: Kyoto"
                 />
-                <TextField
-                  fullWidth
-                  label="Country"
+                <OriasInput
+                  label="Negara"
                   value={customCountry}
                   onChange={(e) => setCustomCountry(e.target.value)}
-                  placeholder="e.g. Japan"
+                  placeholder="Contoh: Japan"
                 />
-                <Button
-                  size="small"
+                <button
+                  type="button"
                   onClick={() => setUseCustomLocation(false)}
-                  sx={{ alignSelf: 'flex-start', color: '#E0C99A', fontSize: '0.75rem' }}
+                  className="text-xs font-semibold text-[#0A549E] underline-offset-4 hover:underline"
                 >
-                  ← Back to city search
-                </Button>
-              </Box>
+                  ← Kembali ke pencarian kota otomatis
+                </button>
+              </div>
             )}
-          </Box>
+          </div>
         )}
 
-        {/* STEP 3: NAME & WHO IS THIS FOR? */}
+        {/* STEP 3: NAME & RELATIONSHIP */}
         {activeStep === 2 && (
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-            <Box>
-              <Typography variant="subtitle2" sx={{ mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
-                <User size={16} /> Profile Name
-              </Typography>
-              <TextField
-                fullWidth
-                label="Full or Preferred Name"
+          <div className="space-y-5">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#5227CC]">
+                <OriasSvgIcon id="users" size={14} active />
+                Profile Name
+              </div>
+              <OriasInput
+                label="Nama Lengkap atau Panggilan"
                 value={profileName}
                 onChange={(e) => setProfileName(e.target.value)}
-                placeholder="e.g. Bayu, Elena Vance"
-                helperText="Used for chart labeling and Numerological acoustic vibration"
+                placeholder="Contoh: Bayu, Elena Vance"
+                helperText="Digunakan untuk penamaan chart dan vibrasi akustik Numerologi"
               />
-            </Box>
+            </div>
 
-            <FormControl component="fieldset">
-              <FormLabel component="legend" sx={{ color: '#94A3B8', fontSize: '0.8125rem', mb: 1 }}>
-                Who is this birth profile for?
-              </FormLabel>
-              <RadioGroup
-                row
-                value={relationship}
-                onChange={(e) => setRelationship(e.target.value as ProfileRelationship)}
-                sx={{
-                  flexWrap: 'nowrap',
-                  overflowX: 'auto',
-                  gap: 2,
-                  pb: 0.5,
-                }}
-              >
-                {(['Myself', 'Someone Else', 'Family', 'Partner', 'Friend', 'Other'] as ProfileRelationship[]).map((rel) => (
-                  <FormControlLabel
-                    key={rel}
-                    value={rel}
-                    control={<Radio size="small" sx={{ color: '#E0C99A', '&.Mui-checked': { color: '#E0C99A' } }} />}
-                    label={
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          color: relationship === rel ? '#E0C99A' : '#EDF1F7',
-                          fontWeight: relationship === rel ? 600 : 400,
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {rel}
-                      </Typography>
-                    }
-                    sx={{ flexShrink: 0, mr: 0 }}
-                  />
-                ))}
-              </RadioGroup>
-            </FormControl>
+            <OriasRadioGroup
+              name="profile-relationship"
+              legend="Profil kelahiran ini untuk siapa?"
+              value={relationship}
+              options={RELATIONSHIP_OPTIONS}
+              onChange={(next) => setRelationship(next)}
+              variant="card"
+              columns={3}
+            />
 
-            {/* Summary Review Card */}
-            <Box
-              sx={{
-                p: 2,
-                borderRadius: 2,
-                border: '1px solid #E0C99A',
-              }}
-            >
-              <Typography variant="caption" sx={{ color: '#E0C99A', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>
-                Data Integrity Confirmation
-              </Typography>
-              <Box sx={{ mt: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
-                <Box>
-                  <Typography variant="caption" sx={{ color: '#94A3B8' }}>Birth Date</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>{birthDate}</Typography>
-                </Box>
-                <Box>
-                  <Typography variant="caption" sx={{ color: '#94A3B8' }}>Birth Time</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600, color: isTimeUnknown ? '#FBBF24' : '#EDF1F7' }}>
+            <OriasCard className="p-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">
+                Konfirmasi Integritas Data
+              </p>
+              <div className="mt-2.5 grid grid-cols-2 gap-3 text-sm">
+                <div>
+                  <p className="text-xs text-[#545A6E]">Tanggal Lahir</p>
+                  <p className="font-mono font-semibold tabular-nums text-[#1A1429]">
+                    {birthDate}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-[#545A6E]">Waktu Lahir</p>
+                  <p
+                    className={`font-semibold ${
+                      isTimeUnknown
+                        ? 'italic text-[#B45309]'
+                        : 'font-mono tabular-nums text-[#1A1429]'
+                    }`}
+                  >
                     {isTimeUnknown ? 'Explicitly Unknown (null)' : birthTime}
-                  </Typography>
-                </Box>
-              </Box>
-            </Box>
-          </Box>
+                  </p>
+                </div>
+              </div>
+            </OriasCard>
+          </div>
         )}
-      </DialogContent>
-
-      <DialogActions sx={{ px: 3, py: 2, borderTop: '1px solid #1E2638', justifyContent: 'space-between' }}>
-        <Button onClick={onClose} sx={{ color: '#94A3B8' }}>
-          Cancel
-        </Button>
-        <Box sx={{ display: 'flex', gap: 1.5 }}>
-          {activeStep > 0 && (
-            <Button onClick={handleBack} variant="outlined" sx={{ borderColor: '#2E3952', color: '#94A3B8' }}>
-              Back
-            </Button>
-          )}
-          {activeStep < STEPS.length - 1 ? (
-            <Button onClick={handleNext} variant="contained" color="primary">
-              Next
-            </Button>
-          ) : (
-            <Button onClick={handleSave} variant="contained" color="primary">
-              Save Profile
-            </Button>
-          )}
-        </Box>
-      </DialogActions>
-    </Dialog>
+      </div>
+    </OriasModal>
   );
 };

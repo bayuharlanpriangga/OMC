@@ -1,21 +1,12 @@
 import React, { useState } from 'react';
 import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Box,
-  Typography,
-  TextField,
-  Tabs,
-  Tab,
-  Alert,
-  CircularProgress,
-  IconButton,
-  InputAdornment,
-} from '@mui/material';
-import { X, Lock, Mail, User, Eye, EyeOff, Sparkles } from 'lucide-react';
+  OriasModal,
+  OriasTabs,
+  OriasInput,
+  OriasBanner,
+  OriasButton,
+} from '@bayuharlanpriangga/orias-ui';
+import { Eye, EyeOff } from 'lucide-react';
 import { supabase } from '../services/supabase';
 
 interface AuthModalProps {
@@ -24,8 +15,13 @@ interface AuthModalProps {
   onAuthSuccess?: () => void;
 }
 
+const AUTH_TABS = [
+  { id: 'signin', label: 'Masuk (Sign In)' },
+  { id: 'signup', label: 'Daftar (Sign Up)' },
+] as const;
+
 export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthSuccess }) => {
-  const [tabIndex, setTabIndex] = useState(0); // 0: Sign In, 1: Sign Up
+  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
@@ -43,8 +39,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthSucce
     setLoading(false);
   };
 
-  const handleTabChange = (_: React.SyntheticEvent, newTab: number) => {
-    setTabIndex(newTab);
+  const handleClose = () => {
+    if (loading) return;
+    resetForm();
+    onClose();
+  };
+
+  const handleTabChange = (nextId: string) => {
+    setMode(nextId as 'signin' | 'signup');
     setErrorMsg(null);
     setSuccessMsg(null);
   };
@@ -67,8 +69,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthSucce
     setLoading(true);
 
     try {
-      if (tabIndex === 0) {
-        // Sign In
+      if (mode === 'signin') {
         const { data, error } = await supabase.auth.signInWithPassword({
           email: email.trim(),
           password,
@@ -87,7 +88,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthSucce
           }, 800);
         }
       } else {
-        // Sign Up
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
@@ -110,8 +110,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthSucce
             if (onAuthSuccess) onAuthSuccess();
           }, 900);
         } else if (data.user && !data.session) {
-          setSuccessMsg('Akun berhasil dibuat! Silakan periksa email Anda untuk verifikasi jika konfirmasi diaktifkan, atau coba masuk.');
-          setTabIndex(0);
+          setSuccessMsg(
+            'Akun berhasil dibuat! Silakan periksa email Anda untuk verifikasi jika konfirmasi diaktifkan, atau coba masuk.'
+          );
+          setMode('signin');
         }
       }
     } catch (err: any) {
@@ -123,134 +125,56 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthSucce
   };
 
   return (
-    <Dialog
+    <OriasModal
       open={open}
-      onClose={() => {
-        if (!loading) {
-          resetForm();
-          onClose();
-        }
-      }}
-      maxWidth="xs"
-      fullWidth
-      aria-labelledby="auth-modal-title"
+      onClose={handleClose}
+      eyebrow="Akun Metaphysica"
+      title={mode === 'signin' ? 'Masuk ke Metaphysica' : 'Daftar Akun Baru'}
+      subtitle="Otentikasi Supabase & sinkronisasi profil lahir lintas perangkat"
+      size="sm"
     >
-      <DialogTitle
-        id="auth-modal-title"
-        component="div"
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          borderBottom: '1px solid #1E2638',
-          py: 2,
-          px: 3,
-        }}
-      >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Box
-            sx={{
-              width: 34,
-              height: 34,
-              borderRadius: '50%',
-              backgroundColor: 'rgba(224, 201, 154, 0.1)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#E0C99A',
-            }}
-          >
-            <Sparkles size={18} />
-          </Box>
-          <Box>
-            <Typography variant="h6" component="div" sx={{ fontFamily: '"Cinzel", serif', fontWeight: 600, color: '#EDF1F7', lineHeight: 1.1 }}>
-              {tabIndex === 0 ? 'Masuk ke Metaphysica' : 'Daftar Akun Baru'}
-            </Typography>
-            <Typography variant="caption" sx={{ color: '#94A3B8' }}>
-              Otentikasi Supabase &amp; Sinkronisasi Cloud
-            </Typography>
-          </Box>
-        </Box>
-        <IconButton
-          onClick={() => {
-            resetForm();
-            onClose();
-          }}
-          disabled={loading}
-          size="small"
-          sx={{ color: '#94A3B8' }}
-        >
-          <X size={18} />
-        </IconButton>
-      </DialogTitle>
+      <div className="space-y-5">
+        <OriasTabs
+          tabs={AUTH_TABS}
+          value={mode}
+          onChange={(next) => handleTabChange(next)}
+          fullWidth
+          size="sm"
+        />
 
-      <Box sx={{ borderBottom: '1px solid #1E2638', px: 3, pt: 1 }}>
-        <Tabs value={tabIndex} onChange={handleTabChange} variant="fullWidth">
-          <Tab label="Masuk (Sign In)" sx={{ fontSize: '0.85rem' }} />
-          <Tab label="Daftar (Sign Up)" sx={{ fontSize: '0.85rem' }} />
-        </Tabs>
-      </Box>
-
-      <DialogContent sx={{ py: 3, px: 3 }}>
         {errorMsg && (
-          <Alert severity="error" sx={{ mb: 2.5, backgroundColor: '#2B1214', color: '#FCA5A5', border: '1px solid #5C1D24' }}>
-            {errorMsg}
-          </Alert>
+          <OriasBanner tone="danger" title="Otentikasi Gagal" message={errorMsg} />
         )}
 
         {successMsg && (
-          <Alert severity="success" sx={{ mb: 2.5, backgroundColor: '#0D281E', color: '#6EE7B7', border: '1px solid #16533A' }}>
-            {successMsg}
-          </Alert>
+          <OriasBanner tone="success" title="Berhasil" message={successMsg} />
         )}
 
-        <form onSubmit={handleSubmit}>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            {tabIndex === 1 && (
-              <TextField
-                fullWidth
-                size="small"
-                label="Nama Lengkap"
-                placeholder="Contoh: Elena Vance"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                disabled={loading}
-                slotProps={{
-                  input: {
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <User size={16} className="text-slate-400" />
-                      </InputAdornment>
-                    ),
-                  },
-                }}
-              />
-            )}
-
-            <TextField
-              fullWidth
-              size="small"
-              type="email"
-              label="Alamat Email"
-              placeholder="nama@domain.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {mode === 'signup' && (
+            <OriasInput
+              label="Nama Lengkap"
+              placeholder="Contoh: Elena Vance"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
               disabled={loading}
-              required
-              slotProps={{
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <Mail size={16} className="text-slate-400" />
-                    </InputAdornment>
-                  ),
-                },
-              }}
+              autoComplete="name"
             />
+          )}
 
-            <TextField
-              fullWidth
-              size="small"
+          <OriasInput
+            type="email"
+            label="Alamat Email"
+            placeholder="nama@domain.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            disabled={loading}
+            required
+            autoComplete="email"
+          />
+
+          <div className="relative">
+            <OriasInput
               type={showPassword ? 'text' : 'password'}
               label="Kata Sandi"
               placeholder="Minimal 6 karakter"
@@ -258,52 +182,38 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthSucce
               onChange={(e) => setPassword(e.target.value)}
               disabled={loading}
               required
-              slotProps={{
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <Lock size={16} className="text-slate-400" />
-                    </InputAdornment>
-                  ),
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton
-                        size="small"
-                        onClick={() => setShowPassword(!showPassword)}
-                        edge="end"
-                        sx={{ color: '#94A3B8' }}
-                      >
-                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                },
-              }}
+              autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+              className="pr-11"
             />
-
-            <Button
-              type="submit"
-              variant="contained"
-              color="primary"
-              fullWidth
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
               disabled={loading}
-              sx={{ mt: 1, py: 1.1, fontWeight: 700 }}
+              aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+              className="absolute right-3 top-[38px] inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#545A6E] transition-colors hover:bg-[#EFEAFE] hover:text-[#5227CC]"
             >
-              {loading ? (
-                <CircularProgress size={22} sx={{ color: '#1A1408' }} />
-              ) : tabIndex === 0 ? (
-                'Masuk'
-              ) : (
-                'Buat Akun'
-              )}
-            </Button>
-          </Box>
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
+
+          <div className="pt-1">
+            <OriasButton
+              type="submit"
+              variant="primary"
+              size="md"
+              loading={loading}
+              disabled={loading}
+              className="w-full"
+            >
+              {mode === 'signin' ? 'Masuk' : 'Buat Akun'}
+            </OriasButton>
+          </div>
         </form>
 
-        <Typography variant="caption" sx={{ color: '#64748B', display: 'block', textAlign: 'center', mt: 2.5 }}>
-          Terhubung secara langsung ke Cloud Database &amp; Auth Supabase.
-        </Typography>
-      </DialogContent>
-    </Dialog>
+        <p className="text-center text-xs text-[#545A6E]">
+          Terhubung secara aman ke layanan otentikasi &amp; basis data Supabase.
+        </p>
+      </div>
+    </OriasModal>
   );
 };

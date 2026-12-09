@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import {
-  Box,
-  Typography,
-  Chip,
-  Tabs,
-  Tab,
-} from '@mui/material';
+  OriasCard,
+  OriasTabs,
+  OriasBadge,
+  OriasProgress,
+} from '@bayuharlanpriangga/orias-ui';
 import {
   NumerologyCalculationResult,
   NumerologyNumber,
@@ -13,47 +12,42 @@ import {
 } from './types';
 import { ResultLayout, SystemResultPageProps } from '../shared/ResultLayout';
 
-/** Satu baris laporan: label + keterangan kecil di kiri, angka (emas) di kanan. */
-const ReportRow: React.FC<{ label: string; value: React.ReactNode; caption?: string; highlight?: boolean }> = ({
-  label,
-  value,
-  caption,
-  highlight,
-}) => (
-  <Box
-    sx={{
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'baseline',
-      gap: 2,
-      py: 0.9,
-      borderBottom: '1px solid #172133',
-    }}
-  >
-    <Box sx={{ minWidth: 0 }}>
-      <Typography variant="body2" sx={{ color: '#EDF1F7', fontWeight: 600 }}>
-        {label}
-        {highlight && <Chip label="Now" size="small" sx={{ ml: 1, height: 16, fontSize: '0.6rem' }} />}
-      </Typography>
-      {caption && (
-        <Typography variant="caption" sx={{ color: '#64748B', display: 'block' }}>
-          {caption}
-        </Typography>
-      )}
-    </Box>
-    <Typography
-      variant="body1"
-      sx={{ color: '#E0C99A', fontWeight: 700, fontVariantNumeric: 'tabular-nums', textAlign: 'right', flexShrink: 0 }}
-    >
+const ReportRow: React.FC<{
+  label: string;
+  value: React.ReactNode;
+  caption?: string;
+  highlight?: boolean;
+}> = ({ label, value, caption, highlight }) => (
+  <div className="flex items-baseline justify-between gap-4 border-b border-[#E9ECF2] py-3 last:border-b-0">
+    <div className="min-w-0">
+      <div className="flex items-center gap-2">
+        <span className="text-sm font-semibold text-[#1A1429]">{label}</span>
+        {highlight && (
+          <OriasBadge tone="citrine" size="sm">
+            Now
+          </OriasBadge>
+        )}
+      </div>
+      {caption && <p className="mt-0.5 text-xs text-[#545A6E]">{caption}</p>}
+    </div>
+    <span className="shrink-0 text-right font-display text-lg font-bold tabular-nums text-[#5227CC]">
       {value}
-    </Typography>
-  </Box>
+    </span>
+  </div>
 );
 
-const ageRange = (p: NumerologyPeriod) => (p.endAge === null ? `Age ${p.startAge}+` : `Age ${p.startAge}–${p.endAge}`);
+const ageRange = (p: NumerologyPeriod) =>
+  p.endAge === null ? `Age ${p.startAge}+` : `Age ${p.startAge}–${p.endAge}`;
 
 const isCurrentPeriod = (p: NumerologyPeriod, age: number) =>
   age >= p.startAge && (p.endAge === null || age <= p.endAge);
+
+const REPORT_TABS = [
+  { id: 'birth', label: 'Birth' },
+  { id: 'name', label: 'Name' },
+  { id: 'hybrid', label: 'Hybrid' },
+  { id: 'dominant', label: 'Dominant' },
+] as const;
 
 export const NumerologyResult: React.FC<SystemResultPageProps<NumerologyCalculationResult>> = ({
   result,
@@ -63,16 +57,47 @@ export const NumerologyResult: React.FC<SystemResultPageProps<NumerologyCalculat
   onNavigateToLibrary,
 }) => {
   const { data } = result;
-  const { lifePathNumber, destinyNumber, soulUrgeNumber, personalityNumber, birthdayNumber, maturityNumber } = data;
-  const [reportTab, setReportTab] = useState(0);
+  const {
+    lifePathNumber,
+    destinyNumber,
+    soulUrgeNumber,
+    personalityNumber,
+    birthdayNumber,
+    maturityNumber,
+  } = data;
+  const [reportTab, setReportTab] = useState<'birth' | 'name' | 'hybrid' | 'dominant'>('birth');
 
   const coreCards = [
-    { title: 'Life Path Number', num: lifePathNumber, desc: 'Central cosmic highway and evolutionary curriculum' },
-    { title: 'Expression / Destiny', num: destinyNumber, desc: 'Acoustic nominal frequency and natural talents' },
-    { title: 'Soul Urge / Heart', num: soulUrgeNumber, desc: 'Subconscious yearnings and spiritual longing' },
-    { title: 'Personality Number', num: personalityNumber, desc: 'Outer demeanor and first impression frequency' },
-    { title: 'Birthday Number', num: birthdayNumber, desc: 'Specific catalyst gift endowed on day of arrival' },
-    { title: 'Maturity Number', num: maturityNumber, desc: 'Mid-life synthesis of Life Path and Destiny' },
+    {
+      title: 'Life Path Number',
+      num: lifePathNumber,
+      desc: 'Central cosmic highway and evolutionary curriculum',
+    },
+    {
+      title: 'Expression / Destiny',
+      num: destinyNumber,
+      desc: 'Acoustic nominal frequency and natural talents',
+    },
+    {
+      title: 'Soul Urge / Heart',
+      num: soulUrgeNumber,
+      desc: 'Subconscious yearnings and spiritual longing',
+    },
+    {
+      title: 'Personality Number',
+      num: personalityNumber,
+      desc: 'Outer demeanor and first impression frequency',
+    },
+    {
+      title: 'Birthday Number',
+      num: birthdayNumber,
+      desc: 'Specific catalyst gift endowed on day of arrival',
+    },
+    {
+      title: 'Maturity Number',
+      num: maturityNumber,
+      desc: 'Mid-life synthesis of Life Path and Destiny',
+    },
   ].filter((c): c is { title: string; num: NumerologyNumber; desc: string } => c.num !== null);
 
   return (
@@ -80,21 +105,6 @@ export const NumerologyResult: React.FC<SystemResultPageProps<NumerologyCalculat
       systemId="numerology"
       result={result}
       backdropSrc="/backgrounds/numerology-bg.webp"
-      watermark={
-        <Box
-          sx={{
-            position: 'absolute',
-            top: 100,
-            left: '50%',
-            transform: 'translateX(-50%)',
-            width: 700,
-            height: 700,
-            borderRadius: '50%',
-            border: '1px solid rgba(167, 139, 250, 0.03)',
-            pointerEvents: 'none',
-          }}
-        />
-      }
       libraryTitle="Pelajari Lebih Lanjut di Library Numerologi"
       libraryDescription="Pelajari esensi getaran Angka Jalur Hidup (Life Path), Angka Master 11/22/33, dan Tahun Pribadi Anda."
       libraryButtonLabel="Buka Codex Numerologi"
@@ -103,332 +113,320 @@ export const NumerologyResult: React.FC<SystemResultPageProps<NumerologyCalculat
       onCalculateOtherSystem={onCalculateOtherSystem}
       onNavigateToLibrary={onNavigateToLibrary}
     >
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3.5 }}>
-        {/* Primary Life Path Banner */}
-        <Box sx={{ pb: 3, borderBottom: '1px solid #1E283D' }}>
-          <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: { xs: 'flex-start', sm: 'center' }, gap: 3 }}>
-            <Box
-              sx={{
-                width: 90,
-                height: 90,
-                borderRadius: '50%',
-                backgroundColor: '#161E30',
-                border: '2px solid #E0C99A',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#E0C99A',
-                flexShrink: 0,
-              }}
+      {/* Primary Life Path Hero */}
+      <OriasCard selected sparkle className="p-6 sm:p-7">
+        <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
+          <div className="flex h-24 w-24 shrink-0 flex-col items-center justify-center rounded-3xl bg-gradient-to-br from-[#5227CC] via-[#49A6F2] to-[#3B1899] text-white shadow-[0_12px_28px_rgba(82,39,204,0.28)]">
+            <span
+              className={`font-display font-extrabold leading-none tabular-nums ${
+                lifePathNumber.display.length > 3 ? 'text-2xl' : 'text-4xl'
+              }`}
             >
-              <Typography variant={lifePathNumber.display.length > 3 ? 'h4' : 'h3'} sx={{ fontWeight: 800, lineHeight: 1 }}>
-                {lifePathNumber.display}
-              </Typography>
+              {lifePathNumber.display}
+            </span>
+            {lifePathNumber.isMasterNumber && (
+              <span className="mt-1 text-[10px] font-bold uppercase tracking-widest text-[#FFE678]">
+                Master
+              </span>
+            )}
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="font-display text-2xl font-bold text-[#1A1429]">
+                {lifePathNumber.name}
+              </h2>
               {lifePathNumber.isMasterNumber && (
-                <Typography variant="caption" sx={{ fontSize: '0.6rem', letterSpacing: '0.1em', color: '#FBBF24', textTransform: 'uppercase' }}>
-                  Master
-                </Typography>
+                <OriasBadge tone="citrine" size="sm" sparkle>
+                  Master Vibration
+                </OriasBadge>
               )}
-            </Box>
+            </div>
+            <p className="mt-1 font-medium italic text-[#5227CC]">"{lifePathNumber.tagline}"</p>
+            <p className="mt-2 text-xs font-medium text-[#545A6E]">
+              {lifePathNumber.keywords.join(' · ')}
+            </p>
+          </div>
+        </div>
+      </OriasCard>
 
-            <Box sx={{ flexGrow: 1 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
-                <Typography variant="h5" sx={{ fontFamily: '"Cinzel", serif', color: '#EDF1F7', fontWeight: 700 }}>
-                  {lifePathNumber.name}
-                </Typography>
-                {lifePathNumber.isMasterNumber && (
-                  <Chip label="Master Vibration" size="small" sx={{ backgroundColor: 'rgba(251, 191, 36, 0.15)', color: '#FDE68A', border: '1px solid #D97706' }} />
-                )}
-              </Box>
-              <Typography variant="subtitle2" sx={{ color: '#E0C99A', mb: 1 }}>
-                "{lifePathNumber.tagline}"
-              </Typography>
-              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                {lifePathNumber.keywords.map((kw) => (
-                  <Chip key={kw} label={kw} size="small" sx={{ backgroundColor: '#131929', color: '#94A3B8' }} />
-                ))}
-              </Box>
-            </Box>
-          </Box>
-        </Box>
+      {/* Core Numbers Grid */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {coreCards.map((item) => (
+          <OriasCard key={item.title} className="flex flex-col justify-between p-5">
+            <div>
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#545A6E]">
+                  {item.title}
+                </p>
+                <span
+                  className={`inline-flex min-w-[40px] items-center justify-center rounded-xl px-2.5 py-1 font-display text-lg font-extrabold tabular-nums ${
+                    item.num.isMasterNumber
+                      ? 'bg-[#FFF8D4] text-[#92400E] ring-1 ring-[#FFD426]'
+                      : 'bg-[#EFEAFE] text-[#5227CC]'
+                  }`}
+                >
+                  {item.num.display}
+                </span>
+              </div>
+              <h3 className="mt-2 font-display text-base font-bold text-[#1A1429]">
+                {item.num.name}
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-[#545A6E]">{item.desc}</p>
+            </div>
+            <p className="mt-4 border-t border-[#E9ECF2] pt-3 text-[11px] font-medium text-[#5227CC]">
+              {item.num.keywords.slice(0, 3).join(' · ')}
+            </p>
+          </OriasCard>
+        ))}
+      </div>
 
-        {/* Grid of Core Numbers */}
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
-          {coreCards.map((item, i) => {
-            const row = Math.floor(i / 2);
-            const col = i % 2;
-            const isLastRow = row === Math.floor((coreCards.length - 1) / 2);
-            return (
-              <Box
-                key={item.title}
-                sx={{
-                  py: 2.5,
-                  pr: { xs: 0, sm: col === 0 ? 3 : 0 },
-                  pl: { xs: 0, sm: col === 1 ? 3 : 0 },
-                  borderBottom: { xs: i === coreCards.length - 1 ? 'none' : '1px solid #1E283D', sm: isLastRow ? 'none' : '1px solid #1E283D' },
-                  borderRight: { xs: 'none', sm: col === 0 ? '1px solid #1E283D' : 'none' },
-                }}
-              >
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
-                  <Typography variant="caption" sx={{ color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                    {item.title}
-                  </Typography>
-                  <Box
-                    sx={{
-                      minWidth: 38,
-                      height: 38,
-                      px: 1,
-                      borderRadius: '19px',
-                      backgroundColor: '#141C2E',
-                      border: '1px solid #283755',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: item.num.isMasterNumber ? '#FBBF24' : '#E0C99A',
-                      fontWeight: 700,
-                      fontSize: '1.1rem',
-                    }}
-                  >
-                    {item.num.display}
-                  </Box>
-                </Box>
-                <Typography variant="subtitle1" sx={{ color: '#EDF1F7', fontWeight: 600, mb: 0.5 }}>
-                  {item.num.name}
-                </Typography>
-                <Typography variant="caption" sx={{ color: '#94A3B8', display: 'block', mb: 1.5 }}>
-                  {item.desc}
-                </Typography>
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.8 }}>
-                  {item.num.keywords.slice(0, 3).map((kw) => (
-                    <Chip key={kw} label={kw} size="small" sx={{ height: 18, fontSize: '0.65rem', backgroundColor: '#161F33', color: '#D4DCED' }} />
-                  ))}
-                </Box>
-              </Box>
-            );
-          })}
-        </Box>
+      {/* Full Report Tabs */}
+      <OriasCard className="p-6">
+        <div className="mb-5">
+          <OriasTabs
+            tabs={REPORT_TABS}
+            value={reportTab}
+            onChange={(next) => setReportTab(next as 'birth' | 'name' | 'hybrid' | 'dominant')}
+            size="md"
+          />
+        </div>
 
-        {/* Full numerology report: Birth / Name / Hybrid */}
-        <Box sx={{ pt: 3, borderTop: '1px solid #1E283D' }}>
-          <Box sx={{ borderBottom: '1px solid #1E283D', mb: 1 }}>
-            <Tabs value={reportTab} onChange={(_, val) => setReportTab(val)}>
-              <Tab label="Birth" />
-              <Tab label="Name" />
-              <Tab label="Hybrid" />
-              <Tab label="Dominant" />
-            </Tabs>
-          </Box>
-
-          {/* Tab 0: angka kelahiran, pinnacle, cycle */}
-          {reportTab === 0 && (
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, columnGap: 4 }}>
-              <Box>
-                <ReportRow label="Life Path" value={data.birth.lifePath.display} caption="Month + day + year, each reduced first" />
-                <ReportRow label="Birth Day" value={data.birth.birthDay.display} caption="Day of birth" />
+        {reportTab === 'birth' && (
+          <div className="grid grid-cols-1 gap-x-8 md:grid-cols-2">
+            <div>
+              <ReportRow
+                label="Life Path"
+                value={data.birth.lifePath.display}
+                caption="Month + day + year, each reduced first"
+              />
+              <ReportRow
+                label="Birth Day"
+                value={data.birth.birthDay.display}
+                caption="Day of birth"
+              />
+              <ReportRow
+                label="Karmic Debt"
+                value={
+                  data.birth.karmicDebts.length === 0 ? '0' : data.birth.karmicDebts.join(', ')
+                }
+                caption="13, 14, 16 or 19 in Life Path or Birth Day"
+              />
+              <ReportRow
+                label="Personal Year"
+                value={data.personalYearNumber}
+                caption={`Calendar year ${data.currentYear}`}
+              />
+            </div>
+            <div>
+              {data.birth.pinnacles.map((p, i) => (
                 <ReportRow
-                  label="Karmic Debt"
-                  value={data.birth.karmicDebts.length === 0 ? '0' : data.birth.karmicDebts.join(', ')}
-                  caption="13, 14, 16 or 19 in Life Path or Birth Day"
+                  key={`pin-${i}`}
+                  label={`${['First', 'Second', 'Third', 'Fourth'][i]} Pinnacle`}
+                  value={p.value}
+                  caption={ageRange(p)}
+                  highlight={isCurrentPeriod(p, data.currentAge)}
                 />
-                <ReportRow label="Personal Year" value={data.personalYearNumber} caption={`Calendar year ${data.currentYear}`} />
-              </Box>
-              <Box>
-                {data.birth.pinnacles.map((p, i) => (
-                  <ReportRow
-                    key={`pin-${i}`}
-                    label={`${['First', 'Second', 'Third', 'Fourth'][i]} Pinnacle`}
-                    value={p.value}
-                    caption={ageRange(p)}
-                    highlight={isCurrentPeriod(p, data.currentAge)}
-                  />
-                ))}
-                {data.birth.cycles.map((p, i) => (
-                  <ReportRow
-                    key={`cyc-${i}`}
-                    label={`${['First', 'Second', 'Third'][i]} Cycle`}
-                    value={p.value}
-                    caption={ageRange(p)}
-                    highlight={isCurrentPeriod(p, data.currentAge)}
-                  />
-                ))}
-              </Box>
-            </Box>
-          )}
-
-          {/* Tab 1: angka nama */}
-          {reportTab === 1 &&
-            (data.name ? (
-              <Box>
-                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, columnGap: 4 }}>
-                  <Box>
-                    <ReportRow label="Expression" value={data.name.expression.display} caption="All letters, each name reduced then added" />
-                    <ReportRow label="Minor Expression" value={data.name.minorExpression.display} caption="First + last name only" />
-                    <ReportRow label="Heart's Desire" value={data.name.heartsDesire.display} caption="Vowels" />
-                    <ReportRow label="Minor Heart's Desire" value={data.name.minorHeartsDesire.display} caption="Vowels of first + last name" />
-                    <ReportRow label="Personality" value={data.name.personality.display} caption="Consonants" />
-                  </Box>
-                  <Box>
-                    <ReportRow
-                      label="Heart's Desire / Personality Bridge"
-                      value={data.name.heartPersonalityBridge}
-                      caption="Difference between the two"
-                    />
-                    <ReportRow label="Balance" value={data.name.balance.display} caption="Sum of initials" />
-                    <ReportRow label="Cornerstone" value={data.name.cornerstone} caption="First letter of first name" />
-                    <ReportRow label="Subconscious Self" value={data.name.subconsciousSelf} caption="9 minus the number of Karmic Lessons" />
-                    <ReportRow
-                      label="Karmic Lessons"
-                      value={data.name.karmicLessons.length === 0 ? '—' : data.name.karmicLessons.join(', ')}
-                      caption="Numbers missing from your name"
-                    />
-                  </Box>
-                </Box>
-                {data.name.nameKarmicDebts.length > 0 && (
-                  <Typography variant="caption" sx={{ color: '#94A3B8', display: 'block', mt: 1.5 }}>
-                    Karmic Debt in name: {data.name.nameKarmicDebts.map((k) => `${k.source} ${k.display}`).join(', ')}
-                  </Typography>
-                )}
-              </Box>
-            ) : (
-              <Typography variant="body2" sx={{ color: '#94A3B8', py: 1.5 }}>
-                Name numbers could not be calculated because the name has no A–Z letters.
-              </Typography>
-            ))}
-
-          {/* Tab 2: angka hybrid */}
-          {reportTab === 2 &&
-            (data.hybrid ? (
-              <Box sx={{ maxWidth: 560 }}>
-                <ReportRow label="Maturity" value={data.hybrid.maturity.display} caption="Life Path + Expression" />
+              ))}
+              {data.birth.cycles.map((p, i) => (
                 <ReportRow
-                  label="Life Path / Expression Bridge"
-                  value={data.hybrid.lifePathExpressionBridge}
-                  caption="Difference between the two"
+                  key={`cyc-${i}`}
+                  label={`${['First', 'Second', 'Third'][i]} Cycle`}
+                  value={p.value}
+                  caption={ageRange(p)}
+                  highlight={isCurrentPeriod(p, data.currentAge)}
                 />
-                <ReportRow label="Rational Thought" value={data.hybrid.rationalThought.display} caption="First name" />
-              </Box>
-            ) : (
-              <Typography variant="body2" sx={{ color: '#94A3B8', py: 1.5 }}>
-                Hybrid numbers could not be calculated because the name has no A–Z letters.
-              </Typography>
-            ))}
+              ))}
+            </div>
+          </div>
+        )}
 
-          {/* Tab 3: distribusi angka — angka mana yang paling dominan */}
-          {reportTab === 3 &&
-            (() => {
-              const maxPercent = Math.max(...data.numberDistribution.map((e) => e.percent), 1);
-              return (
-                <Box sx={{ maxWidth: 640 }}>
-                  <Typography variant="body2" sx={{ color: '#EDF1F7', fontWeight: 600, mb: 0.5 }}>
-                    Dominant number{data.dominantNumbers.length > 1 ? 's' : ''}:{' '}
-                    <Box component="span" sx={{ color: '#E0C99A' }}>
-                      {data.dominantNumbers.join(', ') || '—'}
-                    </Box>
-                  </Typography>
-                  <Typography variant="caption" sx={{ color: '#64748B', display: 'block', mb: 1.5 }}>
-                    How often each number appears across all figures in this report. Master numbers count as their single digit.
-                  </Typography>
-                  {data.numberDistribution.map((e) => {
-                    const dominant = data.dominantNumbers.includes(e.number);
-                    return (
-                      <Box key={e.number} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 0.6 }}>
-                        <Typography variant="body2" sx={{ width: 16, color: dominant ? '#E0C99A' : '#94A3B8', fontWeight: 700 }}>
-                          {e.number}
-                        </Typography>
-                        <Box sx={{ flex: 1, height: 10, borderRadius: '5px', backgroundColor: '#141C2E', overflow: 'hidden' }}>
-                          <Box
-                            sx={{
-                              width: `${(e.percent / maxPercent) * 100}%`,
-                              height: '100%',
-                              borderRadius: '5px',
-                              backgroundColor: dominant ? '#E0C99A' : '#3B4A6B',
-                            }}
-                          />
-                        </Box>
-                        <Typography
-                          variant="caption"
-                          sx={{ width: 78, textAlign: 'right', color: '#D4DCED', fontVariantNumeric: 'tabular-nums' }}
-                        >
-                          {e.percent}% · {e.count}x
-                        </Typography>
-                      </Box>
-                    );
-                  })}
-                </Box>
-              );
-            })()}
-        </Box>
-
-        {/* Calculation Derivation Proof */}
-        <Box sx={{ pt: 3, borderTop: '1px solid #1E283D' }}>
-          <Typography variant="subtitle2" sx={{ color: '#E0C99A', mb: 1.5, fontFamily: '"Cinzel", serif' }}>
-            Mathematical Derivation ({data.calculationMethod} Method)
-          </Typography>
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
-              '& > *:first-of-type': {
-                borderBottom: { xs: '1px solid #1E283D', md: 'none' },
-                borderRight: { xs: 'none', md: '1px solid #1E283D' },
-                pb: { xs: 2, md: 0 },
-                pr: { xs: 0, md: 3 },
-              },
-              '& > *:last-child': { pl: { xs: 0, md: 3 }, pt: { xs: 2, md: 0 } },
-            }}
-          >
-            <Box>
-              <Typography variant="caption" sx={{ color: '#94A3B8', textTransform: 'uppercase', fontWeight: 600 }}>
-                Life Path Calculation
-              </Typography>
-              <Box sx={{ mt: 1, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-                {data.digitBreakdown.lifePathSteps.map((step, sIdx) => (
-                  <Typography key={sIdx} variant="caption" sx={{ color: '#D4DCED', fontFamily: '"JetBrains Mono", monospace' }}>
-                    {step}
-                  </Typography>
-                ))}
-              </Box>
-            </Box>
-
-            <Box>
-              <Typography variant="caption" sx={{ color: '#94A3B8', textTransform: 'uppercase', fontWeight: 600 }}>
-                Expression Calculation
-              </Typography>
-              <Box sx={{ mt: 1, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-                {data.digitBreakdown.destinySteps.map((step, sIdx) => (
-                  <Typography key={sIdx} variant="caption" sx={{ color: '#D4DCED', fontFamily: '"JetBrains Mono", monospace' }}>
-                    {step}
-                  </Typography>
-                ))}
-              </Box>
-            </Box>
-          </Box>
-        </Box>
-
-        {/* Interpretations */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', borderTop: '1px solid #1E283D' }}>
-          <Typography variant="h6" sx={{ fontFamily: '"Cinzel", serif', color: '#EDF1F7', pt: 3 }}>
-            Vibrational Interpretations
-          </Typography>
-          {result.interpretations.map((sec, idx) => (
-            <Box
-              key={idx}
-              sx={{ py: 3, borderBottom: idx === result.interpretations.length - 1 ? 'none' : '1px solid #1E283D' }}
-            >
-              <Typography variant="caption" sx={{ color: '#E0C99A', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, display: 'block', mb: 0.5 }}>
-                {sec.category}
-              </Typography>
-              <Typography variant="h6" sx={{ color: '#EDF1F7', mb: 1, fontFamily: '"Cinzel", serif' }}>
-                {sec.title}
-              </Typography>
-              <Typography variant="body1" sx={{ color: '#D4DCED', mb: 1.5 }}>
-                {sec.content}
-              </Typography>
-            </Box>
+        {reportTab === 'name' &&
+          (data.name ? (
+            <div>
+              <div className="grid grid-cols-1 gap-x-8 md:grid-cols-2">
+                <div>
+                  <ReportRow
+                    label="Expression"
+                    value={data.name.expression.display}
+                    caption="All letters, each name reduced then added"
+                  />
+                  <ReportRow
+                    label="Minor Expression"
+                    value={data.name.minorExpression.display}
+                    caption="First + last name only"
+                  />
+                  <ReportRow
+                    label="Heart's Desire"
+                    value={data.name.heartsDesire.display}
+                    caption="Vowels"
+                  />
+                  <ReportRow
+                    label="Minor Heart's Desire"
+                    value={data.name.minorHeartsDesire.display}
+                    caption="Vowels of first + last name"
+                  />
+                  <ReportRow
+                    label="Personality"
+                    value={data.name.personality.display}
+                    caption="Consonants"
+                  />
+                </div>
+                <div>
+                  <ReportRow
+                    label="Heart's Desire / Personality Bridge"
+                    value={data.name.heartPersonalityBridge}
+                    caption="Difference between the two"
+                  />
+                  <ReportRow
+                    label="Balance"
+                    value={data.name.balance.display}
+                    caption="Sum of initials"
+                  />
+                  <ReportRow
+                    label="Cornerstone"
+                    value={data.name.cornerstone}
+                    caption="First letter of first name"
+                  />
+                  <ReportRow
+                    label="Subconscious Self"
+                    value={data.name.subconsciousSelf}
+                    caption="9 minus the number of Karmic Lessons"
+                  />
+                  <ReportRow
+                    label="Karmic Lessons"
+                    value={
+                      data.name.karmicLessons.length === 0
+                        ? '—'
+                        : data.name.karmicLessons.join(', ')
+                    }
+                    caption="Numbers missing from your name"
+                  />
+                </div>
+              </div>
+              {data.name.nameKarmicDebts.length > 0 && (
+                <p className="mt-4 text-xs font-medium text-[#545A6E]">
+                  Karmic Debt in name:{' '}
+                  {data.name.nameKarmicDebts.map((k) => `${k.source} ${k.display}`).join(', ')}
+                </p>
+              )}
+            </div>
+          ) : (
+            <p className="py-4 text-sm text-[#545A6E]">
+              Name numbers could not be calculated because the name has no A–Z letters.
+            </p>
           ))}
-        </Box>
-      </Box>
+
+        {reportTab === 'hybrid' &&
+          (data.hybrid ? (
+            <div className="max-w-xl">
+              <ReportRow
+                label="Maturity"
+                value={data.hybrid.maturity.display}
+                caption="Life Path + Expression"
+              />
+              <ReportRow
+                label="Life Path / Expression Bridge"
+                value={data.hybrid.lifePathExpressionBridge}
+                caption="Difference between the two"
+              />
+              <ReportRow
+                label="Rational Thought"
+                value={data.hybrid.rationalThought.display}
+                caption="First name"
+              />
+            </div>
+          ) : (
+            <p className="py-4 text-sm text-[#545A6E]">
+              Hybrid numbers could not be calculated because the name has no A–Z letters.
+            </p>
+          ))}
+
+        {reportTab === 'dominant' && (
+          <div className="max-w-2xl space-y-4">
+            <div>
+              <p className="text-sm font-semibold text-[#1A1429]">
+                Dominant number{data.dominantNumbers.length > 1 ? 's' : ''}:{' '}
+                <span className="font-display text-base font-bold text-[#5227CC]">
+                  {data.dominantNumbers.join(', ') || '—'}
+                </span>
+              </p>
+              <p className="mt-0.5 text-xs text-[#545A6E]">
+                How often each number appears across all figures in this report. Master numbers
+                count as their single digit.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              {data.numberDistribution.map((e) => {
+                const dominant = data.dominantNumbers.includes(e.number);
+                return (
+                  <OriasProgress
+                    key={e.number}
+                    value={e.percent}
+                    label={`Number ${e.number}`}
+                    statusText={`${e.percent}% · ${e.count}x`}
+                    tone={dominant ? 'prism' : 'ice'}
+                    size="sm"
+                  />
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </OriasCard>
+
+      {/* Mathematical Derivation Proof */}
+      <OriasCard className="p-6">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">
+          Calculation Proof
+        </p>
+        <h2 className="mt-0.5 font-display text-lg font-bold text-[#1A1429]">
+          Mathematical Derivation ({data.calculationMethod} Method)
+        </h2>
+
+        <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="rounded-2xl border border-[#D4DBE6] bg-[#F4F5F8]/80 p-4">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#0A549E]">
+              Life Path Calculation
+            </p>
+            <div className="mt-2.5 space-y-1 font-mono text-xs text-[#1A1429] tabular-nums">
+              {data.digitBreakdown.lifePathSteps.map((step, sIdx) => (
+                <p key={sIdx}>{step}</p>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-[#D4DBE6] bg-[#F4F5F8]/80 p-4">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#0A549E]">
+              Expression Calculation
+            </p>
+            <div className="mt-2.5 space-y-1 font-mono text-xs text-[#1A1429] tabular-nums">
+              {data.digitBreakdown.destinySteps.map((step, sIdx) => (
+                <p key={sIdx}>{step}</p>
+              ))}
+            </div>
+          </div>
+        </div>
+      </OriasCard>
+
+      {/* Interpretations */}
+      <div className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A1429]">
+          Vibrational Interpretations
+        </h2>
+        <div className="grid grid-cols-1 gap-4">
+          {result.interpretations.map((sec, idx) => (
+            <OriasCard key={idx} className="p-6">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">
+                {sec.category}
+              </span>
+              <h3 className="mt-1 font-display text-lg font-bold text-[#1A1429]">{sec.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#545A6E]">{sec.content}</p>
+            </OriasCard>
+          ))}
+        </div>
+      </div>
     </ResultLayout>
   );
 };

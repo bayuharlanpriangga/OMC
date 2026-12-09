@@ -1,327 +1,225 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
-  Box,
-  Container,
-  Typography,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-} from '@mui/material';
-import {
-  Sparkles,
-  BookOpen,
-  ArrowRight,
-  Clock,
-  Compass,
-  Cpu,
-  ShieldCheck,
-} from 'lucide-react';
+  OriasAstrologyIcon,
+  OriasButton,
+  OriasCard,
+  OriasHomeStage,
+  OriasMagicWandOverlay,
+  OriasPageStage,
+  OriasStickerWord,
+  OriasSvgIcon,
+  OriasTzolkinNawalArtwork,
+  ORIAS_TZOLKIN_NAWALS,
+} from '@bayuharlanpriangga/orias-ui';
 import { BirthProfile } from '../types/birth-data';
 import { SystemId } from '../types/systems';
 import { SYSTEMS_LIST } from '../systems/registry';
 import { CelestialMachineAnimation } from './components/CelestialMachineAnimation';
-import { EnergyFlowBand } from './components/EnergyFlowBand';
 
 interface HomePageProps {
   profiles: BirthProfile[];
   onStartCalculation: (systemId?: SystemId) => void;
   onNavigateToLibrary: (systemId?: SystemId) => void;
-  onOpenBirthData: () => void;
 }
+
+const renderSystemEmblem = (systemId: SystemId) => {
+  switch (systemId) {
+    case 'astrology':
+      return <OriasAstrologyIcon id="sun" size={24} active showSpark />;
+    case 'human-design':
+      return <OriasAstrologyIcon id="uranus" size={24} active showSpark />;
+    case 'numerology':
+      return <OriasSvgIcon id="grid" size={21} active />;
+    case 'bazi':
+      return <OriasSvgIcon id="layers" size={21} active />;
+    case 'zi-wei-dou-shu':
+      return <OriasAstrologyIcon id="jupiter" size={24} active showSpark />;
+    case 'tzolkin':
+      return (
+        <OriasTzolkinNawalArtwork
+          nawal={ORIAS_TZOLKIN_NAWALS[19]}
+          className="h-8 w-8"
+        />
+      );
+    default:
+      return <OriasSvgIcon id="compass" size={21} active />;
+  }
+};
 
 export const HomePage: React.FC<HomePageProps> = ({
   profiles,
   onStartCalculation,
   onNavigateToLibrary,
-  onOpenBirthData,
 }) => {
+  const stageContentRef = useRef<HTMLDivElement | null>(null);
+
   return (
-    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#000000' }}>
-      {/* ============================================================== */}
-      {/* HERO SECTION (LEFT-ALIGNED, NO GRADIENTS, SOPHISTICATED COSMIC) */}
-      {/* ============================================================== */}
-      <Box
-        sx={{
-          position: 'relative',
-          overflow: 'hidden',
-          backgroundColor: '#000000',
-          borderBottom: '1px solid #1A1A1A',
-          pt: { xs: 8, md: 12 },
-          pb: { xs: 8, md: 14 },
-        }}
-      >
-        {/* Animated Sacred Metrological Machine:
-            1. Rotating Outer Ring with 12 Astrology Planets
-            2. Rotating Inner Ring with Numerology Numbers (Counter-clockwise)
-            3. Centered Human Design Bodygraph with Sequentially Activating Connecting Channels
-        */}
-        <CelestialMachineAnimation />
+    <OriasHomeStage
+      accent="orias"
+      surface="page"
+      showGrid
+      showStars
+      showRealmBadge={false}
+      showMagicWand={false}
+      contentClassName="space-y-0"
+    >
+      <div className="relative">
+        {/* Magic Wand aligned on the exact same top horizon as the top-right header controls */}
+        <OriasMagicWandOverlay
+          targetRef={stageContentRef}
+          dockClassName="-top-3 left-0 flex-row-reverse"
+        />
 
-        {/* Real HTML/React Hero Content (Strictly Left-Aligned) */}
-        <Container maxWidth="xl" sx={{ position: 'relative', zIndex: 1 }}>
-          <Box sx={{ maxWidth: { xs: '100%', md: 780 } }}>
-            {/* Hero Heading */}
-            <Typography
-              variant="h1"
-              sx={{
-                fontSize: { xs: '2.4rem', sm: '3.4rem', md: '4.2rem' },
-                color: '#EDF1F7',
-                mb: 2.5,
-                fontFamily: '"Cinzel", serif',
-                fontWeight: 600,
-                letterSpacing: '0.015em',
-                lineHeight: 1.1,
-              }}
-            >
-              Decode the Multidimensional Blueprint of Consciousness
-            </Typography>
+        <div ref={stageContentRef}>
+          <OriasPageStage pageKey="home" showPortalSweep>
+            {/* ============================================================== */}
+            {/* CLEAN EDITORIAL HERO                                           */}
+            {/* ============================================================== */}
+            <section className="relative pb-12 pt-16 sm:pb-16 sm:pt-16 lg:pb-20 lg:pt-16">
+              <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-6">
+                {/* 1. Title Banner */}
+                <div className="order-1 space-y-4 text-center lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:self-end lg:space-y-5 lg:text-left">
+                  <p className="text-xs font-semibold tracking-wide text-[#5227CC] sm:text-sm">
+                    6 Sistem Metafisika ·{' '}
+                    {profiles.length > 0
+                      ? `${profiles.length} Profil Tersimpan`
+                      : '1 Profil Kelahiran'}
+                  </p>
 
-            {/* Restrained Subtitle */}
-            <Typography
-              variant="body1"
-              sx={{
-                fontSize: { xs: '1rem', md: '1.2rem' },
-                color: '#9CA3AF',
-                lineHeight: 1.65,
-                mb: 4,
-                maxWidth: 680,
-              }}
-            >
-              Metaphysica unifies the world's six core metaphysical systems—Astrology,
-              Human Design, Numerology, BaZi, Zi Wei Dou Shu, and Tzolkin—within an
-              architecturally isolated, high-precision calculation framework.
-            </Typography>
+                  <h1 className="font-display text-[clamp(2rem,4.4vw,3.5rem)] font-extrabold leading-[1.15] tracking-tight text-[#1A1429] text-balance">
+                    Decode Your{' '}
+                    <OriasStickerWord
+                      label={['Celestial', 'Archetypal', 'Cosmic']}
+                      tone="amethyst"
+                      rotateDeg={-1.5}
+                      icon="spark"
+                    />{' '}
+                    Blueprint
+                  </h1>
+                </div>
 
-            {/* Hero CTAs */}
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2, mb: 5 }}>
-              <Button
-                variant="contained"
-                color="primary"
-                size="large"
-                onClick={() => onStartCalculation()}
-                startIcon={<Sparkles size={18} />}
-                sx={{
-                  px: 3.5,
-                  py: 1.4,
-                  fontSize: '0.9375rem',
-                  fontWeight: 700,
-                  borderRadius: 24,
-                }}
-              >
-                Calculate Chart
-              </Button>
+                {/* 2. Focal Anchor: Luminous Orias Astrolabe (middle on mobile, right column on desktop) */}
+                <div className="order-2 mx-auto flex w-full max-w-[280px] items-center justify-center sm:max-w-[340px] lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1 lg:max-w-[440px]">
+                  <CelestialMachineAnimation />
+                </div>
 
-              <Button
-                variant="outlined"
-                size="large"
-                onClick={() => onNavigateToLibrary()}
-                startIcon={<BookOpen size={18} />}
-                sx={{
-                  px: 3,
-                  py: 1.35,
-                  fontSize: '0.9375rem',
-                  borderColor: '#262626',
-                  color: '#EDF1F7',
-                  borderRadius: 24,
-                  '&:hover': {
-                    borderColor: '#E0C99A',
-                    backgroundColor: 'rgba(224, 201, 154, 0.05)',
-                  },
-                }}
-              >
-                Explore Library
-              </Button>
-            </Box>
+                {/* 3. Action Buttons (below Celestial Ring on mobile, below title on desktop) */}
+                <div className="order-3 flex flex-wrap items-center justify-center gap-3 pt-1 lg:col-span-6 lg:col-start-1 lg:row-start-2 lg:self-start lg:justify-start">
+                  <OriasButton
+                    variant="primary"
+                    size="md"
+                    iconId="spark-prism"
+                    onClick={() => onStartCalculation()}
+                    className="whitespace-nowrap"
+                  >
+                    Mulai Hitung
+                  </OriasButton>
+                  <OriasButton
+                    variant="ice"
+                    size="md"
+                    iconId="layers"
+                    onClick={() => onNavigateToLibrary()}
+                    className="whitespace-nowrap"
+                  >
+                    Buka Library
+                  </OriasButton>
+                </div>
+              </div>
+            </section>
 
-          </Box>
-        </Container>
-      </Box>
+            {/* ============================================================== */}
+            {/* SIX METAPHYSICAL DISCIPLINES                                   */}
+            {/* ============================================================== */}
+            <section className="border-t border-[#D4DBE6]/70 py-12 lg:py-16">
+              <div className="mb-8 flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="text-xs font-semibold text-[#0A549E]">Metaphysical Systems</p>
+                  <h2 className="mt-0.5 font-display text-2xl font-extrabold tracking-tight text-[#1A1429] sm:text-3xl">
+                    Pilih Disiplin untuk Dihitung
+                  </h2>
+                </div>
+                <p className="text-xs font-medium text-[#545A6E]">
+                  Klik kartu untuk langsung menghitung chart
+                </p>
+              </div>
 
-      {/* ============================================================== */}
-      {/* SECTION: THE SIX TOP-LEVEL SYSTEMS DISCOVERY MATRIX           */}
-      {/* ============================================================== */}
-      <Box sx={{ position: 'relative', py: { xs: 8, md: 10 }, backgroundColor: '#000000', borderBottom: '1px solid #1A1A1A' }}>
-        {/* Flowing gold energy current, embedded behind the grid — desktop only */}
-        <EnergyFlowBand variant="embedded" sx={{ display: { xs: 'none', md: 'block' } }} />
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+                {SYSTEMS_LIST.map((system) => (
+                  <OriasCard
+                    key={system.id}
+                    interactive
+                    sparkle
+                    className="group flex flex-col justify-between bg-white/90 p-5"
+                  >
+                    <div>
+                      <div className="mb-3.5 flex items-center justify-between gap-3">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#93D2FF]/70 bg-gradient-to-br from-[#EFEAFE] via-[#E5F4FF] to-[#FFF8D4]">
+                          {renderSystemEmblem(system.id)}
+                        </div>
+                        <span className="text-[11px] font-semibold text-[#545A6E]">
+                          {system.origin} ·{' '}
+                          <span
+                            className={
+                              system.requirements.requiresExactTime
+                                ? 'text-[#B58900]'
+                                : 'text-[#059669]'
+                            }
+                          >
+                            {system.requirements.requiresExactTime ? 'Butuh Jam' : 'Fleksibel'}
+                          </span>
+                        </span>
+                      </div>
 
-        <Container maxWidth="xl" sx={{ position: 'relative', zIndex: 1 }}>
-          <Box sx={{ mb: 6 }}>
-            <Typography variant="overline" sx={{ color: '#E0C99A' }}>
-              System Registry
-            </Typography>
-            <Typography variant="h3" sx={{ color: '#EDF1F7', fontFamily: '"Cinzel", serif', mt: 0.5 }}>
-              Six Sovereign Metaphysical Disciplines
-            </Typography>
-            <Typography variant="body1" sx={{ color: '#9CA3AF', mt: 1, maxWidth: 700 }}>
-              Each discipline operates with independent mathematical calculators, strict domain isolation, and unique visualization architectures.
-            </Typography>
-          </Box>
+                      <h3 className="font-display text-lg font-bold text-[#1A1429]">
+                        {system.name}
+                      </h3>
 
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }, gap: 3 }}>
-            {SYSTEMS_LIST.map((system) => {
-              return (
-                <Card
-                  key={system.id}
-                  sx={{
-                    backgroundColor: 'rgba(8, 8, 8, 0.55)',
-                    backdropFilter: 'blur(6px)',
-                    border: '1px solid #1C1C1C',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    transition: 'border-color 0.2s ease, transform 0.2s ease',
-                    '&:hover': {
-                      borderColor: '#E0C99A',
-                      transform: 'translateY(-2px)',
-                    },
-                  }}
-                >
-                  <CardContent sx={{ p: 3 }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-                      <Box
-                        sx={{
-                          width: 44,
-                          height: 44,
-                          borderRadius: '50%',
-                          backgroundColor: '#121212',
-                          border: '1px solid #222222',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          color: '#E0C99A',
-                        }}
-                      >
-                        <Compass size={22} />
-                      </Box>
-                      <Chip
-                        label={system.requirements.requiresExactTime ? 'Requires Time' : 'Time Flexible'}
-                        size="small"
-                        sx={{
-                          height: 22,
-                          fontSize: '0.68rem',
-                          backgroundColor: system.requirements.requiresExactTime ? 'rgba(251, 191, 36, 0.1)' : 'rgba(52, 211, 153, 0.1)',
-                          color: system.requirements.requiresExactTime ? '#FDE68A' : '#6EE7B7',
-                        }}
-                      />
-                    </Box>
+                      <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-[#545A6E]">
+                        {system.tagline}
+                      </p>
+                    </div>
 
-                    <Typography variant="h5" sx={{ fontFamily: '"Cinzel", serif', color: '#EDF1F7', mb: 0.5, fontWeight: 700 }}>
-                      {system.name}
-                    </Typography>
-                    <Typography variant="caption" sx={{ color: '#E0C99A', fontWeight: 600, display: 'block', mb: 1.5 }}>
-                      {system.category}
-                    </Typography>
-                    <Typography variant="body2" sx={{ color: '#9CA3AF', mb: 2, minHeight: 48 }}>
-                      {system.description}
-                    </Typography>
-
-                    <Typography variant="caption" sx={{ color: '#71717A', display: 'block', mb: 3 }}>
-                      Tradition: {system.origin}
-                    </Typography>
-
-                    <Box sx={{ display: 'flex', gap: 1.5, pt: 2, borderTop: '1px solid #1A1A1A' }}>
-                      <Button
-                        variant="contained"
-                        color="primary"
-                        size="small"
-                        fullWidth
+                    <div className="mt-5 flex items-center justify-between border-t border-[#E9ECF2]/80 pt-3.5">
+                      <button
+                        type="button"
                         onClick={() => onStartCalculation(system.id)}
-                        endIcon={<ArrowRight size={14} />}
+                        className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-bold text-[#5227CC] transition-colors hover:text-[#3B1899]"
                       >
-                        Calculate
-                      </Button>
-                      <Button
-                        variant="outlined"
-                        size="small"
+                        <span>Hitung Chart</span>
+                        <OriasSvgIcon id="arrow-chamfer" size={14} active />
+                      </button>
+
+                      <button
+                        type="button"
                         onClick={() => onNavigateToLibrary(system.id)}
-                        sx={{ borderColor: '#222222', color: '#9CA3AF', minWidth: 80 }}
+                        className="cursor-pointer text-xs font-semibold text-[#545A6E] transition-colors hover:text-[#1A1429]"
                       >
-                        Learn
-                      </Button>
-                    </Box>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </Box>
-        </Container>
-      </Box>
+                        Pelajari
+                      </button>
+                    </div>
+                  </OriasCard>
+                ))}
+              </div>
+            </section>
 
-      {/* Flowing gold energy current — mobile only; on desktop it's embedded behind the grid above */}
-      <EnergyFlowBand sx={{ display: { xs: 'block', md: 'none' } }} />
-
-      {/* ============================================================== */}
-      {/* SECTION: ARCHITECTURAL RIGOR & DATA INTEGRITY                 */}
-      {/* ============================================================== */}
-      <Box sx={{ py: { xs: 8, md: 10 }, backgroundColor: '#000000', borderBottom: '1px solid #1A1A1A' }}>
-        <Container maxWidth="xl">
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 4 }}>
-            <Box>
-              <Box sx={{ width: 40, height: 40, borderRadius: '50%', backgroundColor: '#111111', color: '#E0C99A', display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 2, border: '1px solid #222222' }}>
-                <Clock size={20} />
-              </Box>
-              <Typography variant="h6" sx={{ fontFamily: '"Cinzel", serif', color: '#EDF1F7', mb: 1 }}>
-                Strict Unknown Birth Time Rule
-              </Typography>
-              <Typography variant="body2" sx={{ color: '#9CA3AF', lineHeight: 1.6 }}>
-                Unknown birth time is explicitly preserved as null, never normalized to midnight (00:00). Systems that require minute-level rotational angles refuse execution honestly rather than fabricating inaccurate charts.
-              </Typography>
-            </Box>
-
-            <Box>
-              <Box sx={{ width: 40, height: 40, borderRadius: '50%', backgroundColor: '#111111', color: '#9BB8DE', display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 2, border: '1px solid #222222' }}>
-                <Cpu size={20} />
-              </Box>
-              <Typography variant="h6" sx={{ fontFamily: '"Cinzel", serif', color: '#EDF1F7', mb: 1 }}>
-                Isolated Domain Engines
-              </Typography>
-              <Typography variant="body2" sx={{ color: '#9CA3AF', lineHeight: 1.6 }}>
-                Each metaphysical system is isolated with dedicated calculation math and result mappers. Domain calculations remain completely pure TypeScript, independent from React or MUI presentation components.
-              </Typography>
-            </Box>
-
-            <Box>
-              <Box sx={{ width: 40, height: 40, borderRadius: '50%', backgroundColor: '#111111', color: '#34D399', display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 2, border: '1px solid #222222' }}>
-                <ShieldCheck size={20} />
-              </Box>
-              <Typography variant="h6" sx={{ fontFamily: '"Cinzel", serif', color: '#EDF1F7', mb: 1 }}>
-                Unified Profile Ownership
-              </Typography>
-              <Typography variant="body2" sx={{ color: '#9CA3AF', lineHeight: 1.6 }}>
-                Birth data is system-agnostic and managed centrally via the Profile menu. One birth profile feeds Astrology, Human Design, BaZi, Zi Wei Dou Shu, Numerology, and Tzolkin without duplicated entry.
-              </Typography>
-            </Box>
-          </Box>
-        </Container>
-      </Box>
-
-      {/* Footer */}
-      <Box sx={{ py: 4, backgroundColor: '#000000', borderTop: '1px solid #141414', mt: 'auto' }}>
-        <Container maxWidth="xl">
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
-            <Typography variant="caption" sx={{ color: '#71717A' }}>
-              © {new Date().getFullYear()} Metaphysica Platform. High-precision metaphysical computation &amp; sacred geometry.
-            </Typography>
-            <Box sx={{ display: 'flex', gap: 3 }}>
-              <Typography
-                variant="caption"
-                onClick={() => onNavigateToLibrary()}
-                sx={{ color: '#9CA3AF', cursor: 'pointer', '&:hover': { color: '#E0C99A' } }}
-              >
-                Educational Library
-              </Typography>
-              <Typography
-                variant="caption"
-                onClick={onOpenBirthData}
-                sx={{ color: '#9CA3AF', cursor: 'pointer', '&:hover': { color: '#E0C99A' } }}
-              >
-                Birth Profiles
-              </Typography>
-            </Box>
-          </Box>
-        </Container>
-      </Box>
-    </Box>
+            {/* Quiet Editorial Footer — transparent so OriasHomeStage spreads seamlessly behind OriasMobileDock */}
+            <footer className="border-t border-[#D4DBE6]/60 pb-24 pt-6 lg:pb-2">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <p className="text-xs text-[#545A6E]">
+                  © {new Date().getFullYear()} Metaphysica
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onNavigateToLibrary()}
+                  className="cursor-pointer text-xs font-semibold text-[#545A6E] transition-colors hover:text-[#5227CC]"
+                >
+                  Educational Library
+                </button>
+              </div>
+            </footer>
+          </OriasPageStage>
+        </div>
+      </div>
+    </OriasHomeStage>
   );
 };

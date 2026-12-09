@@ -1,12 +1,35 @@
 import React from 'react';
 import {
-  Box,
-  Typography,
-  Chip,
-} from '@mui/material';
-import { TzolkinCalculationResult, TzolkinKin, SolarSeal } from './types';
-import { getSealIconPath, getCastleIconPath } from './icons';
+  OriasCard,
+  OriasBadge,
+  OriasTzolkinNawalCard,
+  OriasTzolkinCastleCard,
+  getTzolkinNawalById,
+  type OriasTzolkinCastleId,
+  type OriasTzolkinNawalId,
+} from '@bayuharlanpriangga/orias-ui';
+import { TzolkinCalculationResult, SolarSeal } from './types';
 import { ResultLayout, SystemResultPageProps } from '../shared/ResultLayout';
+
+function toOriasNawalId(seal: SolarSeal): OriasTzolkinNawalId {
+  const color = seal.color.toLowerCase();
+  const slug = seal.name.toLowerCase().replace(/[\s-]+/g, '');
+  const candidate = `${color}-${slug}`;
+  if (getTzolkinNawalById(candidate)) {
+    return candidate as OriasTzolkinNawalId;
+  }
+  return 'red-dragon';
+}
+
+function toOriasCastleId(castleName: string): OriasTzolkinCastleId {
+  const lower = castleName.toLowerCase();
+  if (lower.includes('red')) return 'red-castle';
+  if (lower.includes('white')) return 'white-castle';
+  if (lower.includes('blue')) return 'blue-castle';
+  if (lower.includes('yellow')) return 'yellow-castle';
+  if (lower.includes('green')) return 'green-castle';
+  return 'red-castle';
+}
 
 export const TzolkinResult: React.FC<SystemResultPageProps<TzolkinCalculationResult>> = ({
   result,
@@ -18,104 +41,32 @@ export const TzolkinResult: React.FC<SystemResultPageProps<TzolkinCalculationRes
   const { data } = result;
   const { destinyKin, oracle, wavespellSeal, wavespellDay, castle, colorDirection } = data;
 
-  const colorMap: Record<string, { bg: string; text: string; border: string }> = {
-    Red: { bg: 'rgba(239, 68, 68, 0.12)', text: '#FCA5A5', border: 'rgba(239, 68, 68, 0.35)' },
-    White: { bg: 'rgba(241, 245, 249, 0.12)', text: '#F1F5F9', border: 'rgba(241, 245, 249, 0.35)' },
-    Blue: { bg: 'rgba(59, 130, 246, 0.12)', text: '#93C5FD', border: 'rgba(59, 130, 246, 0.35)' },
-    Yellow: { bg: 'rgba(234, 179, 8, 0.12)', text: '#FDE68A', border: 'rgba(234, 179, 8, 0.35)' },
-  };
+  const destinyNawalId = toOriasNawalId(destinyKin.seal);
+  const castleId = toOriasCastleId(castle);
 
-  const SealIcon: React.FC<{ seal: SolarSeal; size?: number }> = ({ seal, size = 28 }) => (
-    <Box
-      component="img"
-      src={getSealIconPath(seal)}
-      alt={seal.name}
-      onError={(e: any) => {
-        e.currentTarget.style.display = 'none';
-      }}
-      sx={{ width: size, height: size, objectFit: 'contain', flexShrink: 0 }}
-    />
+  const renderOracleSlot = (seal: SolarSeal, role: string, isDestiny = false) => (
+    <div className="flex flex-col items-center gap-1.5">
+      <span
+        className={`text-[10px] font-bold uppercase tracking-wider ${
+          isDestiny ? 'text-[#5227CC]' : 'text-[#545A6E]'
+        }`}
+      >
+        {role}
+      </span>
+      <OriasTzolkinNawalCard
+        nawalId={toOriasNawalId(seal)}
+        size="sm"
+        selected={isDestiny}
+        showSubtitle
+      />
+    </div>
   );
-
-  // Destiny Core: the position tied to the actual Kin number (shown separately
-  // above Wavespell Architecture, not inside this pill).
-  const renderKinPill = (kin: TzolkinKin, role: string) => {
-    const c = colorMap[kin.seal.color];
-    return (
-      <Box
-        sx={{
-          p: 1.5,
-          borderRadius: 2,
-          backgroundColor: c.bg,
-          border: `1px solid ${c.border}`,
-          textAlign: 'center',
-          minWidth: 120,
-        }}
-      >
-        <Typography variant="caption" sx={{ color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.08em', fontSize: '0.65rem' }}>
-          {role}
-        </Typography>
-        <Box sx={{ display: 'flex', justifyContent: 'center', my: 0.5 }}>
-          <SealIcon seal={kin.seal} size={32} />
-        </Box>
-        <Typography variant="body2" sx={{ color: c.text, fontWeight: 700, display: 'block' }}>
-          {kin.tone.name} {kin.seal.name}
-        </Typography>
-      </Box>
-    );
-  };
-
-  // Guide / Antipode / Analog / Occult: companion Solar Seals, not full Kins —
-  // they don't carry their own Kin number, only the destiny Kin does.
-  const renderSealPill = (seal: SolarSeal, role: string) => {
-    const c = colorMap[seal.color];
-    return (
-      <Box
-        sx={{
-          p: 1.5,
-          borderRadius: 2,
-          backgroundColor: c.bg,
-          border: `1px solid ${c.border}`,
-          textAlign: 'center',
-          minWidth: 120,
-        }}
-      >
-        <Typography variant="caption" sx={{ color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.08em', fontSize: '0.65rem' }}>
-          {role}
-        </Typography>
-        <Box sx={{ display: 'flex', justifyContent: 'center', my: 0.5 }}>
-          <SealIcon seal={seal} size={32} />
-        </Box>
-        <Typography variant="body2" sx={{ color: c.text, fontWeight: 700, display: 'block' }}>
-          {seal.name}
-        </Typography>
-        <Typography variant="caption" sx={{ color: '#94A3B8', display: 'block' }}>
-          {seal.color} Seal
-        </Typography>
-      </Box>
-    );
-  };
 
   return (
     <ResultLayout
       systemId="tzolkin"
       result={result}
       backdropSrc="/backgrounds/tzolkin-bg.webp"
-      watermark={
-        <Box
-          sx={{
-            position: 'absolute',
-            top: -100,
-            left: '50%',
-            transform: 'translateX(-50%)',
-            width: 650,
-            height: 650,
-            border: '1px solid rgba(250, 204, 21, 0.03)',
-            borderRadius: '50%',
-            pointerEvents: 'none',
-          }}
-        />
-      }
       libraryTitle="Pelajari Lebih Lanjut di Library Tzolkin"
       libraryDescription="Pahami Kin Tanda Galaktik, 20 Segel Surya (Solar Seals), 13 Nada Penciptaan, dan Salib Orakel Takdir 5-Bagian."
       libraryButtonLabel="Buka Codex Tzolkin"
@@ -124,143 +75,145 @@ export const TzolkinResult: React.FC<SystemResultPageProps<TzolkinCalculationRes
       onCalculateOtherSystem={onCalculateOtherSystem}
       onNavigateToLibrary={onNavigateToLibrary}
     >
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3.5 }}>
-        {/* Galactic Signature Banner */}
-        <Box sx={{ pb: 3, borderBottom: '1px solid #1E283D' }}>
-          <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: { xs: 'flex-start', sm: 'center' }, gap: 3 }}>
-            <SealIcon seal={destinyKin.seal} size={90} />
+      {/* Galactic Signature Hero */}
+      <OriasCard selected sparkle className="p-6 sm:p-7">
+        <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
+          <div className="shrink-0">
+            <OriasTzolkinNawalCard nawalId={destinyNawalId} size="md" selected showSubtitle />
+          </div>
 
-            <Box sx={{ flexGrow: 1 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
-                <Typography variant="h5" sx={{ fontFamily: '"Cinzel", serif', color: '#EDF1F7', fontWeight: 700 }}>
-                  {destinyKin.seal.color} {destinyKin.tone.name} {destinyKin.seal.name} ({destinyKin.seal.mayaName})
-                </Typography>
-                <Chip label={colorDirection} size="small" sx={{ backgroundColor: '#161F33', color: '#E0C99A' }} />
-              </Box>
-              <Typography variant="body2" sx={{ color: '#E0C99A', fontStyle: 'italic', mb: 1 }}>
-                "{destinyKin.affirmation}"
-              </Typography>
-              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
-                <Chip label={`Action: ${destinyKin.seal.action}`} size="small" />
-                <Chip label={`Power: ${destinyKin.seal.power}`} size="small" />
-                <Chip label={`Tone ${destinyKin.tone.number}: ${destinyKin.tone.creativePower}`} size="small" />
-              </Box>
-            </Box>
-          </Box>
-        </Box>
+          <div className="min-w-0 flex-1 space-y-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <OriasBadge tone="prism" size="sm" sparkle>
+                Kin {destinyKin.kinNumber}
+              </OriasBadge>
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#545A6E]">
+                · {colorDirection}
+              </span>
+            </div>
 
-        {/* Destiny Oracle Cross & Wavespell */}
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
-            gap: 3,
-            alignItems: 'start',
-            '& > *:first-of-type': {
-              borderRight: { xs: 'none', md: '1px solid #1E283D' },
-              pr: { xs: 0, md: 3 },
-            },
-          }}
-        >
-          {/* Five-Part Galactic Cross (Oracle) */}
-          <Box>
-            <Typography variant="subtitle2" sx={{ color: '#E0C99A', mb: 0.5, fontFamily: '"Cinzel", serif' }}>
-              The 5-Part Destiny Oracle Cross
-            </Typography>
-            <Typography variant="caption" sx={{ color: '#64748B', display: 'block', mb: 2 }}>
-              Only the Destiny Core is your birth Kin — the other 4 are companion Solar Seals.
-            </Typography>
+            <h2 className="font-display text-2xl font-bold text-[#1A1429]">
+              {destinyKin.seal.color} {destinyKin.tone.name} {destinyKin.seal.name}{' '}
+              <span className="text-lg font-medium text-[#545A6E]">
+                ({destinyKin.seal.mayaName})
+              </span>
+            </h2>
 
-            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
-              {/* Guide Seal (Top) */}
-              {renderSealPill(oracle.guide, 'Higher Guide')}
+            <p className="text-sm font-medium italic text-[#5227CC]">"{destinyKin.affirmation}"</p>
 
-              {/* Middle Row: Antipode (Left), Destiny (Center), Analog (Right) */}
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', justifyContent: 'center' }}>
-                {renderSealPill(oracle.antipode, 'Antipode (Challenge)')}
-                {renderKinPill(destinyKin, 'Destiny Core')}
-                {renderSealPill(oracle.analog, 'Analog (Support)')}
-              </Box>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[#E9ECF2] pt-3 text-xs text-[#545A6E]">
+              <span>
+                Action: <strong className="font-semibold text-[#1A1429]">{destinyKin.seal.action}</strong>
+              </span>
+              <span>·</span>
+              <span>
+                Power: <strong className="font-semibold text-[#1A1429]">{destinyKin.seal.power}</strong>
+              </span>
+              <span>·</span>
+              <span>
+                Tone {destinyKin.tone.number}:{' '}
+                <strong className="font-semibold text-[#1A1429]">
+                  {destinyKin.tone.creativePower}
+                </strong>
+              </span>
+            </div>
+          </div>
+        </div>
+      </OriasCard>
 
-              {/* Occult Seal (Bottom) */}
-              {renderSealPill(oracle.occult, 'Occult (Hidden Magic)')}
-            </Box>
-          </Box>
+      {/* Destiny Oracle Cross & Wavespell / Castle */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* 5-Part Destiny Oracle Cross */}
+        <OriasCard className="p-6 lg:col-span-7">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">
+            Galactic Cross
+          </p>
+          <h2 className="mt-0.5 font-display text-lg font-bold text-[#1A1429]">
+            The 5-Part Destiny Oracle Cross
+          </h2>
+          <p className="mt-1 text-xs text-[#545A6E]">
+            Only the Destiny Core is your birth Kin — the other 4 are companion Solar Seals.
+          </p>
 
-          {/* Wavespell & Castle Cycles */}
-          <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-            <Box sx={{ pb: 2.5, mb: 2.5, borderBottom: '1px solid #1E283D' }}>
-              <Typography variant="caption" sx={{ color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                Kin
-              </Typography>
-              <Typography variant="h3" sx={{ fontWeight: 800, color: colorMap[destinyKin.seal.color].text, lineHeight: 1 }}>
-                {destinyKin.kinNumber}
-              </Typography>
-            </Box>
+          <div className="mt-6 flex flex-col items-center gap-4">
+            {/* Guide (Top) */}
+            {renderOracleSlot(oracle.guide, 'Higher Guide')}
 
-            <Box sx={{ pb: 2.5, mb: 2.5, borderBottom: '1px solid #1E283D' }}>
-              <Typography variant="caption" sx={{ color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                Wavespell Architecture
-              </Typography>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                <SealIcon seal={wavespellSeal} size={22} />
-                <Typography variant="h6" sx={{ color: '#EDF1F7', fontFamily: '"Cinzel", serif' }}>
-                  {wavespellSeal.name} Wavespell
-                </Typography>
-              </Box>
-              <Typography variant="body2" sx={{ color: '#94A3B8', mt: 0.5 }}>
-                You were born on <strong>Day {wavespellDay}</strong> of this 13-day transformative wave.
-              </Typography>
-            </Box>
+            {/* Middle Row: Antipode · Destiny · Analog */}
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              {renderOracleSlot(oracle.antipode, 'Antipode (Challenge)')}
+              {renderOracleSlot(destinyKin.seal, 'Destiny Core', true)}
+              {renderOracleSlot(oracle.analog, 'Analog (Support)')}
+            </div>
 
-            <Box>
-              <Typography variant="caption" sx={{ color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                Galactic Castle
-              </Typography>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                <Box
-                  component="img"
-                  src={getCastleIconPath(castle)}
-                  alt={castle}
-                  onError={(e: any) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                  sx={{ width: 26, height: 26, objectFit: 'contain', flexShrink: 0 }}
+            {/* Occult (Bottom) */}
+            {renderOracleSlot(oracle.occult, 'Occult (Hidden Magic)')}
+          </div>
+        </OriasCard>
+
+        {/* Wavespell & Castle Cycles */}
+        <div className="flex flex-col gap-6 lg:col-span-5">
+          <OriasCard className="p-6">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">
+              Wavespell Architecture
+            </p>
+            <div className="mt-3 flex items-center gap-4">
+              <div className="shrink-0">
+                <OriasTzolkinNawalCard
+                  nawalId={toOriasNawalId(wavespellSeal)}
+                  size="sm"
+                  showSubtitle={false}
                 />
-                <Typography variant="h6" sx={{ color: '#9BB8DE', fontFamily: '"Cinzel", serif' }}>
-                  {castle}
-                </Typography>
-              </Box>
-              <Typography variant="body2" sx={{ color: '#94A3B8', mt: 0.5 }}>
-                A 52-day evolutionary quadrant in the 260-day sacred spin.
-              </Typography>
-            </Box>
-          </Box>
-        </Box>
+              </div>
+              <div>
+                <h3 className="font-display text-lg font-bold text-[#1A1429]">
+                  {wavespellSeal.name} Wavespell
+                </h3>
+                <p className="mt-1 text-sm text-[#545A6E]">
+                  You were born on{' '}
+                  <strong className="font-semibold text-[#5227CC]">Day {wavespellDay}</strong> of
+                  this 13-day transformative wave.
+                </p>
+              </div>
+            </div>
+          </OriasCard>
 
-        {/* Interpretations */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', borderTop: '1px solid #1E283D' }}>
-          <Typography variant="h6" sx={{ fontFamily: '"Cinzel", serif', color: '#EDF1F7', pt: 3 }}>
-            Galactic Interpretations
-          </Typography>
+          <OriasCard className="p-6">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#0A549E]">
+              Galactic Castle
+            </p>
+            <div className="mt-3 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+              <div className="shrink-0">
+                <OriasTzolkinCastleCard castleId={castleId} size="sm" />
+              </div>
+              <div>
+                <h3 className="font-display text-lg font-bold text-[#1A1429]">{castle}</h3>
+                <p className="mt-1 text-sm text-[#545A6E]">
+                  A 52-day evolutionary quadrant in the 260-day sacred spin.
+                </p>
+              </div>
+            </div>
+          </OriasCard>
+        </div>
+      </div>
+
+      {/* Interpretations */}
+      <div className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A1429]">
+          Galactic Interpretations
+        </h2>
+        <div className="grid grid-cols-1 gap-4">
           {result.interpretations.map((sec, idx) => (
-            <Box
-              key={idx}
-              sx={{ py: 3, borderBottom: idx === result.interpretations.length - 1 ? 'none' : '1px solid #1E283D' }}
-            >
-              <Typography variant="caption" sx={{ color: '#E0C99A', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, display: 'block', mb: 0.5 }}>
+            <OriasCard key={idx} className="p-6">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">
                 {sec.category}
-              </Typography>
-              <Typography variant="h6" sx={{ color: '#EDF1F7', mb: 1, fontFamily: '"Cinzel", serif' }}>
-                {sec.title}
-              </Typography>
-              <Typography variant="body1" sx={{ color: '#D4DCED', mb: 1.5 }}>
-                {sec.content}
-              </Typography>
-            </Box>
+              </span>
+              <h3 className="mt-1 font-display text-lg font-bold text-[#1A1429]">{sec.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#545A6E]">{sec.content}</p>
+            </OriasCard>
           ))}
-        </Box>
-      </Box>
+        </div>
+      </div>
     </ResultLayout>
   );
 };

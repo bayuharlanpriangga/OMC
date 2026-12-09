@@ -1,74 +1,59 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
-  Box,
-  Typography,
-  Chip,
-  ButtonBase,
-  Tabs,
-  Tab,
-} from '@mui/material';
-import { Download } from 'lucide-react';
+  OriasHumanDesignChart,
+  OriasCard,
+  OriasTabs,
+  OriasBadge,
+  OriasButton,
+  type OriasHdActivation,
+  type OriasHdCenterId,
+  type OriasHdPlanetId,
+  type OriasHdSelection,
+  type OriasHdVariables,
+} from '@bayuharlanpriangga/orias-ui';
 import { HDCenterId, HDGateActivation, HumanDesignCalculationResult } from '../types';
-import { AstroGlyphInline } from '../../astrology/components/astroGlyphs';
-import { Bodygraph, DESIGN_COLOR, PERSONALITY_COLOR } from './Bodygraph';
 import { downloadSvgAsPng } from '../../shared/export-chart-png';
 import { ResultLayout, SystemResultPageProps } from '../../shared/ResultLayout';
 
-/** Kolom posisi planet (gate.line) — kiri = Design (merah), kanan = Personality (emas). */
-const PlanetColumn: React.FC<{ rows: HDGateActivation[]; kind: 'design' | 'personality' }> = ({ rows, kind }) => {
-  const isDesign = kind === 'design';
-  const accent = isDesign ? DESIGN_COLOR : PERSONALITY_COLOR;
-  return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: '3px', width: '100%' }}>
-      <Box sx={{ textAlign: 'center', mb: 0.5 }}>
-        <Typography variant="caption" sx={{ color: accent, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', display: 'block', lineHeight: 1.2 }}>
-          {isDesign ? 'Design' : 'Personality'}
-        </Typography>
-        <Typography variant="caption" sx={{ color: '#64748B', fontSize: '0.65rem', display: 'block', lineHeight: 1.2 }}>
-          {isDesign ? 'Unconscious' : 'Conscious'}
-        </Typography>
-      </Box>
-      {rows.map((a) => (
-        <Box
-          key={a.planetId}
-          title={a.isExtra ? `${a.planet} — hanya informasi, tidak menentukan definisi` : a.planet}
-          sx={{
-            display: 'flex',
-            flexDirection: isDesign ? 'row' : 'row-reverse',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 0.75,
-            px: 1,
-            height: 26,
-            borderRadius: 1,
-            backgroundColor: isDesign ? 'rgba(220, 38, 38, 0.16)' : 'rgba(224, 201, 154, 0.12)',
-            border: `1px solid ${isDesign ? 'rgba(220, 38, 38, 0.45)' : 'rgba(224, 201, 154, 0.35)'}`,
-            opacity: a.isExtra ? 0.6 : 1,
-          }}
-        >
-          <AstroGlyphInline name={a.planetId} size={15} color={accent} />
-          <Typography variant="body2" sx={{ color: '#EDF1F7', fontWeight: 600, fontSize: '0.8rem', fontVariantNumeric: 'tabular-nums' }}>
-            {a.gate}.{a.line}
-          </Typography>
-        </Box>
-      ))}
-    </Box>
-  );
-};
+const VALID_HD_PLANETS: ReadonlySet<OriasHdPlanetId> = new Set([
+  'sun',
+  'earth',
+  'north-node',
+  'south-node',
+  'moon',
+  'mercury',
+  'venus',
+  'mars',
+  'jupiter',
+  'saturn',
+  'uranus',
+  'neptune',
+  'pluto',
+]);
 
-const LegendSwatch: React.FC<{ color: string; striped?: boolean; label: string }> = ({ color, striped, label }) => (
-  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-    <Box
-      sx={{
-        width: 18,
-        height: 6,
-        borderRadius: 3,
-        background: striped ? `repeating-linear-gradient(90deg, ${PERSONALITY_COLOR} 0 4px, ${DESIGN_COLOR} 4px 8px)` : color,
-      }}
-    />
-    <Typography variant="caption" sx={{ color: '#94A3B8' }}>{label}</Typography>
-  </Box>
-);
+function mapActivationsToOrias(rows: HDGateActivation[]): OriasHdActivation[] {
+  const out: OriasHdActivation[] = [];
+  for (const row of rows) {
+    if (row.isExtra) continue;
+    const planet = row.planetId.toLowerCase() as OriasHdPlanetId;
+    if (!VALID_HD_PLANETS.has(planet)) continue;
+    out.push({
+      planet,
+      gate: row.gate,
+      line: row.line,
+    });
+  }
+  return out;
+}
+
+function toAppCenterId(id: OriasHdCenterId): HDCenterId {
+  return id === 'g' ? 'g-center' : id;
+}
+
+const DETAIL_TABS = [
+  { id: 'cognition', label: 'Cognition' },
+  { id: 'channel', label: 'Channel' },
+] as const;
 
 export const HumanDesignResult: React.FC<SystemResultPageProps<HumanDesignCalculationResult>> = ({
   result,
@@ -78,12 +63,31 @@ export const HumanDesignResult: React.FC<SystemResultPageProps<HumanDesignCalcul
   onNavigateToLibrary,
 }) => {
   const { data } = result;
-  const [selectedCenter, setSelectedCenter] = useState<HDCenterId | null>(null);
-  // 0 = Cognition (variabel lanjutan), 1 = Channel (channel yang terdefinisi)
-  const [detailTab, setDetailTab] = useState(0);
+  const [selection, setSelection] = useState<OriasHdSelection>(null);
+  const [detailTab, setDetailTab] = useState<'cognition' | 'channel'>('cognition');
 
   const graphRef = useRef<HTMLDivElement>(null);
   const [downloading, setDownloading] = useState(false);
+
+  const designActivations = useMemo(() => mapActivationsToOrias(data.designGates), [data.designGates]);
+  const personalityActivations = useMemo(
+    () => mapActivationsToOrias(data.personalityGates),
+    [data.personalityGates]
+  );
+
+  const oriasVariables = useMemo<OriasHdVariables>(
+    () => ({
+      digestion: data.variables.determination.direction,
+      environment: data.variables.environment.direction,
+      perspective: data.variables.perspective.direction,
+      motivation: data.variables.motivation.direction,
+    }),
+    [data.variables]
+  );
+
+  const selectedCenterId: HDCenterId | null =
+    selection?.kind === 'center' ? toAppCenterId(selection.centerId) : null;
+  const selectedCenter = selectedCenterId ? data.centers[selectedCenterId] : null;
 
   const handleDownloadChart = async () => {
     const svg = graphRef.current?.querySelector('svg');
@@ -91,7 +95,7 @@ export const HumanDesignResult: React.FC<SystemResultPageProps<HumanDesignCalcul
     setDownloading(true);
     try {
       const name = (result.profiles[0]?.name || 'chart').replace(/\s+/g, '-').toLowerCase();
-      await downloadSvgAsPng(svg as SVGSVGElement, `omc-human-design-${name}.png`);
+      await downloadSvgAsPng(svg as SVGSVGElement, `metaphysica-human-design-${name}.png`);
     } catch (err) {
       console.error('Gagal mengunduh chart:', err);
     } finally {
@@ -104,21 +108,6 @@ export const HumanDesignResult: React.FC<SystemResultPageProps<HumanDesignCalcul
       systemId="human-design"
       result={result}
       backdropSrc="/backgrounds/human-design-bg.webp"
-      watermark={
-        <Box
-          sx={{
-            position: 'absolute',
-            bottom: -50,
-            left: -50,
-            width: 500,
-            height: 500,
-            border: '1px solid rgba(56, 189, 248, 0.03)',
-            borderRadius: '24px',
-            transform: 'rotate(45deg)',
-            pointerEvents: 'none',
-          }}
-        />
-      }
       libraryTitle="Pelajari Lebih Lanjut di Library Human Design"
       libraryDescription="Pahami 9 Pusat Energi (Centers), Tipe Aura, Otoritas Batin, dan Strategi pengambilan keputusan Anda."
       libraryButtonLabel="Buka Codex Human Design"
@@ -127,265 +116,236 @@ export const HumanDesignResult: React.FC<SystemResultPageProps<HumanDesignCalcul
       onCalculateOtherSystem={onCalculateOtherSystem}
       onNavigateToLibrary={onNavigateToLibrary}
     >
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3.5 }}>
-        {/* Key Bioenergetic Metrics Bar */}
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', sm: 'repeat(4, 1fr)' },
-            '& > div': {
-              py: { xs: 1.5, sm: 0 },
-              px: { xs: 0, sm: 2.5 },
-              borderBottom: { xs: '1px solid #1E283D', sm: 'none' },
-              borderRight: { xs: 'none', sm: '1px solid #1E283D' },
-            },
-            '& > div:first-of-type': { pl: 0 },
-            '& > div:last-of-type': { borderBottom: 'none', borderRight: 'none', pr: 0 },
-          }}
-        >
-          <Box>
-            <Typography variant="caption" sx={{ color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-              Energy Type
-            </Typography>
-            <Typography variant="h6" sx={{ color: '#E0C99A', mt: 0.5, fontWeight: 700 }}>
-              {data.type}
-            </Typography>
-          </Box>
+      {/* Key Bioenergetic Metrics Strip */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <OriasCard className="p-5">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#545A6E]">
+            Energy Type
+          </p>
+          <p className="mt-1.5 font-display text-xl font-bold text-[#5227CC]">{data.type}</p>
+        </OriasCard>
 
-          <Box>
-            <Typography variant="caption" sx={{ color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-              Profile
-            </Typography>
-            <Typography variant="h6" sx={{ color: '#9BB8DE', mt: 0.5, fontWeight: 700 }}>
-              {data.profile} ({data.profileName.split('/')[0].trim()})
-            </Typography>
-          </Box>
+        <OriasCard className="p-5">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#545A6E]">Profile</p>
+          <p className="mt-1.5 font-display text-xl font-bold tabular-nums text-[#0A549E]">
+            {data.profile}{' '}
+            <span className="text-sm font-semibold text-[#545A6E]">
+              ({data.profileName.split('/')[0].trim()})
+            </span>
+          </p>
+        </OriasCard>
 
-          <Box>
-            <Typography variant="caption" sx={{ color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-              Inner Authority
-            </Typography>
-            <Typography variant="h6" sx={{ color: '#34D399', mt: 0.5, fontWeight: 700 }}>
-              {data.authority}
-            </Typography>
-          </Box>
+        <OriasCard className="p-5">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#545A6E]">
+            Inner Authority
+          </p>
+          <p className="mt-1.5 font-display text-xl font-bold text-emerald-700">{data.authority}</p>
+        </OriasCard>
 
-          <Box>
-            <Typography variant="caption" sx={{ color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-              Strategy
-            </Typography>
-            <Typography variant="body2" sx={{ color: '#EDF1F7', mt: 0.8, fontWeight: 600 }}>
-              {data.strategy}
-            </Typography>
-          </Box>
-        </Box>
+        <OriasCard className="p-5">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#545A6E]">Strategy</p>
+          <p className="mt-1.5 text-sm font-semibold leading-snug text-[#1A1429]">
+            {data.strategy}
+          </p>
+        </OriasCard>
+      </div>
 
-        {/* Main Bodygraph & Center Details */}
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', lg: '1fr 1fr' },
-            gap: 3,
-            alignItems: 'start',
-            '& > *:first-of-type': {
-              borderRight: { xs: 'none', lg: '1px solid #1E283D' },
-              pr: { xs: 0, lg: 3 },
-            },
-          }}
-        >
-          {/* Bodygraph + kolom posisi planet (gaya chart HD klasik) */}
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', minWidth: 0 }}>
-            <Typography variant="subtitle2" sx={{ alignSelf: 'flex-start', mb: 1.5, color: '#E0C99A', fontFamily: '"Cinzel", serif' }}>
-              The Nine-Center Bodygraph
-            </Typography>
-
-            <Box
-              sx={{
-                width: '100%',
-                display: 'grid',
-                gap: { xs: 1.5, md: 1 },
-                alignItems: 'start',
-                gridTemplateColumns: { xs: '1fr 1fr', md: 'minmax(88px, 112px) minmax(0, 1fr) minmax(88px, 112px)' },
-                gridTemplateAreas: { xs: '"graph graph" "design personality"', md: '"design graph personality"' },
-              }}
-            >
-              <Box sx={{ gridArea: 'design' }}>
-                <PlanetColumn rows={data.designGates} kind="design" />
-              </Box>
-
-              <Box ref={graphRef} sx={{ gridArea: 'graph', width: '100%', maxWidth: 460, mx: 'auto', userSelect: 'none' }}>
-                <Bodygraph data={data} selectedCenter={selectedCenter} onSelectCenter={setSelectedCenter} />
-              </Box>
-
-              <Box sx={{ gridArea: 'personality' }}>
-                <PlanetColumn rows={data.personalityGates} kind="personality" />
-              </Box>
-            </Box>
-
-            <Box sx={{ display: 'flex', gap: 2.5, mt: 2, flexWrap: 'wrap', justifyContent: 'center' }}>
-              <LegendSwatch color={PERSONALITY_COLOR} label="Personality" />
-              <LegendSwatch color={DESIGN_COLOR} label="Design" />
-              <LegendSwatch color="" striped label="Keduanya" />
-            </Box>
-            {/* Tombol download chart: ikon + teks abu, emas saat hover/focus */}
-            <ButtonBase
+      {/* Main Bodygraph & Inspector */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <OriasCard className="p-5 sm:p-6 lg:col-span-7">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">
+                Interactive BodyGraph
+              </p>
+              <h2 className="font-display text-lg font-bold text-[#1A1429]">
+                The Nine-Center Bodygraph
+              </h2>
+            </div>
+            <OriasButton
+              variant="outline"
+              size="sm"
+              iconId="download"
               className="no-print"
               onClick={handleDownloadChart}
               disabled={downloading}
-              disableRipple
-              sx={{
-                mt: 1.5,
-                gap: 0.8,
-                color: '#94A3B8',
-                fontFamily: 'inherit',
-                fontSize: '0.75rem',
-                transition: 'color 0.2s ease',
-                '&:hover, &:focus-visible, &:active': { color: '#E0C99A' },
-                '&.Mui-disabled': { color: '#64748B' },
-              }}
             >
-              <Download size={14} />
-              {downloading ? 'Menyiapkan…' : 'Download chart'}
-            </ButtonBase>
-            <Typography variant="caption" sx={{ color: '#64748B', mt: 1, textAlign: 'center' }}>
-              Klik center untuk melihat detailnya
-            </Typography>
-          </Box>
+              {downloading ? 'Menyiapkan...' : 'Unduh PNG'}
+            </OriasButton>
+          </div>
 
-          {/* Selected Center or Summary Panel */}
-          <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-            <Box sx={{ pb: 2.5, mb: 2.5, borderBottom: '1px solid #1E283D' }}>
-              <Typography variant="subtitle2" sx={{ color: '#E0C99A', mb: 1.5, fontFamily: '"Cinzel", serif' }}>
-                {selectedCenter ? data.centers[selectedCenter].name : 'Bio-Energetic Mechanics'}
-              </Typography>
-              {selectedCenter ? (
-                <Box>
-                  <Chip
-                    label={data.centers[selectedCenter].isDefined ? 'Defined (Consistent Transmission)' : 'Undefined (Open / Receptor)'}
-                    color={data.centers[selectedCenter].isDefined ? 'primary' : 'default'}
-                    size="small"
-                    sx={{ mb: 1.5 }}
-                  />
-                  {data.centers[selectedCenter].definedGates.length > 0 && (
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mb: 1.5 }}>
-                      {Array.from(new Set(data.centers[selectedCenter].definedGates)).map((g) => (
-                        <Chip key={g} label={`Gate ${g}`} size="small" sx={{ height: 20, fontSize: '0.7rem' }} />
-                      ))}
-                    </Box>
-                  )}
-                  <Typography variant="body2" sx={{ color: '#D4DCED' }}>
-                    {data.centers[selectedCenter].isDefined
-                      ? `This center produces a steady, reliable internal frequency that remains fixed regardless of environment.`
-                      : `This center is open and porous, picking up and amplifying the emotional or mental frequencies of the people around you.`}
-                  </Typography>
-                </Box>
-              ) : (
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <Typography variant="body2" sx={{ color: '#94A3B8' }}>Definition Architecture:</Typography>
-                    <Typography variant="body2" sx={{ color: '#EDF1F7', fontWeight: 600 }}>{data.definition}</Typography>
-                  </Box>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <Typography variant="body2" sx={{ color: '#94A3B8' }}>Not-Self Theme:</Typography>
-                    <Typography variant="body2" sx={{ color: '#F87171', fontWeight: 600 }}>{data.notSelfTheme}</Typography>
-                  </Box>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <Typography variant="body2" sx={{ color: '#94A3B8' }}>Aura Signature:</Typography>
-                    <Typography variant="body2" sx={{ color: '#34D399', fontWeight: 600 }}>{data.signature}</Typography>
-                  </Box>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', pt: 1, borderTop: '1px solid #1E283D' }}>
-                    <Typography variant="body2" sx={{ color: '#94A3B8' }}>Incarnation Cross:</Typography>
-                    <Typography variant="body2" sx={{ color: '#E0C99A', fontWeight: 600 }}>{data.incarnationCross}</Typography>
-                  </Box>
-                </Box>
+          <div ref={graphRef} className="w-full">
+            <OriasHumanDesignChart
+              designActivations={designActivations}
+              personalityActivations={personalityActivations}
+              variables={oriasVariables}
+              showPlanetColumns
+              showInactiveGates
+              showVariables
+              showLegend
+              selection={selection}
+              onSelectionChange={setSelection}
+            />
+          </div>
+
+          <p className="mt-3 text-center text-xs text-[#545A6E]">
+            Klik center, channel, atau gate pada BodyGraph untuk melihat detailnya
+          </p>
+        </OriasCard>
+
+        {/* Right Panel: Selected Center/Mechanics + Cognition/Channel Tabs */}
+        <div className="flex flex-col gap-6 lg:col-span-5">
+          <OriasCard className="p-6">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">
+                  {selectedCenter ? 'Center Inspector' : 'Architecture'}
+                </p>
+                <h2 className="mt-0.5 font-display text-lg font-bold text-[#1A1429]">
+                  {selectedCenter ? selectedCenter.name : 'Bio-Energetic Mechanics'}
+                </h2>
+              </div>
+              {selectedCenter && (
+                <button
+                  type="button"
+                  onClick={() => setSelection(null)}
+                  className="text-xs font-semibold text-[#5227CC] hover:underline"
+                >
+                  Ringkasan
+                </button>
               )}
-            </Box>
+            </div>
 
-            {/* Tab Cognition / Channel (gaya tab sama seperti Astrology) */}
-            <Box>
-              <Box sx={{ borderBottom: '1px solid #1E283D', mb: 1 }}>
-                <Tabs value={detailTab} onChange={(_, val) => setDetailTab(val)}>
-                  <Tab label="Cognition" />
-                  <Tab label="Channel" />
-                </Tabs>
-              </Box>
+            {selectedCenter ? (
+              <div className="mt-4 space-y-3">
+                <OriasBadge tone={selectedCenter.isDefined ? 'amethyst' : 'glass'} size="sm">
+                  {selectedCenter.isDefined
+                    ? 'Defined (Consistent Transmission)'
+                    : 'Undefined (Open / Receptor)'}
+                </OriasBadge>
 
-              {/* Tab 0: Variabel lanjutan — lingkungan, motivasi, perspektif, pencernaan, kognisi, pikiran, arketipe */}
-              {detailTab === 0 && (
-                <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                  {(
-                    [
-                      ['Lingkungan', data.extendedVariables.environment],
-                      ['Motivasi', data.extendedVariables.motivation],
-                      ['Perspektif', data.extendedVariables.perspective],
-                      ['Pencernaan', data.extendedVariables.digestion],
-                      ['Kognisi Tubuh', data.extendedVariables.cognition],
-                      ['Tindakan Pikiran', data.extendedVariables.mindAction],
-                      ['Arketipe Pemrogram', data.extendedVariables.programmingArchetype],
-                    ] as const
-                  ).map(([label, v]) => (
-                    <Box key={label} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 2, py: 0.9, borderBottom: '1px solid #172133' }}>
-                      <Typography variant="body2" sx={{ color: '#94A3B8', flexShrink: 0 }}>{label}:</Typography>
-                      <Box sx={{ textAlign: 'right', minWidth: 0 }}>
-                        <Typography variant="body2" sx={{ color: '#EDF1F7', fontWeight: 600 }}>{v.label}</Typography>
-                        <Typography variant="caption" sx={{ color: '#64748B' }}>{v.detail}</Typography>
-                      </Box>
-                    </Box>
-                  ))}
-                </Box>
-              )}
+                {selectedCenter.definedGates.length > 0 && (
+                  <p className="font-mono text-xs font-semibold text-[#0A549E] tabular-nums">
+                    Active Gates:{' '}
+                    {Array.from(new Set(selectedCenter.definedGates))
+                      .sort((a, b) => a - b)
+                      .join(' · ')}
+                  </p>
+                )}
 
-              {/* Tab 1: Channel yang terdefinisi */}
-              {detailTab === 1 && (
-                <Box>
-                  {data.activeChannels.length === 0 ? (
-                    <Typography variant="body2" sx={{ color: '#94A3B8', py: 1.5 }}>
-                      Tidak ada channel yang terdefinisi pada chart ini.
-                    </Typography>
-                  ) : (
-                    data.activeChannels.map((ch) => (
-                      <Box key={ch.id} sx={{ py: 1, borderBottom: '1px solid #172133', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Box>
-                          <Typography variant="body2" sx={{ color: '#EDF1F7', fontWeight: 600 }}>
-                            Channel {ch.id}
-                          </Typography>
-                          <Typography variant="caption" sx={{ color: '#94A3B8' }}>
-                            {ch.name}
-                          </Typography>
-                        </Box>
-                        <Chip label={`Gates ${ch.gates[0]} · ${ch.gates[1]}`} size="small" sx={{ height: 20, fontSize: '0.7rem' }} />
-                      </Box>
-                    ))
-                  )}
-                </Box>
-              )}
-            </Box>
-          </Box>
-        </Box>
+                <p className="text-sm leading-relaxed text-[#545A6E]">
+                  {selectedCenter.isDefined
+                    ? 'This center produces a steady, reliable internal frequency that remains fixed regardless of environment.'
+                    : 'This center is open and porous, picking up and amplifying the emotional or mental frequencies of the people around you.'}
+                </p>
+              </div>
+            ) : (
+              <dl className="mt-4 divide-y divide-[#E9ECF2] text-sm">
+                <div className="flex items-center justify-between gap-3 py-2.5">
+                  <dt className="text-[#545A6E]">Definition Architecture</dt>
+                  <dd className="font-semibold text-[#1A1429]">{data.definition}</dd>
+                </div>
+                <div className="flex items-center justify-between gap-3 py-2.5">
+                  <dt className="text-[#545A6E]">Not-Self Theme</dt>
+                  <dd className="font-semibold text-rose-600">{data.notSelfTheme}</dd>
+                </div>
+                <div className="flex items-center justify-between gap-3 py-2.5">
+                  <dt className="text-[#545A6E]">Aura Signature</dt>
+                  <dd className="font-semibold text-emerald-700">{data.signature}</dd>
+                </div>
+                <div className="flex flex-col gap-1 pt-3">
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-[#545A6E]">
+                    Incarnation Cross
+                  </dt>
+                  <dd className="font-display text-sm font-bold text-[#5227CC]">
+                    {data.incarnationCross}
+                  </dd>
+                </div>
+              </dl>
+            )}
+          </OriasCard>
 
-        {/* Structured Interpretations */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', borderTop: '1px solid #1E283D' }}>
-          <Typography variant="h6" sx={{ fontFamily: '"Cinzel", serif', color: '#EDF1F7', pt: 3 }}>
-            Deconditioning &amp; Strategy Guidelines
-          </Typography>
+          {/* Cognition & Active Channels */}
+          <OriasCard className="p-6">
+            <OriasTabs
+              tabs={DETAIL_TABS}
+              value={detailTab}
+              onChange={(next) => setDetailTab(next as 'cognition' | 'channel')}
+              fullWidth
+              size="sm"
+            />
+
+            {detailTab === 'cognition' && (
+              <dl className="mt-4 divide-y divide-[#E9ECF2] text-sm">
+                {(
+                  [
+                    ['Lingkungan', data.extendedVariables.environment],
+                    ['Motivasi', data.extendedVariables.motivation],
+                    ['Perspektif', data.extendedVariables.perspective],
+                    ['Pencernaan', data.extendedVariables.digestion],
+                    ['Kognisi Tubuh', data.extendedVariables.cognition],
+                    ['Tindakan Pikiran', data.extendedVariables.mindAction],
+                    ['Arketipe Pemrogram', data.extendedVariables.programmingArchetype],
+                  ] as const
+                ).map(([label, v]) => (
+                  <div key={label} className="flex items-baseline justify-between gap-3 py-2.5">
+                    <dt className="shrink-0 text-xs font-medium text-[#545A6E]">{label}</dt>
+                    <dd className="min-w-0 text-right">
+                      <span className="block font-semibold text-[#1A1429]">{v.label}</span>
+                      <span className="block text-xs text-[#545A6E]">{v.detail}</span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+
+            {detailTab === 'channel' && (
+              <div className="mt-4">
+                {data.activeChannels.length === 0 ? (
+                  <p className="py-4 text-center text-sm text-[#545A6E]">
+                    Tidak ada channel yang terdefinisi pada chart ini.
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-[#E9ECF2]">
+                    {data.activeChannels.map((ch) => (
+                      <li
+                        key={ch.id}
+                        className="flex items-center justify-between gap-3 py-2.5"
+                      >
+                        <div>
+                          <p className="text-sm font-semibold text-[#1A1429]">Channel {ch.id}</p>
+                          <p className="text-xs text-[#545A6E]">{ch.name}</p>
+                        </div>
+                        <span className="font-mono text-xs font-semibold tabular-nums text-[#5227CC]">
+                          Gates {ch.gates[0]}–{ch.gates[1]}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </OriasCard>
+        </div>
+      </div>
+
+      {/* Interpretations */}
+      <div className="space-y-4">
+        <h2 className="font-display text-2xl font-bold text-[#1A1429]">
+          Deconditioning &amp; Strategy Guidelines
+        </h2>
+        <div className="grid grid-cols-1 gap-4">
           {result.interpretations.map((sec, idx) => (
-            <Box
-              key={idx}
-              sx={{ py: 3, borderBottom: idx === result.interpretations.length - 1 ? 'none' : '1px solid #1E283D' }}
-            >
-              <Typography variant="caption" sx={{ color: '#E0C99A', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, display: 'block', mb: 0.5 }}>
+            <OriasCard key={idx} className="p-6">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">
                 {sec.category}
-              </Typography>
-              <Typography variant="h6" sx={{ color: '#EDF1F7', mb: 1, fontFamily: '"Cinzel", serif' }}>
-                {sec.title}
-              </Typography>
-              <Typography variant="body1" sx={{ color: '#D4DCED', mb: 1.5 }}>
-                {sec.content}
-              </Typography>
-            </Box>
+              </span>
+              <h3 className="mt-1 font-display text-lg font-bold text-[#1A1429]">{sec.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#545A6E]">{sec.content}</p>
+            </OriasCard>
           ))}
-        </Box>
-      </Box>
+        </div>
+      </div>
     </ResultLayout>
   );
 };

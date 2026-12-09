@@ -1,18 +1,10 @@
 import React, { useState } from 'react';
 import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Box,
-  Typography,
-  IconButton,
-  TextField,
-  Alert,
-  CircularProgress,
-} from '@mui/material';
-import { X, KeyRound } from 'lucide-react';
+  OriasModal,
+  OriasInput,
+  OriasBanner,
+  OriasButton,
+} from '@bayuharlanpriangga/orias-ui';
 import { supabase } from '../../services/supabase';
 
 interface ChangePasswordModalProps {
@@ -34,6 +26,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
   const [success, setSuccess] = useState(false);
 
   const resetAndClose = () => {
+    if (loading) return;
     setOldPassword('');
     setNewPassword('');
     setConfirmPassword('');
@@ -43,7 +36,8 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
     onClose();
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     setError(null);
 
     if (!oldPassword || !newPassword || !confirmPassword) {
@@ -65,7 +59,6 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
 
     setLoading(true);
     try {
-      // Step 1: verify identity by re-authenticating with the old password
       const { error: verifyError } = await supabase.auth.signInWithPassword({
         email: userEmail,
         password: oldPassword,
@@ -77,7 +70,6 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
         return;
       }
 
-      // Step 2: identity confirmed, apply the new password
       const { error: updateError } = await supabase.auth.updateUser({
         password: newPassword,
       });
@@ -90,126 +82,83 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
 
       setSuccess(true);
       setLoading(false);
-    } catch (err) {
+    } catch {
       setError('Terjadi kesalahan tak terduga. Silakan coba lagi.');
       setLoading(false);
     }
   };
 
   return (
-    <Dialog
+    <OriasModal
       open={open}
-      onClose={loading ? undefined : resetAndClose}
-      maxWidth="xs"
-      fullWidth
-      sx={{ '& .MuiDialog-paper': { backgroundColor: '#0A0A0A', border: '1px solid #1E1E1E' } }}
-    >
-      <DialogTitle
-        component="div"
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          borderBottom: '1px solid #1E2638',
-          py: 2,
-          px: 3,
-        }}
-      >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Box
-            sx={{
-              width: 36,
-              height: 36,
-              borderRadius: '50%',
-              backgroundColor: 'rgba(224, 201, 154, 0.1)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#E0C99A',
-            }}
-          >
-            <KeyRound size={18} />
-          </Box>
-          <Typography variant="h6" component="div" sx={{ fontFamily: '"Cinzel", serif', fontWeight: 600, color: '#EDF1F7', lineHeight: 1.1 }}>
-            Ubah Password
-          </Typography>
-        </Box>
-        <IconButton onClick={resetAndClose} size="small" sx={{ color: '#94A3B8' }} disabled={loading}>
-          <X size={20} />
-        </IconButton>
-      </DialogTitle>
-
-      <DialogContent sx={{ py: 3, px: 3 }}>
-        {success ? (
-          <Alert severity="success" sx={{ backgroundColor: 'rgba(52, 211, 153, 0.08)', color: '#6EE7B7', border: '1px solid rgba(52, 211, 153, 0.25)' }}>
-            Password berhasil diubah.
-          </Alert>
-        ) : (
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <Typography variant="body2" sx={{ color: '#94A3B8' }}>
-              Masukkan password lama sebagai konfirmasi identitas, lalu tentukan password baru.
-            </Typography>
-
-            {error && (
-              <Alert severity="error" sx={{ backgroundColor: 'rgba(248, 113, 113, 0.08)', color: '#FCA5A5', border: '1px solid rgba(248, 113, 113, 0.25)' }}>
-                {error}
-              </Alert>
-            )}
-
-            <TextField
-              type="password"
-              label="Password Lama"
-              size="small"
-              fullWidth
-              value={oldPassword}
-              onChange={(e) => setOldPassword(e.target.value)}
-              disabled={loading}
-            />
-            <TextField
-              type="password"
-              label="Password Baru"
-              size="small"
-              fullWidth
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              disabled={loading}
-              helperText="Minimal 6 karakter"
-            />
-            <TextField
-              type="password"
-              label="Konfirmasi Password Baru"
-              size="small"
-              fullWidth
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              disabled={loading}
-            />
-          </Box>
-        )}
-      </DialogContent>
-
-      <DialogActions sx={{ px: 3, py: 2, borderTop: '1px solid #1E2638' }}>
-        {success ? (
-          <Button onClick={resetAndClose} variant="contained" color="primary" fullWidth>
+      onClose={resetAndClose}
+      title="Ubah Password"
+      subtitle="Konfirmasi identitas dengan password lama sebelum menetapkan password baru"
+      size="sm"
+      footer={
+        success ? (
+          <OriasButton variant="primary" size="md" onClick={resetAndClose} className="w-full">
             Selesai
-          </Button>
+          </OriasButton>
         ) : (
-          <>
-            <Button onClick={resetAndClose} sx={{ color: '#94A3B8' }} disabled={loading}>
+          <div className="flex items-center justify-end gap-2.5">
+            <OriasButton variant="outline" size="sm" onClick={resetAndClose} disabled={loading}>
               Batal
-            </Button>
-            <Button
-              onClick={handleSubmit}
-              variant="contained"
-              color="primary"
+            </OriasButton>
+            <OriasButton
+              variant="primary"
+              size="sm"
+              loading={loading}
               disabled={loading}
-              startIcon={loading ? <CircularProgress size={14} color="inherit" /> : undefined}
+              onClick={() => handleSubmit()}
             >
               {loading ? 'Memproses...' : 'Simpan Password Baru'}
-            </Button>
-          </>
-        )}
-      </DialogActions>
-    </Dialog>
+            </OriasButton>
+          </div>
+        )
+      }
+    >
+      {success ? (
+        <OriasBanner
+          tone="success"
+          title="Password Diperbarui"
+          message="Password akun Anda berhasil diubah dan langsung berlaku untuk sesi berikutnya."
+        />
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <OriasBanner tone="danger" title="Gagal Mengubah Password" message={error} />
+          )}
+
+          <OriasInput
+            type="password"
+            label="Password Lama"
+            value={oldPassword}
+            onChange={(e) => setOldPassword(e.target.value)}
+            disabled={loading}
+            autoComplete="current-password"
+          />
+
+          <OriasInput
+            type="password"
+            label="Password Baru"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            disabled={loading}
+            helperText="Minimal 6 karakter"
+            autoComplete="new-password"
+          />
+
+          <OriasInput
+            type="password"
+            label="Konfirmasi Password Baru"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            disabled={loading}
+            autoComplete="new-password"
+          />
+        </form>
+      )}
+    </OriasModal>
   );
 };

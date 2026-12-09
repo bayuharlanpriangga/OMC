@@ -3,40 +3,63 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
-import { ThemeProvider, CssBaseline, Box } from '@mui/material';
-import { m3Theme } from './theme/m3-theme';
-import { BirthProfile, CreateBirthProfileDto } from './types/birth-data';
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  OriasExperienceProvider,
+  OriasToastViewport,
+  useOriasToasts,
+} from '@bayuharlanpriangga/orias-ui';
+import { BirthProfile, CreateBirthProfileDto, UpdateBirthProfileDto } from './types/birth-data';
 import { AstrologyChartTypeId, BaseChartResult, GenerationConfig, SystemId } from './types/systems';
 import { BirthDataStorage } from './services/birth-data-storage';
 import { supabase } from './services/supabase';
 import { Session, User as SupabaseUser } from '@supabase/supabase-js';
 import { GenerationOrchestrator } from './services/generation-orchestrator';
 import { METAPHYSICAL_SYSTEMS } from './systems/registry';
+import type { AiWebActionHandlers } from './services/ai-web-actions';
 
-// Layout & Navigation
-import { Navbar } from './components/Navbar';
+// Orias App Shell Navigation (Desktop Side Rail + Mobile Sheet + Mobile Dock)
+import { Navbar, type AppNavTab } from './components/Navbar';
 
 // Major Views
 import { HomePage } from './home/HomePage';
 import { LibraryPage } from './library/LibraryPage';
 import { ResultPageRouter } from './systems/shared/ResultPageRouter';
 import { GenerationLoadingScreen } from './components/Generation/GenerationLoadingScreen';
+import { LoginPage } from './components/LoginPage';
 
-// Modals
+// Modals & Floating Assistants
 import { BirthDataModal } from './components/BirthData/BirthDataModal';
 import { GenerateChartModal } from './components/Generation/GenerateChartModal';
 import { AccountModal } from './components/Account/AccountModal';
-import { AuthModal } from './components/AuthModal';
+import { MetaphysicaAiAssistant } from './components/MetaphysicaAiAssistant';
+
+const APP_BASE_PATH = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+const HOME_PATH = APP_BASE_PATH ? `${APP_BASE_PATH}/` : '/';
+const LOGIN_PATH = `${APP_BASE_PATH}/login`;
+
+function isLoginPathname(pathname: string): boolean {
+  const normalized = pathname.replace(/\/+$/, '');
+  return normalized === LOGIN_PATH;
+}
+
+function getInitialTab(): AppNavTab {
+  if (typeof window !== 'undefined' && isLoginPathname(window.location.pathname)) {
+    return 'login';
+  }
+  return 'home';
+}
 
 export default function App() {
   // Navigation State
-  const [currentTab, setCurrentTab] = useState<'home' | 'library' | 'result'>('home');
+  const [currentTab, setCurrentTab] = useState<AppNavTab>(getInitialTab);
   const [libraryInitialCategory, setLibraryInitialCategory] = useState<SystemId>('astrology');
+
+  // Orias Toasts
+  const { toasts, push: pushToast, dismiss: dismissToast } = useOriasToasts();
 
   // Supabase Auth State
   const [user, setUser] = useState<SupabaseUser | null>(null);
-  const [authModalOpen, setAuthModalOpen] = useState(false);
 
   // Modals Visibility
   const [birthDataModalOpen, setBirthDataModalOpen] = useState(false);
@@ -62,15 +85,37 @@ export default function App() {
   const [profiles, setProfiles] = useState<BirthProfile[]>([]);
   const [selectedProfileIds, setSelectedProfileIds] = useState<string[]>([]);
 
+  // Sync browser back/forward for standalone /login route
+  useEffect(() => {
+    const onPopState = () => {
+      if (isLoginPathname(window.location.pathname)) {
+        setCurrentTab('login');
+      } else if (currentTab === 'login') {
+        setCurrentTab('home');
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [currentTab]);
+
+  const navigateToTab = (tab: AppNavTab) => {
+    setCurrentTab(tab);
+    if (typeof window !== 'undefined') {
+      const targetPath = tab === 'login' ? LOGIN_PATH : HOME_PATH;
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({}, '', targetPath);
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   // Initialize Auth & Profiles on mount
   useEffect(() => {
-    // 1. Get initial session
     supabase.auth.getSession().then(({ data: { session } }: { data: { session: Session | null } }) => {
       setUser(session?.user ?? null);
       loadProfiles();
     });
 
-    // 2. Listen to Supabase auth events
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event: string, session: Session | null) => {
@@ -84,14 +129,12 @@ export default function App() {
   }, []);
 
   const loadProfiles = async () => {
-    // Immediate local cache
     const initialList = BirthDataStorage.getAll();
     setProfiles(initialList);
     if (initialList.length > 0 && selectedProfileIds.length === 0) {
       setSelectedProfileIds([initialList[0].id]);
     }
 
-    // Cloud Supabase sync
     try {
       const cloudList = await BirthDataStorage.syncFromSupabase();
       if (cloudList && cloudList.length > 0) {
@@ -108,9 +151,19 @@ export default function App() {
   const handleSaveProfile = (dto: CreateBirthProfileDto, editingId?: string) => {
     if (editingId) {
       BirthDataStorage.update({ ...dto, id: editingId });
+      pushToast({
+        tone: 'success',
+        title: 'Profil Diperbarui',
+        message: `Data lahir "${dto.name}" telah berhasil disimpan.`,
+      });
     } else {
       const created = BirthDataStorage.create(dto);
       setSelectedProfileIds([created.id]);
+      pushToast({
+        tone: 'success',
+        title: 'Profil Lahir Dibuat',
+        message: `Profil "${dto.name}" siap digunakan untuk seluruh 6 sistem metafisika.`,
+      });
     }
     loadProfiles();
   };
@@ -119,12 +172,22 @@ export default function App() {
     BirthDataStorage.delete(id);
     setSelectedProfileIds((prev: string[]) => prev.filter((pId: string) => pId !== id));
     loadProfiles();
+    pushToast({
+      tone: 'info',
+      title: 'Profil Dihapus',
+      message: 'Profil lahir telah dihapus dari penyimpanan.',
+    });
   };
 
   const handleResetProfiles = () => {
     BirthDataStorage.clearAll();
     setSelectedProfileIds([]);
     loadProfiles();
+    pushToast({
+      tone: 'warning',
+      title: 'Data Lokal Direset',
+      message: 'Seluruh profil lahir lokal telah dibersihkan.',
+    });
   };
 
   const handleLogout = async () => {
@@ -132,6 +195,11 @@ export default function App() {
       await supabase.auth.signOut();
       setUser(null);
       loadProfiles();
+      pushToast({
+        tone: 'info',
+        title: 'Berhasil Keluar',
+        message: 'Anda sekarang berada dalam mode tamu.',
+      });
     } catch (err) {
       console.error('Logout error:', err);
     }
@@ -167,21 +235,23 @@ export default function App() {
     try {
       const result = await GenerationOrchestrator.execute(config, selectedProfilesList);
 
-      // Natural smooth transition minimum duration (~1300ms)
       const elapsed = Date.now() - startTime;
-      const minDuration = 1300;
+      const minDuration = 1200;
       if (elapsed < minDuration) {
         await new Promise((res) => setTimeout(res, minDuration - elapsed));
       }
 
       setActiveCalculationResult(result);
       setIsGenerating(false);
-      setCurrentTab('result');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      navigateToTab('result');
     } catch (err: any) {
       console.error('Calculation error:', err);
       setIsGenerating(false);
-      alert(err.message || 'Terjadi kesalahan saat kalkulasi.');
+      pushToast({
+        tone: 'danger',
+        title: 'Kalkulasi Gagal',
+        message: err.message || 'Terjadi kesalahan saat kalkulasi.',
+      });
       setGenerationWizardOpen(true);
     }
   };
@@ -191,55 +261,159 @@ export default function App() {
     if (activeCalculationResult) {
       setInitialGenerationSystemId(activeCalculationResult.systemId);
       setInitialAstrologyChartTypeId(activeCalculationResult.chartTypeId as AstrologyChartTypeId);
-      setWizardInitialStep(3); // open at configuration step
+      setWizardInitialStep(3);
       setWizardInitialSettings(activeCalculationResult.data?.settings);
       setGenerationWizardOpen(true);
     }
   };
 
   const handleCalculateOtherSystem = () => {
-    setWizardInitialStep(1); // open at system selection step
+    setWizardInitialStep(1);
     setGenerationWizardOpen(true);
   };
 
   const handleNavigateToLibrary = (category?: SystemId) => {
     setLibraryInitialCategory(category || 'astrology');
-    setCurrentTab('library');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    navigateToTab('library');
   };
 
+  const pageKey =
+    currentTab === 'result' && activeCalculationResult
+      ? `result-${activeCalculationResult.systemId}`
+      : currentTab;
+
+  const pageLabel =
+    currentTab === 'result' && activeCalculationResult
+      ? activeCalculationResult.systemName
+      : currentTab === 'library'
+        ? 'Library'
+        : currentTab === 'login'
+          ? 'Masuk Akun'
+          : 'Metaphysica';
+
+  const activeProfile =
+    activeCalculationResult?.profiles?.[0] ??
+    profiles.find((p) => selectedProfileIds.includes(p.id)) ??
+    profiles[0] ??
+    null;
+
+  const aiWebActionHandlers = useMemo<AiWebActionHandlers>(
+    () => ({
+      getProfiles: () => BirthDataStorage.getAll(),
+      createProfile: (dto: CreateBirthProfileDto) => {
+        const created = BirthDataStorage.create(dto);
+        setSelectedProfileIds([created.id]);
+        setProfiles(BirthDataStorage.getAll());
+        pushToast({
+          tone: 'success',
+          title: 'Profil Dibuat oleh AI',
+          message: `Profil "${created.name}" (${created.birthPlace}) berhasil disimpan.`,
+        });
+        return created;
+      },
+      updateProfile: (dto: UpdateBirthProfileDto) => {
+        const updated = BirthDataStorage.update(dto);
+        setProfiles(BirthDataStorage.getAll());
+        pushToast({
+          tone: 'success',
+          title: 'Profil Diperbarui oleh AI',
+          message: `Data lahir "${updated.name}" telah diperbarui.`,
+        });
+        return updated;
+      },
+      generateChart: async ({ systemId, astrologyChartTypeId, profile, settings }) => {
+        const config: GenerationConfig = {
+          systemId,
+          astrologyChartTypeId: systemId === 'astrology' ? astrologyChartTypeId || 'natal' : undefined,
+          selectedProfileIds: [profile.id],
+          settings: settings || {},
+        };
+
+        const validation = GenerationOrchestrator.validate(config, [profile]);
+        if (!validation.isValid) {
+          return {
+            ok: false,
+            message:
+              validation.message ||
+              `Data profil "${profile.name}" belum memenuhi syarat untuk menghitung ${METAPHYSICAL_SYSTEMS[systemId]?.name || systemId}.`,
+          };
+        }
+
+        setSelectedProfileIds([profile.id]);
+        setGenerationWizardOpen(false);
+        setBirthDataModalOpen(false);
+
+        const systemName = METAPHYSICAL_SYSTEMS[systemId]?.name || systemId;
+        await handleExecuteGeneration(config, [profile]);
+        return {
+          ok: true,
+          message: `Chart ${systemName}${config.astrologyChartTypeId ? ` (${config.astrologyChartTypeId.toUpperCase()})` : ''} untuk "${profile.name}" selesai dihitung dan halaman chart sudah dibuka.`,
+        };
+      },
+      navigateToTab: (tab, libraryCategory) => {
+        if (tab === 'library') {
+          handleNavigateToLibrary(libraryCategory);
+        } else if (tab === 'result') {
+          if (activeCalculationResult) {
+            navigateToTab('result');
+          } else {
+            navigateToTab('home');
+          }
+        } else {
+          navigateToTab('home');
+        }
+      },
+      openModal: (modal, systemId) => {
+        if (modal === 'birth-data') {
+          setBirthDataModalOpen(true);
+        } else if (modal === 'generate-wizard') {
+          handleStartCalculation(systemId);
+        } else if (modal === 'account') {
+          setAccountModalOpen(true);
+        }
+      },
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [activeCalculationResult]
+  );
+
   return (
-    <ThemeProvider theme={m3Theme}>
-      <CssBaseline />
-      <Box
-        sx={{
-          minHeight: '100vh',
-          backgroundColor: '#000000',
-          color: '#EDF1F7',
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-      >
-        {/* Universal Top Application Bar */}
-        <Navbar
-          currentTab={currentTab === 'library' ? 'library' : 'home'}
-          user={user}
-          profiles={profiles}
-          selectedProfileIds={selectedProfileIds}
-          onSelectProfile={(id) => setSelectedProfileIds([id])}
-          onNavigate={(tab) => {
-            setCurrentTab(tab);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+    <OriasExperienceProvider
+      pageKey={pageKey}
+      pageLabel={pageLabel}
+      persistKey="metaphysica-orias-atelier"
+      showFloatingTrigger
+      floatingPosition="bottom-right"
+    >
+      {/* Dedicated Standalone Login Portal (completely separate from side navigation) */}
+      {currentTab === 'login' ? (
+        <LoginPage
+          onBackToHome={() => navigateToTab('home')}
+          onNotify={pushToast}
+          onAuthSuccess={(payload) => {
+            loadProfiles();
+            pushToast({
+              tone: 'success',
+              title: 'Selamat Datang!',
+              message: payload?.greetingName
+                ? `Halo ${payload.greetingName}, profil lahir Anda telah disinkronkan.`
+                : 'Anda berhasil masuk dan profil lahir telah disinkronkan.',
+            });
+            navigateToTab('home');
           }}
+        />
+      ) : (
+        <Navbar
+          currentTab={currentTab}
+          currentPageTitle={pageLabel}
+          user={user}
+          onNavigate={(tab) => navigateToTab(tab)}
           onOpenBirthData={() => setBirthDataModalOpen(true)}
           onOpenAccount={() => setAccountModalOpen(true)}
           onStartCalculation={() => handleStartCalculation()}
-          onOpenAuth={() => setAuthModalOpen(true)}
+          onOpenAuth={() => navigateToTab('login')}
           onLogout={handleLogout}
-        />
-
-        {/* Main Content Router */}
-        <Box component="main" sx={{ flexGrow: 1 }}>
+        >
           {isGenerating ? (
             <GenerationLoadingScreen
               systemName={generationContext?.systemName || 'Metafisika'}
@@ -249,10 +423,7 @@ export default function App() {
           ) : currentTab === 'result' && activeCalculationResult ? (
             <ResultPageRouter
               result={activeCalculationResult}
-              onBackToHome={() => {
-                setCurrentTab('home');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
+              onBackToHome={() => navigateToTab('home')}
               onReconfigure={handleReconfigure}
               onCalculateOtherSystem={handleCalculateOtherSystem}
               onNavigateToLibrary={handleNavigateToLibrary}
@@ -267,54 +438,60 @@ export default function App() {
               profiles={profiles}
               onStartCalculation={handleStartCalculation}
               onNavigateToLibrary={handleNavigateToLibrary}
-              onOpenBirthData={() => setBirthDataModalOpen(true)}
             />
           )}
-        </Box>
+        </Navbar>
+      )}
 
-        {/* Profile Menu -> Birth Data Manager Modal */}
-        <BirthDataModal
-          open={birthDataModalOpen}
-          onClose={() => setBirthDataModalOpen(false)}
+      {/* Profile Menu -> Birth Data Manager Modal */}
+      <BirthDataModal
+        open={birthDataModalOpen}
+        onClose={() => setBirthDataModalOpen(false)}
+        profiles={profiles}
+        selectedProfileIds={selectedProfileIds}
+        onSelectProfiles={setSelectedProfileIds}
+        onSaveProfile={handleSaveProfile}
+        onDeleteProfile={handleDeleteProfile}
+        onResetProfiles={handleResetProfiles}
+      />
+
+      {/* Core Multi-System Generate Chart Modal */}
+      <GenerateChartModal
+        open={generationWizardOpen}
+        onClose={() => setGenerationWizardOpen(false)}
+        profiles={profiles}
+        initialSystemId={initialGenerationSystemId}
+        initialAstrologyChartTypeId={initialAstrologyChartTypeId}
+        initialStep={wizardInitialStep}
+        initialSettings={wizardInitialSettings}
+        onSaveProfile={handleSaveProfile}
+        onOpenBirthDataManager={() => {
+          setGenerationWizardOpen(false);
+          setBirthDataModalOpen(true);
+        }}
+        onExecuteGeneration={handleExecuteGeneration}
+      />
+
+      {/* Account Management Modal */}
+      <AccountModal
+        open={accountModalOpen}
+        onClose={() => setAccountModalOpen(false)}
+        user={user}
+      />
+
+      {/* Floating BYOK AI Assistant (OriasAiChatBubble) */}
+      {currentTab !== 'login' && (
+        <MetaphysicaAiAssistant
+          currentTab={currentTab}
           profiles={profiles}
-          selectedProfileIds={selectedProfileIds}
-          onSelectProfiles={setSelectedProfileIds}
-          onSaveProfile={handleSaveProfile}
-          onDeleteProfile={handleDeleteProfile}
-          onResetProfiles={handleResetProfiles}
+          activeProfile={activeProfile}
+          activeResult={activeCalculationResult}
+          actionHandlers={aiWebActionHandlers}
         />
+      )}
 
-        {/* Core Multi-System Generate Chart Modal */}
-        <GenerateChartModal
-          open={generationWizardOpen}
-          onClose={() => setGenerationWizardOpen(false)}
-          profiles={profiles}
-          initialSystemId={initialGenerationSystemId}
-          initialAstrologyChartTypeId={initialAstrologyChartTypeId}
-          initialStep={wizardInitialStep}
-          initialSettings={wizardInitialSettings}
-          onSaveProfile={handleSaveProfile}
-          onOpenBirthDataManager={() => {
-            setGenerationWizardOpen(false);
-            setBirthDataModalOpen(true);
-          }}
-          onExecuteGeneration={handleExecuteGeneration}
-        />
-
-        {/* Account Management Modal */}
-        <AccountModal
-          open={accountModalOpen}
-          onClose={() => setAccountModalOpen(false)}
-          user={user}
-        />
-
-        {/* Supabase Authentication Modal */}
-        <AuthModal
-          open={authModalOpen}
-          onClose={() => setAuthModalOpen(false)}
-          onAuthSuccess={loadProfiles}
-        />
-      </Box>
-    </ThemeProvider>
+      {/* Orias Crystal Toast Stack */}
+      <OriasToastViewport toasts={toasts} onDismiss={dismissToast} />
+    </OriasExperienceProvider>
   );
 }
