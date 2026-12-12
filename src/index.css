@@ -40,6 +40,16 @@ body {
   overflow-x: hidden;
 }
 
+/* Orias AI Markdown Portal Source Hide */
+[data-orias-md-source="true"] {
+  display: none !important;
+}
+
+/* Library Article Reader: keep each callout bullet on its own clean line */
+[data-article-reader="true"] p {
+  white-space: pre-line;
+}
+
 /* Print Styles for Chart Export */
 @media print {
   header, nav, .no-print, button {

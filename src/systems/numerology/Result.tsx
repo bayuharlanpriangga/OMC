@@ -107,7 +107,7 @@ export const NumerologyResult: React.FC<SystemResultPageProps<NumerologyCalculat
       backdropSrc="/backgrounds/numerology-bg.webp"
       libraryTitle="Pelajari Lebih Lanjut di Library Numerologi"
       libraryDescription="Pelajari esensi getaran Angka Jalur Hidup (Life Path), Angka Master 11/22/33, dan Tahun Pribadi Anda."
-      libraryButtonLabel="Buka Codex Numerologi"
+      libraryButtonLabel="Buka Library Numerologi"
       onBackToHome={onBackToHome}
       onReconfigure={onReconfigure}
       onCalculateOtherSystem={onCalculateOtherSystem}

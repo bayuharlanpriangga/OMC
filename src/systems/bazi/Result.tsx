@@ -132,7 +132,7 @@ export const BaZiResult: React.FC<SystemResultPageProps<BaZiCalculationResult>> 
       backdropSrc="/backgrounds/bazi-bg.webp"
       libraryTitle="Pelajari Lebih Lanjut di Library BaZi"
       libraryDescription="Pelajari Empat Pilar Takdir (Four Pillars), 10 Batang Langit, 12 Cabang Bumi, dan Keseimbangan Lima Elemen (Wu Xing)."
-      libraryButtonLabel="Buka Codex BaZi"
+      libraryButtonLabel="Buka Library BaZi"
       onBackToHome={onBackToHome}
       onReconfigure={onReconfigure}
       onCalculateOtherSystem={onCalculateOtherSystem}

@@ -1,14 +1,22 @@
 import { LibraryArticle } from '../../../../types/library';
-import { CONJUNCTION_ARTICLES } from './conjunction';
-import { SEXTILE_ARTICLES } from './sextile';
-import { SQUARE_ARTICLES } from './square';
-import { TRINE_ARTICLES } from './trine';
-import { OPPOSITION_ARTICLES } from './opposition';
+import { CONJUNCTION_ARTICLE } from './conjunction';
+import { SEXTILE_ARTICLE } from './sextile';
+import { SQUARE_ARTICLE } from './square';
+import { TRINE_ARTICLE } from './trine';
+import { OPPOSITION_ARTICLE } from './opposition';
 
 export const ASTROLOGY_ASPECTS_ARTICLES: LibraryArticle[] = [
-  ...CONJUNCTION_ARTICLES,
-  ...SEXTILE_ARTICLES,
-  ...SQUARE_ARTICLES,
-  ...TRINE_ARTICLES,
-  ...OPPOSITION_ARTICLES,
+  CONJUNCTION_ARTICLE,
+  SEXTILE_ARTICLE,
+  SQUARE_ARTICLE,
+  TRINE_ARTICLE,
+  OPPOSITION_ARTICLE,
 ];
+
+export {
+  CONJUNCTION_ARTICLE,
+  SEXTILE_ARTICLE,
+  SQUARE_ARTICLE,
+  TRINE_ARTICLE,
+  OPPOSITION_ARTICLE,
+};

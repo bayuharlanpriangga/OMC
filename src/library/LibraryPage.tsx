@@ -6,6 +6,7 @@ import {
   OriasPageStage,
   OriasSearchBar,
   OriasTabs,
+  type OriasDropDownOption,
 } from '@bayuharlanpriangga/orias-ui';
 import { LibraryArticle } from '../types/library';
 import { LIBRARY_ARTICLES } from './data';
@@ -30,19 +31,22 @@ const SUB_TOPICS_BY_SYSTEM: Partial<Record<SystemId, SubTopicDef[]>> = {
     { id: 'planets', label: 'Planets' },
     { id: 'signs', label: 'Signs' },
     { id: 'houses', label: 'Houses' },
+    { id: 'points', label: 'Points' },
     { id: 'aspects', label: 'Aspects' },
     { id: 'asteroids', label: 'Asteroids' },
   ],
+  'human-design': [
+    { id: 'all', label: 'All' },
+    { id: 'guides', label: 'Guides' },
+    { id: 'types', label: 'Types' },
+    { id: 'authorities', label: 'Authorities' },
+    { id: 'centers', label: 'Centers' },
+    { id: 'profiles', label: 'Profiles' },
+    { id: 'variables', label: 'Variables' },
+    { id: 'channels', label: 'Channels' },
+    { id: 'gates', label: 'Gates' },
+  ],
 };
-
-const ASPECT_GROUP_OPTIONS: Array<{ value: string; label: string; swatch?: string }> = [
-  { value: 'all', label: 'All Aspects', swatch: '#5227CC' },
-  { value: 'Conjunction', label: 'Conjunction (0°)', swatch: '#FFD426' },
-  { value: 'Sextile', label: 'Sextile (60°)', swatch: '#49A6F2' },
-  { value: 'Square', label: 'Square (90°)', swatch: '#E11D48' },
-  { value: 'Trine', label: 'Trine (120°)', swatch: '#10B981' },
-  { value: 'Opposition', label: 'Opposition (180°)', swatch: '#F97316' },
-];
 
 const CATEGORIES: ReadonlyArray<{ id: SystemId; label: string }> = [
   { id: 'astrology', label: 'Astrology' },
@@ -59,7 +63,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<SystemId>(initialCategory || 'astrology');
   const [selectedTopic, setSelectedTopic] = useState<string>('all');
-  const [selectedAspectGroup, setSelectedAspectGroup] = useState<string>('all');
+  const [selectedSubGroup, setSelectedSubGroup] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [readingArticle, setReadingArticle] = useState<LibraryArticle | null>(null);
   const readerRef = useRef<HTMLDivElement | null>(null);
@@ -68,12 +72,11 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
     if (initialCategory) {
       setSelectedCategory(initialCategory);
       setSelectedTopic('all');
-      setSelectedAspectGroup('all');
+      setSelectedSubGroup('all');
     }
   }, [initialCategory]);
 
   const availableSubTopics = SUB_TOPICS_BY_SYSTEM[selectedCategory] || null;
-  const showAspectFilter = selectedCategory === 'astrology' && selectedTopic === 'aspects';
 
   const subTopicTabs = useMemo(() => {
     if (!availableSubTopics) return [];
@@ -90,6 +93,29 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
     });
   }, [availableSubTopics, selectedCategory]);
 
+  const subGroupOptions = useMemo<OriasDropDownOption[]>(() => {
+    if (selectedCategory !== 'human-design' || selectedTopic !== 'variables') return [];
+    const topicItems = LIBRARY_ARTICLES.filter(
+      (a) => a.category === selectedCategory && a.topic === selectedTopic
+    );
+    const counts = new Map<string, number>();
+    for (const item of topicItems) {
+      if (item.subGroup) {
+        counts.set(item.subGroup, (counts.get(item.subGroup) || 0) + 1);
+      }
+    }
+    if (counts.size <= 1) return [];
+
+    return [
+      { value: 'all', label: 'Semua Variables', badge: String(topicItems.length) },
+      ...Array.from(counts.entries()).map(([group, count]) => ({
+        value: group,
+        label: group,
+        badge: String(count),
+      })),
+    ];
+  }, [selectedCategory, selectedTopic]);
+
   const filteredArticles = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
     return LIBRARY_ARTICLES.filter((article) => {
@@ -98,32 +124,21 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
         q.length > 0 || !availableSubTopics || selectedTopic === 'all' || article.topic === selectedTopic;
       const matchesSubGroup =
         q.length > 0 ||
-        !showAspectFilter ||
-        selectedAspectGroup === 'all' ||
-        article.subGroup === selectedAspectGroup;
+        subGroupOptions.length === 0 ||
+        selectedSubGroup === 'all' ||
+        article.subGroup === selectedSubGroup;
       const matchesSearch =
         !q ||
         article.title.toLowerCase().includes(q) ||
         article.subtitle.toLowerCase().includes(q) ||
         article.summary.toLowerCase().includes(q) ||
         article.categoryName.toLowerCase().includes(q) ||
+        (article.subGroup && article.subGroup.toLowerCase().includes(q)) ||
         article.tags.some((t) => t.toLowerCase().includes(q));
 
       return matchesCategory && matchesTopic && matchesSubGroup && matchesSearch;
     });
-  }, [availableSubTopics, searchQuery, selectedAspectGroup, selectedCategory, selectedTopic, showAspectFilter]);
-
-  const groupedAspectSections = useMemo(() => {
-    if (!showAspectFilter || selectedAspectGroup !== 'all' || searchQuery.trim()) {
-      return null;
-    }
-    return ASPECT_GROUP_OPTIONS.filter((opt) => opt.value !== 'all')
-      .map((opt) => ({
-        group: opt,
-        items: filteredArticles.filter((a) => a.subGroup === opt.value),
-      }))
-      .filter((sec) => sec.items.length > 0);
-  }, [filteredArticles, searchQuery, selectedAspectGroup, showAspectFilter]);
+  }, [availableSubTopics, searchQuery, selectedCategory, selectedSubGroup, selectedTopic, subGroupOptions.length]);
 
   const handleSelectArticle = (article: LibraryArticle) => {
     setReadingArticle(article);
@@ -139,7 +154,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
   const handleResetFilters = () => {
     setSelectedCategory('astrology');
     setSelectedTopic('all');
-    setSelectedAspectGroup('all');
+    setSelectedSubGroup('all');
     setSearchQuery('');
   };
 
@@ -159,14 +174,14 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                   onChange={(val) => {
                     setSelectedCategory(val);
                     setSelectedTopic('all');
-                    setSelectedAspectGroup('all');
+                    setSelectedSubGroup('all');
                     handleBackToGrid();
                   }}
                   ariaLabel="Metaphysical Systems"
                 />
               </div>
 
-              {/* Expanding OriasSearchBar (replaces the old Library search input) */}
+              {/* Expanding OriasSearchBar */}
               <div className="flex shrink-0 items-center justify-end">
                 <OriasSearchBar
                   value={searchQuery}
@@ -174,14 +189,14 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                   expandDirection="left"
                   size="md"
                   expandedWidthClass="w-[240px] sm:w-[320px]"
-                  placeholder="Cari konsep, planet, zodiak, tag..."
+                  placeholder="Cari konsep, planet, tipe, channel, gate, profil, variabel..."
                   ariaLabel="Cari artikel perpustakaan"
                   openAriaLabel="Buka kolom pencarian perpustakaan"
                 />
               </div>
             </div>
 
-            {/* Level 2: Sub-Topic Horizontally Scrollable OriasTabs + Aspect Dropdown */}
+            {/* Level 2: Sub-Topic Horizontally Scrollable OriasTabs + Sub-Group OriasDropDown */}
             {subTopicTabs.length > 0 && !searchQuery.trim() && (
               <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                 <div className="min-w-0 flex-1 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -190,9 +205,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                     value={selectedTopic}
                     onChange={(topicId) => {
                       setSelectedTopic(topicId);
-                      if (topicId !== 'aspects') {
-                        setSelectedAspectGroup('all');
-                      }
+                      setSelectedSubGroup('all');
                       handleBackToGrid();
                     }}
                     ariaLabel="Filter topik artikel"
@@ -202,17 +215,18 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                   />
                 </div>
 
-                {showAspectFilter && (
-                  <div className="w-full shrink-0 sm:w-[210px]">
+                {subGroupOptions.length > 0 && (
+                  <div className="w-full shrink-0 sm:w-[235px]">
                     <OriasDropDown
-                      ariaLabel="Filter aspect type"
-                      value={selectedAspectGroup}
-                      options={ASPECT_GROUP_OPTIONS}
-                      size="sm"
+                      value={selectedSubGroup}
+                      options={subGroupOptions}
                       onChange={(val) => {
-                        setSelectedAspectGroup(val);
+                        setSelectedSubGroup(val);
                         handleBackToGrid();
                       }}
+                      size="sm"
+                      ariaLabel="Filter kelompok artikel"
+                      className="w-full"
                     />
                   </div>
                 )}
@@ -225,6 +239,16 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
             <ArticleReader
               ref={readerRef}
               article={readingArticle}
+              backLabel={
+                selectedSubGroup !== 'all' && subGroupOptions.length > 0
+                  ? selectedSubGroup
+                  : selectedTopic !== 'all' && availableSubTopics
+                    ? availableSubTopics.find((t) => t.id === selectedTopic)?.label ||
+                      CATEGORIES.find((c) => c.id === selectedCategory)?.label ||
+                      readingArticle.categoryName
+                    : CATEGORIES.find((c) => c.id === selectedCategory)?.label ||
+                      readingArticle.categoryName
+              }
               onBack={handleBackToGrid}
               onStartCalculationForSystem={onStartCalculationForSystem}
             />
@@ -236,36 +260,6 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
               actionLabel="Reset Filters"
               onAction={handleResetFilters}
             />
-          ) : groupedAspectSections ? (
-            <div className="space-y-10">
-              {groupedAspectSections.map(({ group, items }) => (
-                <section key={group.value} className="space-y-4">
-                  <div className="flex items-baseline justify-between border-b border-[#D4DBE6] pb-2">
-                    <h2 className="font-display text-xl font-bold text-[#1A1429]">
-                      {group.label}
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedAspectGroup(group.value)}
-                      className="cursor-pointer text-xs font-semibold text-[#5227CC] hover:text-[#3B1899]"
-                    >
-                      Filter only {group.value} ({items.length})
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                    {items.map((article) => (
-                      <ArticleCard
-                        key={article.id}
-                        article={article}
-                        isActive={false}
-                        onSelect={handleSelectArticle}
-                      />
-                    ))}
-                  </div>
-                </section>
-              ))}
-            </div>
           ) : (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {filteredArticles.map((article) => (

@@ -110,7 +110,7 @@ export const HumanDesignResult: React.FC<SystemResultPageProps<HumanDesignCalcul
       backdropSrc="/backgrounds/human-design-bg.webp"
       libraryTitle="Pelajari Lebih Lanjut di Library Human Design"
       libraryDescription="Pahami 9 Pusat Energi (Centers), Tipe Aura, Otoritas Batin, dan Strategi pengambilan keputusan Anda."
-      libraryButtonLabel="Buka Codex Human Design"
+      libraryButtonLabel="Buka Library Human Design"
       onBackToHome={onBackToHome}
       onReconfigure={onReconfigure}
       onCalculateOtherSystem={onCalculateOtherSystem}
@@ -285,6 +285,7 @@ export const HumanDesignResult: React.FC<SystemResultPageProps<HumanDesignCalcul
                     ['Kognisi Tubuh', data.extendedVariables.cognition],
                     ['Tindakan Pikiran', data.extendedVariables.mindAction],
                     ['Arketipe Pemrogram', data.extendedVariables.programmingArchetype],
+                    ['Pola Tidur Ideal', data.extendedVariables.idealSleep],
                   ] as const
                 ).map(([label, v]) => (
                   <div key={label} className="flex items-baseline justify-between gap-3 py-2.5">
@@ -316,7 +317,7 @@ export const HumanDesignResult: React.FC<SystemResultPageProps<HumanDesignCalcul
                           <p className="text-xs text-[#545A6E]">{ch.name}</p>
                         </div>
                         <span className="font-mono text-xs font-semibold tabular-nums text-[#5227CC]">
-                          Gates {ch.gates[0]}–{ch.gates[1]}
+                          Gates {ch.gates[0]}-{ch.gates[1]}
                         </span>
                       </li>
                     ))}

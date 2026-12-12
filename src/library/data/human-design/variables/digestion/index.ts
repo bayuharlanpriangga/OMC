@@ -1,0 +1,28 @@
+import { LibraryArticle } from '../../../../../types/library';
+import { DIGESTION_HUNTER_ARTICLE } from './hunter';
+import { DIGESTION_GATHERER_ARTICLE } from './gatherer';
+import { DIGESTION_OPEN_TASTE_ARTICLE } from './open-taste';
+import { DIGESTION_CLOSED_TASTE_ARTICLE } from './closed-taste';
+import { DIGESTION_HOT_THIRST_ARTICLE } from './hot-thirst';
+import { DIGESTION_COLD_THIRST_ARTICLE } from './cold-thirst';
+import { DIGESTION_CALM_TOUCH_ARTICLE } from './calm-touch';
+import { DIGESTION_NERVOUS_TOUCH_ARTICLE } from './nervous-touch';
+import { DIGESTION_HIGH_SOUND_ARTICLE } from './high-sound';
+import { DIGESTION_LOW_SOUND_ARTICLE } from './low-sound';
+import { DIGESTION_DIRECT_LIGHT_ARTICLE } from './direct-light';
+import { DIGESTION_INDIRECT_LIGHT_ARTICLE } from './indirect-light';
+
+export const HUMAN_DESIGN_DIGESTION_ARTICLES: LibraryArticle[] = [
+  DIGESTION_HUNTER_ARTICLE,
+  DIGESTION_GATHERER_ARTICLE,
+  DIGESTION_OPEN_TASTE_ARTICLE,
+  DIGESTION_CLOSED_TASTE_ARTICLE,
+  DIGESTION_HOT_THIRST_ARTICLE,
+  DIGESTION_COLD_THIRST_ARTICLE,
+  DIGESTION_CALM_TOUCH_ARTICLE,
+  DIGESTION_NERVOUS_TOUCH_ARTICLE,
+  DIGESTION_HIGH_SOUND_ARTICLE,
+  DIGESTION_LOW_SOUND_ARTICLE,
+  DIGESTION_DIRECT_LIGHT_ARTICLE,
+  DIGESTION_INDIRECT_LIGHT_ARTICLE,
+];

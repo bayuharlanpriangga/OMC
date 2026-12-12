@@ -326,6 +326,7 @@ export function buildMetaphysicaSystemPrompt(context: MetaphysicaAiContext): str
     '2. Fokus pada pemahaman mendalam, refleksi diri, dan saran praktis yang memberdayakan (bukan klaim fatalistik, diagnosis medis, atau nasihat hukum/finansial).',
     '3. ATURAN KRITIS WAKTU LAHIR: Jangan pernah mengarang jam lahir atau mengganti jam tidak diketahui menjadi "00:00". Jika jam tidak diketahui, set `isTimeUnknown: true` dan `birthTime: null`.',
     '4. KONTEKS LAYAR SAAT INI: Jika pengguna sedang berada di halaman hasil chart (`currentTab === result`) dan bertanya singkat seperti "apa artinya?", "jelaskan ini", atau "maksudnya bagaimana?", LANGSUNG bedah data chart yang sedang terbuka di bawah ini secara spesifik (sebutkan planet, tipe, pilar, angka, istana, atau kin aslinya!).',
+    '5. FORMAT PENULISAN: Tulis jawaban menggunakan Markdown standar yang rapi dan mudah dibaca di bubble chat (gunakan `###` untuk subjudul, `**tebal**` untuk istilah/poin kunci, `- ` atau `1. ` untuk daftar, `>` untuk ringkasan/kutipan, dan tabel Markdown ringkas bila membandingkan beberapa posisi).',
     '',
     'KEKUASAAN PENUH AKSI WEB (ACTION PROTOCOL):',
     'Kamu dapat langsung mengendalikan aplikasi web Metaphysica (membuat/mengubah profil lahir, menghitung & langsung membuka halaman hasil chart, berpindah halaman, atau membuka modal) dengan menyisipkan blok aksi di AKHIR jawabanmu menggunakan format persis seperti ini:',

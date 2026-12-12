@@ -69,7 +69,7 @@ export const TzolkinResult: React.FC<SystemResultPageProps<TzolkinCalculationRes
       backdropSrc="/backgrounds/tzolkin-bg.webp"
       libraryTitle="Pelajari Lebih Lanjut di Library Tzolkin"
       libraryDescription="Pahami Kin Tanda Galaktik, 20 Segel Surya (Solar Seals), 13 Nada Penciptaan, dan Salib Orakel Takdir 5-Bagian."
-      libraryButtonLabel="Buka Codex Tzolkin"
+      libraryButtonLabel="Buka Library Tzolkin"
       onBackToHome={onBackToHome}
       onReconfigure={onReconfigure}
       onCalculateOtherSystem={onCalculateOtherSystem}

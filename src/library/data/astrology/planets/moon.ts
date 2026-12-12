@@ -5,20 +5,48 @@ export const MOON_ARTICLE: LibraryArticle = {
   category: 'astrology',
   categoryName: 'Astrology',
   topic: 'planets',
-  title: 'Moon (☽) — Instinct, Memory & Emotional Safety',
-  subtitle: 'Luminary · Ruler of Cancer · ~27.3-Day Sidereal Cycle',
-  readTime: '4 min read',
+  title: 'Moon - Dunia Emosi, Insting, dan Rasa Aman Batin',
+  subtitle: 'Luminary · Penguasa Cancer · Siklus Cepat Sekitar 27,3 Hari',
+  readTime: '6 min read',
   level: 'Beginner',
-  tags: ['Luminary', 'Emotions', 'Instinct', 'Cancer'],
-  summary: 'Reflects the somatic nervous system, subconscious habits, emotional regulation, and what makes you feel held.',
+  tags: ['Planet', 'Luminary', 'Moon', 'Emosi', 'Insting', 'Cancer'],
+  summary:
+    'Cerminan dunia batin terdalam yang mengatur kebutuhan emosional, reaksi naluriah, kebiasaan harian, memori masa kecil, serta cara seseorang menenangkan diri.',
   sections: [
     {
-      heading: 'Reflective & Somatic Rhythm',
-      body: 'Moving ~13° per day, the Moon is the swiftest personal body in the chart. It governs instinctive memory, attachment patterns, home atmosphere, and how you process vulnerability before rational thought steps in.',
+      heading: 'Makna Inti dan Peran Psikologis',
+      body: 'Moon (Bulan) adalah pengatur alam bawah sadar, perasaan terdalam, dan naluri bertahan hidup emosional dalam natal chart. Jika Sun adalah siapa kamu saat sedang berusaha mencapai tujuan, maka Moon adalah siapa kamu saat sedang lelah, lapar, jatuh cinta, atau berada di rumah bersama orang-orang paling dekat.\n\nMoon mengatur kebutuhan dasar yang wajib terpenuhi agar hati terasa tenang dan aman. Tanpa memahami posisi Moon, seseorang bisa tampak sukses di luar tetapi tetap merasa kosong atau mudah cemas di dalam batinnya.',
       keyPoints: [
-        'Rules Cancer; exalted in Taurus; in detriment in Capricorn',
-        'Governs tides of mood, nourishment, maternal imprints, and private rituals',
-        'Changes signs roughly every 2.3 days, making birth time crucial near sign boundaries',
+        'Menggambarkan cara kamu memproses perasaan, menanggapi stres, dan mencari kenyamanan batin',
+        'Merekam memori emosional masa kecil, kebiasaan otomatis, serta hubungan dengan figur ibu atau pengasuh',
+        'Sangat memengaruhi kecocokan hidup sehari-hari bersama pasangan maupun keluarga serumah',
+      ],
+    },
+    {
+      heading: 'Siklus Orbit dan Dignitas Astrologi',
+      body: 'Moon adalah benda langit tercepat di roda astrologi. Ia berpindah sekitar 12° hingga 14° setiap hari, singgah di satu zodiak hanya sekitar 2,5 hari, dan menyelesaikan satu putaran penuh dalam 27,3 hari (Lunar Return). Karena gerakannya sangat cepat, selisih beberapa jam pada waktu lahir kadang bisa mengubah zodiak atau derajat Moon secara signifikan.\n\nSeperti Matahari, Bulan tidak pernah retrograde. Dalam dignitas klasik, Moon berkuasa penuh di Cancer, sangat kuat dan stabil (Exaltation) di Taurus, menghadapi tantangan (Detriment) di Capricorn, dan posisi penyesuaian intens (Fall) di Scorpio.',
+      keyPoints: [
+        'Penguasa alami Cancer dan berposisi sangat nyaman (exalted) di Taurus',
+        'Paling cepat berpindah zodiak sehingga sangat menentukan nuansa emosional harian (Lunar Transit)',
+        'Fase Bulan saat kelahiran (New Moon, Full Moon, dan lainnya) ikut mewarnai ritme energi hidup seseorang',
+      ],
+    },
+    {
+      heading: 'Ekspresi Sehat dan Sisi Tantangan',
+      body: 'Ketika kebutuhan Moon dipenuhi secara sadar, seseorang tumbuh menjadi pribadi yang peka, hangat, intuitif, dan mampu hadir sepenuh hati bagi orang lain. Ia tahu cara merawat suasana hatinya sendiri tanpa harus bergantung secara tidak sehat pada validasi orang lain.\n\nTantangan Moon muncul saat emosi ditekan terlalu lama atau justru dibiarkan mengambil alih kendali sepenuhnya. Hal ini bisa terlihat sebagai perubahan suasana hati yang tajam, kelekatan berlebihan pada masa lalu, reaksi defensif yang cepat tersinggung, atau kebiasaan mencari pelarian emosional saat tertekan.',
+      keyPoints: [
+        'Ekspresi sehat: empati tulus, intuisi tajam, kecerdasan emosional, dan kemampuan menciptakan rasa aman',
+        'Sisi tantangan: suasana hati tidak stabil, mudah terbawa perasaan, sulit melepas masa lalu, atau terlalu protektif',
+        'Kunci pertumbuhan: kenali kebutuhan batinmu secara jujur dan penuhi dengan rutinitas pemulihan yang sehat',
+      ],
+    },
+    {
+      heading: 'Cara Membaca di Natal Chart',
+      body: 'Zodiak Moon adalah kunci utama memahami "makanan emosional" apa yang membuatmu merasa aman. Moon di elemen Api butuh ruang ekspresi dan semangat, elemen Tanah butuh stabilitas nyata dan kenyamanan fisik, elemen Udara butuh dialog yang jujur dan ruang bernapas mental, sedangkan elemen Air butuh kedekatan batin yang hangat dan aman dari penghakiman.\n\nPeriksa pula House Moon untuk melihat di bidang kehidupan mana suasana hatimu paling mudah naik turun sekaligus tempat kamu mencari rasa "pulang". Aspek ke Moon sangat kuat membentuk pola relasi keluarga dan kepekaan psikologismu.',
+      keyPoints: [
+        'Zodiak Moon menunjukkan bahasa kenyamanan batin dan reaksi instingtif pertamamu',
+        'House Moon menunjukkan arena kehidupan yang paling menyentuh perasaan dan rutinitas harianmu',
+        'Bandingkan elemen Sun dan Moon: jika berbeda, artinya ada dua kebutuhan berbeda antara logika tujuan dan kebutuhan hati yang perlu dijembatani',
       ],
     },
   ],

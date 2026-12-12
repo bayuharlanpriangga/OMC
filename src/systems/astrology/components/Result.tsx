@@ -326,7 +326,7 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
       backdropSrc="/backgrounds/astrology-bg.webp"
       libraryTitle="Pelajari Lebih Lanjut di Library Astrologi"
       libraryDescription="Pahami arti rumah (houses), planet tanda zodiak, dan interaksi aspek kosmik secara mendalam."
-      libraryButtonLabel="Buka Codex Astrologi"
+      libraryButtonLabel="Buka Library Astrologi"
       onBackToHome={onBackToHome}
       onReconfigure={onReconfigure}
       onCalculateOtherSystem={onCalculateOtherSystem}

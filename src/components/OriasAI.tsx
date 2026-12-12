@@ -16,8 +16,16 @@ import {
 } from '../services/ai-byok-service';
 import type { AiWebActionHandlers } from '../services/ai-web-actions';
 import { OriasAiGuideBook } from './OriasAiGuideBook';
+import { OriasAiMarkdown } from './OriasAiMarkdown';
 
 const AI_ASK_EVENT = 'orias-ai:ask';
+
+interface MarkdownPortalEntry {
+  id: string;
+  sourceEl: HTMLParagraphElement;
+  hostEl: HTMLDivElement;
+  content: string;
+}
 
 /**
  * Opens the floating Orias AI bubble from anywhere in the app and optionally
@@ -80,6 +88,13 @@ function openAndSubmitInBubble(testId: string, prompt?: string): void {
   }, 80);
 }
 
+function isInsideManagedSlot(node: Node | null): boolean {
+  if (!node) return false;
+  const el = node instanceof Element ? node : node.parentElement;
+  if (!el) return false;
+  return Boolean(el.closest('[data-orias-md-host="true"], [data-orias-guidebook-slot="true"]'));
+}
+
 export const OriasAI: React.FC<OriasAIProps> = ({
   currentTab,
   profiles,
@@ -90,6 +105,10 @@ export const OriasAI: React.FC<OriasAIProps> = ({
   const testId = 'orias-ai-chat';
   const [guideOpen, setGuideOpen] = useState(false);
   const [headerSlotEl, setHeaderSlotEl] = useState<HTMLSpanElement | null>(null);
+  const [markdownPortals, setMarkdownPortals] = useState<MarkdownPortalEntry[]>([]);
+
+  const portalMapRef = useRef<Map<HTMLParagraphElement, MarkdownPortalEntry>>(new Map());
+  const portalSeqRef = useRef(0);
 
   const context = useMemo<MetaphysicaAiContext>(
     () => ({
@@ -117,11 +136,11 @@ export const OriasAI: React.FC<OriasAIProps> = ({
     return () => window.removeEventListener(AI_ASK_EVENT, onAskEvent);
   }, []);
 
-  // Mount a clean portal slot inside the Orias AI header directly beside the Key icon button
+  // Mount portal slots for the guidebook button and rich Markdown assistant bubbles
   useEffect(() => {
     if (typeof document === 'undefined') return;
 
-    const syncSlot = () => {
+    const syncHeaderSlot = () => {
       const vaultBtn = document.querySelector<HTMLElement>(`[data-testid="${testId}-open-vault"]`);
       if (!vaultBtn) {
         setHeaderSlotEl((prev) => (prev ? null : prev));
@@ -143,15 +162,111 @@ export const OriasAI: React.FC<OriasAIProps> = ({
       setHeaderSlotEl((prev) => (prev === slot ? prev : slot));
     };
 
-    syncSlot();
+    const syncMarkdownHosts = () => {
+      const panel = document.querySelector<HTMLElement>(`[data-testid="${testId}-panel"]`);
+      const activeSources = new Set<HTMLParagraphElement>();
 
-    const observer = new MutationObserver(syncSlot);
-    observer.observe(document.body, { childList: true, subtree: true });
+      if (panel) {
+        const paragraphs = panel.querySelectorAll<HTMLParagraphElement>('p.whitespace-pre-wrap');
+        paragraphs.forEach((p) => {
+          const messageRow = p.closest('.flex.flex-col.items-start, .flex.flex-col.items-end');
+          if (!messageRow || !messageRow.classList.contains('items-start')) return;
+          activeSources.add(p);
+        });
+      }
+
+      const map = portalMapRef.current;
+      let changed = false;
+
+      // Remove detached or no-longer-present message hosts
+      for (const [sourceEl, entry] of map.entries()) {
+        if (!activeSources.has(sourceEl) || !document.contains(sourceEl)) {
+          if (entry.hostEl.isConnected) {
+            entry.hostEl.remove();
+          }
+          map.delete(sourceEl);
+          changed = true;
+        }
+      }
+
+      // Attach or update hosts for each assistant message paragraph
+      activeSources.forEach((p) => {
+        const content = p.textContent ?? '';
+        const existing = map.get(p);
+
+        if (!existing) {
+          // Clean up any stale sibling host left by StrictMode remounts
+          const nextSibling = p.nextElementSibling;
+          if (nextSibling?.getAttribute('data-orias-md-host') === 'true') {
+            nextSibling.remove();
+          }
+
+          p.setAttribute('data-orias-md-source', 'true');
+
+          const hostEl = document.createElement('div');
+          hostEl.setAttribute('data-orias-md-host', 'true');
+          hostEl.className = 'max-w-full min-w-0';
+          p.insertAdjacentElement('afterend', hostEl);
+
+          const entry: MarkdownPortalEntry = {
+            id: `orias-md-${++portalSeqRef.current}`,
+            sourceEl: p,
+            hostEl,
+            content,
+          };
+          map.set(p, entry);
+          changed = true;
+        } else {
+          if (!p.hasAttribute('data-orias-md-source')) {
+            p.setAttribute('data-orias-md-source', 'true');
+          }
+          if (!existing.hostEl.isConnected) {
+            p.insertAdjacentElement('afterend', existing.hostEl);
+            changed = true;
+          }
+          if (existing.content !== content) {
+            existing.content = content;
+            changed = true;
+          }
+        }
+      });
+
+      if (changed) {
+        setMarkdownPortals(Array.from(map.values()));
+      }
+    };
+
+    const syncAll = () => {
+      syncHeaderSlot();
+      syncMarkdownHosts();
+    };
+
+    syncAll();
+
+    const observer = new MutationObserver((mutations) => {
+      const hasExternalMutation = mutations.some((m) => !isInsideManagedSlot(m.target));
+      if (!hasExternalMutation) return;
+      syncAll();
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
 
     return () => {
       observer.disconnect();
-      const existing = document.querySelector('[data-orias-guidebook-slot]');
-      existing?.remove();
+      const existingSlot = document.querySelector('[data-orias-guidebook-slot]');
+      existingSlot?.remove();
+
+      for (const [sourceEl, entry] of portalMapRef.current.entries()) {
+        sourceEl.removeAttribute('data-orias-md-source');
+        if (entry.hostEl.isConnected) {
+          entry.hostEl.remove();
+        }
+      }
+      portalMapRef.current.clear();
     };
   }, [testId]);
 
@@ -194,7 +309,18 @@ export const OriasAI: React.FC<OriasAIProps> = ({
           headerSlotEl
         )}
 
+      {markdownPortals.map((entry) =>
+        entry.hostEl.isConnected
+          ? createPortal(
+              <OriasAiMarkdown key={entry.id} content={entry.content} />,
+              entry.hostEl,
+              entry.id
+            )
+          : null
+      )}
+
       <OriasAiGuideBook open={guideOpen} onClose={() => setGuideOpen(false)} />
     </>
   );
 };
+

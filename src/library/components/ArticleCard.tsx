@@ -58,6 +58,12 @@ export function resolveArticleVisual(article: LibraryArticle): React.ReactNode {
         return <OriasAstrologyIcon id={id} size={24} active showSpark />;
       }
     }
+    if (article.topic === 'aspects') {
+      return <OriasSvgIcon id="spark-prism" size={21} active />;
+    }
+    if (article.topic === 'points') {
+      return <OriasAstrologyIcon id="fortune" size={24} active showSpark />;
+    }
     return <OriasAstrologyIcon id="sun" size={24} active showSpark />;
   }
 
@@ -78,6 +84,30 @@ export function resolveArticleVisual(article: LibraryArticle): React.ReactNode {
   }
 
   if (article.category === 'human-design') {
+    if (article.topic === 'guides') {
+      return <OriasSvgIcon id="layers" size={21} active />;
+    }
+    if (article.topic === 'types') {
+      return <OriasAstrologyIcon id="sun" size={24} active showSpark />;
+    }
+    if (article.topic === 'authorities') {
+      return <OriasAstrologyIcon id="moon" size={24} active showSpark />;
+    }
+    if (article.topic === 'centers') {
+      return <OriasSvgIcon id="grid" size={21} active />;
+    }
+    if (article.topic === 'profiles') {
+      return <OriasAstrologyIcon id="north-node" size={24} active showSpark />;
+    }
+    if (article.topic === 'variables') {
+      return <OriasSvgIcon id="spark-prism" size={21} active />;
+    }
+    if (article.topic === 'channels') {
+      return <OriasAstrologyIcon id="uranus" size={24} active showSpark />;
+    }
+    if (article.topic === 'gates') {
+      return <OriasAstrologyIcon id="fortune" size={24} active showSpark />;
+    }
     return <OriasAstrologyIcon id="uranus" size={24} active showSpark />;
   }
 

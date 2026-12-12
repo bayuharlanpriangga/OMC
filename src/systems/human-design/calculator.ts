@@ -324,7 +324,7 @@ export function calculateHumanDesign(
       motivation: arrow(pSun),
       perspective: arrow(nodeP),
     },
-    extendedVariables: buildExtendedVariables(personalityGates, designGates),
+    extendedVariables: buildExtendedVariables(personalityGates, designGates, type),
     designDateUtc: designUtc.toISOString(),
     centers,
     activeChannels,

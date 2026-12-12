@@ -26,7 +26,7 @@ export const ZiWeiResult: React.FC<SystemResultPageProps<ZiWeiCalculationResult>
       backdropSrc="/backgrounds/zi-wei-bg.webp"
       libraryTitle="Pelajari Lebih Lanjut di Library Zi Wei Dou Shu"
       libraryDescription="Pahami Istana Jiwa (Ming Gong), 14 Bintang Utama Kaisar Ungu, dan Transformasi Empat Si Hua (Lu, Quan, Ke, Ji)."
-      libraryButtonLabel="Buka Codex Zi Wei"
+      libraryButtonLabel="Buka Library Zi Wei"
       onBackToHome={onBackToHome}
       onReconfigure={onReconfigure}
       onCalculateOtherSystem={onCalculateOtherSystem}

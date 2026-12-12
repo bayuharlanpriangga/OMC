@@ -6,15 +6,18 @@ import { resolveArticleVisual } from './ArticleCard';
 
 interface ArticleReaderProps {
   article: LibraryArticle;
+  backLabel?: string;
   onBack?: () => void;
   onStartCalculationForSystem?: (systemId: SystemId) => void;
 }
 
 export const ArticleReader = React.forwardRef<HTMLDivElement, ArticleReaderProps>(
-  ({ article, onBack, onStartCalculationForSystem }, ref) => {
+  ({ article, backLabel, onBack, onStartCalculationForSystem }, ref) => {
     const topicLabel = article.topic
       ? article.topic.charAt(0).toUpperCase() + article.topic.slice(1)
       : null;
+
+    const activeBackLabel = backLabel || article.categoryName;
 
     const categoryLine = article.subGroup
       ? `${article.categoryName} · ${topicLabel} · ${article.subGroup}`
@@ -25,33 +28,45 @@ export const ArticleReader = React.forwardRef<HTMLDivElement, ArticleReaderProps
     const oriasSections = article.sections.map((sec, idx) => ({
       id: `article-sec-${article.id}-${idx}`,
       title: sec.heading,
-      paragraphs: sec.body.split(/\n\n+/).filter(Boolean),
+      paragraphs: sec.body
+        .split(/\n+/)
+        .map((p) => p.trim())
+        .filter(Boolean),
       ...(sec.keyPoints && sec.keyPoints.length > 0
         ? {
             callout: {
               tone: 'magic' as const,
-              title: 'Core Principles',
+              title: 'Poin Utama',
               body: sec.keyPoints.map((kp) => `• ${kp}`).join('\n'),
             },
           }
         : {}),
     }));
 
+    const subGroupLabel =
+      article.topic === 'channels'
+        ? 'Circuit'
+        : article.topic === 'gates'
+          ? 'Center'
+          : article.topic === 'variables'
+            ? 'Variable Group'
+            : 'Aspect Group';
+
     const infoboxItems = [
       { label: 'Discipline', value: article.categoryName, accent: true },
       ...(topicLabel ? [{ label: 'Topic', value: topicLabel }] : []),
-      ...(article.subGroup ? [{ label: 'Aspect Group', value: article.subGroup }] : []),
+      ...(article.subGroup ? [{ label: subGroupLabel, value: article.subGroup }] : []),
       { label: 'Level', value: article.level },
       { label: 'Read Time', value: article.readTime },
       ...(article.tags.length > 0 ? [{ label: 'Concepts', value: article.tags.join(', ') }] : []),
     ];
 
     return (
-      <div ref={ref} className="space-y-6">
+      <div ref={ref} data-article-reader="true" className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {onBack ? (
             <OriasButton variant="outline" size="sm" iconId="chevron-left" onClick={onBack}>
-              Back to {article.categoryName} Codex
+              Back to {activeBackLabel}
             </OriasButton>
           ) : (
             <div />
@@ -69,7 +84,7 @@ export const ArticleReader = React.forwardRef<HTMLDivElement, ArticleReaderProps
           title={article.title}
           subtitle={article.subtitle}
           category={categoryLine}
-          author="Metaphysica Codex"
+          author="Orias"
           updatedAt={article.level}
           summary={article.summary}
           sections={oriasSections}
@@ -87,7 +102,7 @@ export const ArticleReader = React.forwardRef<HTMLDivElement, ArticleReaderProps
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#D4DBE6] pt-4">
             {onBack ? (
               <OriasButton variant="outline" size="sm" iconId="chevron-left" onClick={onBack}>
-                All {article.categoryName} Entries
+                Back to {activeBackLabel}
               </OriasButton>
             ) : (
               <div />
