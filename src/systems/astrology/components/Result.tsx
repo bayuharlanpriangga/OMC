@@ -13,7 +13,7 @@ import {
   type OriasTableColumn,
 } from '@bayuharlanpriangga/orias-ui';
 import { AstrologyCalculationResult, ChartAspect, HouseCusp, PlanetPosition } from '../types';
-import { downloadSvgAsPng } from '../../shared/export-chart-png';
+import { downloadSvgAsPng, findPrimaryChartSvg } from '../../shared/export-chart-png';
 import { ResultLayout, SystemResultPageProps } from '../../shared/ResultLayout';
 
 const VALID_PLANET_IDS: ReadonlySet<OriasAstrologyPlanetId> = new Set([
@@ -122,12 +122,12 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
   const moon = planets.find((p) => p.name === 'Moon');
 
   const handleDownloadChart = async () => {
-    const svg = wheelRef.current?.querySelector('svg');
+    const svg = findPrimaryChartSvg(wheelRef.current);
     if (!svg || downloading) return;
     setDownloading(true);
     try {
       const name = (result.profiles[0]?.name || 'chart').replace(/\s+/g, '-').toLowerCase();
-      await downloadSvgAsPng(svg as SVGSVGElement, `metaphysica-astrology-${name}.png`);
+      await downloadSvgAsPng(svg, `metaphysica-astrology-${name}.png`);
     } catch (err) {
       console.error('Gagal mengunduh chart:', err);
     } finally {

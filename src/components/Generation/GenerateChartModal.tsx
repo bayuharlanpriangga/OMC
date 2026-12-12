@@ -10,6 +10,7 @@ import {
   OriasEmptyState,
   OriasAstrologyIcon,
   OriasSvgIcon,
+  OriasTooltip,
   OriasTzolkinNawalArtwork,
   ORIAS_TZOLKIN_NAWALS,
 } from '@bayuharlanpriangga/orias-ui';
@@ -247,21 +248,28 @@ export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
   const renderChartTypeCard = (ct: (typeof ASTROLOGY_CHART_TYPES)[keyof typeof ASTROLOGY_CHART_TYPES]) => {
     const isSelected = selectedAstrologyChartType === ct.id;
     return (
-      <OriasCard
+      <OriasTooltip
         key={ct.id}
-        as="button"
-        interactive
-        selected={isSelected}
-        sparkle={isSelected}
-        onClick={() => setSelectedAstrologyChartType(ct.id)}
-        className="flex h-full w-full items-center justify-between gap-3 p-4 text-left"
+        fullWidth
+        title={ct.name}
+        content={ct.description}
+        placement="top"
+        tone="prism"
+        maxWidthClass="max-w-[280px]"
       >
-        <div className="min-w-0">
-          <p className="font-display text-sm font-bold text-[#1A1429]">{ct.name}</p>
-          <p className="mt-0.5 text-xs text-[#545A6E]">{ct.description}</p>
-        </div>
-        {isSelected && <OriasSvgIcon id="check-bezel" size={18} active className="shrink-0" />}
-      </OriasCard>
+        <OriasCard
+          as="button"
+          type="button"
+          interactive
+          selected={isSelected}
+          sparkle={isSelected}
+          onClick={() => setSelectedAstrologyChartType(ct.id)}
+          className="flex h-full w-full items-center justify-between gap-3 px-4 py-3.5 text-left"
+        >
+          <p className="truncate font-display text-sm font-bold text-[#1A1429]">{ct.name}</p>
+          {isSelected && <OriasSvgIcon id="check-bezel" size={18} active className="shrink-0" />}
+        </OriasCard>
+      </OriasTooltip>
     );
   };
 
@@ -503,7 +511,7 @@ export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
                   renderItem={(index) => renderChartTypeCard(Object.values(ASTROLOGY_CHART_TYPES)[index])}
                 />
               ) : (
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {Object.values(ASTROLOGY_CHART_TYPES).map((ct) => renderChartTypeCard(ct))}
                 </div>
               )}

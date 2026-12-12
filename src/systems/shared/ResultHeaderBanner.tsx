@@ -7,7 +7,7 @@ import {
   OriasSvgIcon,
 } from '@bayuharlanpriangga/orias-ui';
 import { BaseChartResult } from '../../types/systems';
-import { askMetaphysicaAi } from '../../components/MetaphysicaAiAssistant';
+import { askOriasAi } from '../../components/OriasAI';
 
 interface ResultHeaderBannerProps {
   result: BaseChartResult;
@@ -38,7 +38,7 @@ export const ResultHeaderBanner: React.FC<ResultHeaderBannerProps> = ({
             size="sm"
             iconId="spark-prism"
             onClick={() =>
-              askMetaphysicaAi(
+              askOriasAi(
                 `Apa arti dari hasil chart ${result.systemName}${result.chartTypeName ? ` (${result.chartTypeName})` : ''} saya yang sedang tampil ini? Jelaskan poin-poin utamanya secara mudah dipahami.`
               )
             }

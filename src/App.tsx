@@ -32,7 +32,7 @@ import { LoginPage } from './components/LoginPage';
 import { BirthDataModal } from './components/BirthData/BirthDataModal';
 import { GenerateChartModal } from './components/Generation/GenerateChartModal';
 import { AccountModal } from './components/Account/AccountModal';
-import { MetaphysicaAiAssistant } from './components/MetaphysicaAiAssistant';
+import { OriasAI } from './components/OriasAI';
 
 const APP_BASE_PATH = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
 const HOME_PATH = APP_BASE_PATH ? `${APP_BASE_PATH}/` : '/';
@@ -479,9 +479,9 @@ export default function App() {
         user={user}
       />
 
-      {/* Floating BYOK AI Assistant (OriasAiChatBubble) */}
+      {/* Floating BYOK AI Assistant (Orias AI) */}
       {currentTab !== 'login' && (
-        <MetaphysicaAiAssistant
+        <OriasAI
           currentTab={currentTab}
           profiles={profiles}
           activeProfile={activeProfile}

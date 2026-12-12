@@ -12,7 +12,7 @@ import {
   type OriasHdVariables,
 } from '@bayuharlanpriangga/orias-ui';
 import { HDCenterId, HDGateActivation, HumanDesignCalculationResult } from '../types';
-import { downloadSvgAsPng } from '../../shared/export-chart-png';
+import { downloadSvgAsPng, findPrimaryChartSvg } from '../../shared/export-chart-png';
 import { ResultLayout, SystemResultPageProps } from '../../shared/ResultLayout';
 
 const VALID_HD_PLANETS: ReadonlySet<OriasHdPlanetId> = new Set([
@@ -90,12 +90,12 @@ export const HumanDesignResult: React.FC<SystemResultPageProps<HumanDesignCalcul
   const selectedCenter = selectedCenterId ? data.centers[selectedCenterId] : null;
 
   const handleDownloadChart = async () => {
-    const svg = graphRef.current?.querySelector('svg');
+    const svg = findPrimaryChartSvg(graphRef.current);
     if (!svg || downloading) return;
     setDownloading(true);
     try {
       const name = (result.profiles[0]?.name || 'chart').replace(/\s+/g, '-').toLowerCase();
-      await downloadSvgAsPng(svg as SVGSVGElement, `metaphysica-human-design-${name}.png`);
+      await downloadSvgAsPng(svg, `metaphysica-human-design-${name}.png`);
     } catch (err) {
       console.error('Gagal mengunduh chart:', err);
     } finally {
@@ -150,52 +150,51 @@ export const HumanDesignResult: React.FC<SystemResultPageProps<HumanDesignCalcul
         </OriasCard>
       </div>
 
-      {/* Main Bodygraph & Inspector */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <OriasCard className="p-5 sm:p-6 lg:col-span-7">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">
-                Interactive BodyGraph
-              </p>
-              <h2 className="font-display text-lg font-bold text-[#1A1429]">
-                The Nine-Center Bodygraph
-              </h2>
-            </div>
-            <OriasButton
-              variant="outline"
-              size="sm"
-              iconId="download"
-              className="no-print"
-              onClick={handleDownloadChart}
-              disabled={downloading}
-            >
-              {downloading ? 'Menyiapkan...' : 'Unduh PNG'}
-            </OriasButton>
+      {/* Main Full-Width Bodygraph */}
+      <OriasCard className="w-full p-5 sm:p-6 lg:p-8">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">
+              Interactive BodyGraph
+            </p>
+            <h2 className="font-display text-lg font-bold text-[#1A1429]">
+              The Nine-Center Bodygraph
+            </h2>
           </div>
+          <OriasButton
+            variant="outline"
+            size="sm"
+            iconId="download"
+            className="no-print"
+            onClick={handleDownloadChart}
+            disabled={downloading}
+          >
+            {downloading ? 'Menyiapkan...' : 'Unduh PNG'}
+          </OriasButton>
+        </div>
 
-          <div ref={graphRef} className="w-full">
-            <OriasHumanDesignChart
-              designActivations={designActivations}
-              personalityActivations={personalityActivations}
-              variables={oriasVariables}
-              showPlanetColumns
-              showInactiveGates
-              showVariables
-              showLegend
-              selection={selection}
-              onSelectionChange={setSelection}
-            />
-          </div>
+        <div ref={graphRef} className="mx-auto w-full max-w-4xl">
+          <OriasHumanDesignChart
+            designActivations={designActivations}
+            personalityActivations={personalityActivations}
+            variables={oriasVariables}
+            showPlanetColumns
+            showInactiveGates
+            showVariables
+            showLegend
+            selection={selection}
+            onSelectionChange={setSelection}
+          />
+        </div>
 
-          <p className="mt-3 text-center text-xs text-[#545A6E]">
-            Klik center, channel, atau gate pada BodyGraph untuk melihat detailnya
-          </p>
-        </OriasCard>
+        <p className="mt-4 text-center text-xs text-[#545A6E]">
+          Klik center, channel, atau gate pada BodyGraph untuk melihat detailnya
+        </p>
+      </OriasCard>
 
-        {/* Right Panel: Selected Center/Mechanics + Cognition/Channel Tabs */}
-        <div className="flex flex-col gap-6 lg:col-span-5">
-          <OriasCard className="p-6">
+      {/* Mechanics Inspector & Cognition/Channel Details below BodyGraph */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
+        <OriasCard className="p-6">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">
@@ -325,8 +324,7 @@ export const HumanDesignResult: React.FC<SystemResultPageProps<HumanDesignCalcul
                 )}
               </div>
             )}
-          </OriasCard>
-        </div>
+        </OriasCard>
       </div>
 
       {/* Interpretations */}

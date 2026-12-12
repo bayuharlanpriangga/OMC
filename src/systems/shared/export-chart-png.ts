@@ -1,4 +1,36 @@
 // Dipakai bersama oleh chart Astrology & Human Design.
+
+/**
+ * Memilih elemen <svg> chart utama (terbesar) di dalam container,
+ * sehingga tidak keliru mengambil ikon kecil (mis. glyph planet 24x24).
+ */
+export function findPrimaryChartSvg(container: HTMLElement | null): SVGSVGElement | null {
+  if (!container) return null;
+  const svgs = Array.from(container.querySelectorAll('svg'));
+  if (svgs.length === 0) return null;
+
+  let best: SVGSVGElement | null = null;
+  let bestScore = -1;
+
+  for (const svg of svgs) {
+    const vb = svg.viewBox?.baseVal;
+    const rect = svg.getBoundingClientRect();
+    const w = vb && vb.width > 0 ? vb.width : rect.width;
+    const h = vb && vb.height > 0 ? vb.height : rect.height;
+    const area = w * h;
+    // Prioritaskan SVG dengan role="img" apabila ukurannya cukup besar sebagai diagram utama
+    const roleBonus = svg.getAttribute('role') === 'img' && w >= 120 && h >= 120 ? 1_000_000 : 0;
+    const score = area + roleBonus;
+
+    if (score > bestScore) {
+      bestScore = score;
+      best = svg;
+    }
+  }
+
+  return best;
+}
+
 /** Ekspor elemen <svg> chart ke PNG 2x berlatar Putih Perak Orias (glyph <image> di-inline sebagai data URI). */
 export async function downloadSvgAsPng(svg: SVGSVGElement, filename: string) {
   const vb = svg.viewBox.baseVal;
@@ -6,14 +38,20 @@ export async function downloadSvgAsPng(svg: SVGSVGElement, filename: string) {
   const baseW = vb && vb.width > 0 ? vb.width : rect.width || 600;
   const baseH = vb && vb.height > 0 ? vb.height : rect.height || 600;
   const scale = 2;
-  const w = Math.round(baseW * scale);
-  const h = Math.round(baseH * scale);
+  const padding = 24 * scale;
+  const drawW = Math.round(baseW * scale);
+  const drawH = Math.round(baseH * scale);
+  const w = drawW + padding * 2;
+  const h = drawH + padding * 2;
 
   const clone = svg.cloneNode(true) as SVGSVGElement;
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
-  clone.setAttribute('width', String(w));
-  clone.setAttribute('height', String(h));
+  clone.setAttribute('width', String(drawW));
+  clone.setAttribute('height', String(drawH));
+  if (!clone.getAttribute('viewBox')) {
+    clone.setAttribute('viewBox', `0 0 ${baseW} ${baseH}`);
+  }
 
   await Promise.all(
     Array.from(clone.querySelectorAll('image')).map(async (img) => {
@@ -46,7 +84,7 @@ export async function downloadSvgAsPng(svg: SVGSVGElement, filename: string) {
     const ctx = canvas.getContext('2d')!;
     ctx.fillStyle = '#F4F5F8';
     ctx.fillRect(0, 0, w, h);
-    ctx.drawImage(image, 0, 0, w, h);
+    ctx.drawImage(image, padding, padding, drawW, drawH);
     const a = document.createElement('a');
     a.href = canvas.toDataURL('image/png');
     a.download = filename;

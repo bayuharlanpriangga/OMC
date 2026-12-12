@@ -439,27 +439,35 @@ export const CreateBirthProfileModal: React.FC<CreateBirthProfileModalProps> = (
 
             {!useCustomLocation ? (
               <div className="space-y-3">
-                <div className="relative">
-                  <OriasInput
-                    label="Cari atau pilih kota kelahiran"
-                    placeholder="Ketik nama kota... (min. 2 huruf)"
-                    value={cityInput}
-                    onFocus={() => {
-                      if (cityOptions.length > 0) setCityDropdownOpen(true);
-                    }}
-                    onChange={(e) => {
-                      setCityInput(e.target.value);
-                      if (selectedLocation) setSelectedLocation(null);
-                      setCityDropdownOpen(true);
-                    }}
-                    className="pr-10"
-                  />
-                  <div className="pointer-events-none absolute right-3 top-[38px] flex h-6 w-6 items-center justify-center text-[#545A6E]">
-                    {isSearchingCity ? (
-                      <OriasSpinner size="sm" />
-                    ) : (
-                      <OriasSvgIcon id="search" size={15} />
-                    )}
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="birth-city-search"
+                    className="block text-xs font-semibold text-[#1A1429]"
+                  >
+                    Cari atau pilih kota kelahiran
+                  </label>
+                  <div className="relative">
+                    <OriasInput
+                      id="birth-city-search"
+                      placeholder="Ketik nama kota... (min. 2 huruf)"
+                      value={cityInput}
+                      onFocus={() => {
+                        if (cityOptions.length > 0) setCityDropdownOpen(true);
+                      }}
+                      onChange={(e) => {
+                        setCityInput(e.target.value);
+                        if (selectedLocation) setSelectedLocation(null);
+                        setCityDropdownOpen(true);
+                      }}
+                      className="pr-10"
+                    />
+                    <div className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center justify-center text-[#545A6E]">
+                      {isSearchingCity ? (
+                        <OriasSpinner size="sm" />
+                      ) : (
+                        <OriasSvgIcon id="search" size={16} />
+                      )}
+                    </div>
                   </div>
 
                   {cityDropdownOpen && cityInput.trim().length >= 2 && (
