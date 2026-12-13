@@ -116,6 +116,15 @@ export function resolveArticleVisual(article: LibraryArticle): React.ReactNode {
   }
 
   if (article.category === 'numerology') {
+    if (article.topic === 'guides') {
+      return <OriasSvgIcon id="layers" size={21} active />;
+    }
+    if (article.topic === 'positions') {
+      return <OriasAstrologyIcon id="fortune" size={24} active showSpark />;
+    }
+    if (article.topic === 'planes') {
+      return <OriasSvgIcon id="spark-prism" size={21} active />;
+    }
     return <OriasSvgIcon id="grid" size={21} active />;
   }
 
@@ -124,6 +133,14 @@ export function resolveArticleVisual(article: LibraryArticle): React.ReactNode {
   }
 
   return <OriasSvgIcon id="spark-prism" size={21} active />;
+}
+
+export function formatCardTitle(article: LibraryArticle): string {
+  if (article.cardTitle) return article.cardTitle;
+  const sepIdx = article.title.indexOf(' - ');
+  const base = sepIdx > 0 ? article.title.slice(0, sepIdx).trim() : article.title.trim();
+  const withoutTrailingParen = base.replace(/\s*\([^)]*\)\s*$/, '').trim();
+  return withoutTrailingParen || base;
 }
 
 const formatTopicLine = (article: LibraryArticle): string => {
@@ -162,12 +179,12 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article, isActive, onS
           </span>
         </div>
 
-        {/* Zone 2: Clean Editorial Title + Single Breathable Summary */}
+        {/* Zone 2: Clean Concise Core Name + Single Breathable Summary */}
         <h3
           className="mb-2 line-clamp-2 font-display text-[17px] font-bold leading-snug tracking-[-0.01em] text-[#1A1429] transition-colors group-hover:text-[#5227CC]"
           style={{ textWrap: 'balance' }}
         >
-          {article.title}
+          {formatCardTitle(article)}
         </h3>
 
         <p className="line-clamp-3 text-[13.5px] leading-[1.6] text-[#545A6E]">

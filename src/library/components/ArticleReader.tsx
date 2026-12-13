@@ -50,7 +50,11 @@ export const ArticleReader = React.forwardRef<HTMLDivElement, ArticleReaderProps
           ? 'Center'
           : article.topic === 'variables'
             ? 'Variable Group'
-            : 'Aspect Group';
+            : article.topic === 'positions'
+              ? 'Position Group'
+              : article.topic === 'numbers'
+                ? 'Number Group'
+                : 'Aspect Group';
 
     const infoboxItems = [
       { label: 'Discipline', value: article.categoryName, accent: true },

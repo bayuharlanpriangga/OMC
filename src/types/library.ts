@@ -21,14 +21,18 @@ export type HumanDesignTopic =
   | 'channels'
   | 'gates';
 
+export type NumerologyTopic = 'guides' | 'positions' | 'planes' | 'numbers';
+
 export type AspectSubGroup = 'Conjunction' | 'Sextile' | 'Square' | 'Trine' | 'Opposition';
 
 export interface LibraryArticle {
   id: string;
   category: LibraryCategory;
   categoryName: string;
-  topic?: AstrologyTopic | HumanDesignTopic | string;
+  topic?: AstrologyTopic | HumanDesignTopic | NumerologyTopic | string;
   subGroup?: AspectSubGroup | string;
+  /** Optional concise title shown on the grid card before clicking into the reader. */
+  cardTitle?: string;
   title: string;
   subtitle: string;
   readTime: string;

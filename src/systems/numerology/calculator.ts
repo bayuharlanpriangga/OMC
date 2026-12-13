@@ -4,6 +4,8 @@ import {
   NumerologyFigure,
   NumerologyNumber,
   NumerologyPeriod,
+  NumerologyPlaneEntry,
+  NumerologyPlanesOfExpression,
 } from './types';
 
 const PYTHAGOREAN_MAP: Record<string, number> = {
@@ -16,6 +18,21 @@ const PYTHAGOREAN_MAP: Record<string, number> = {
   G: 7, P: 7, Y: 7,
   H: 8, Q: 8, Z: 8,
   I: 9, R: 9,
+};
+
+const PLANE_LETTERS: Record<keyof NumerologyPlanesOfExpression, Set<string>> = {
+  physical: new Set(['D', 'E', 'M', 'W']),
+  mental: new Set(['A', 'G', 'H', 'J', 'L', 'N', 'P']),
+  emotional: new Set(['B', 'I', 'O', 'R', 'S', 'T', 'X', 'Z']),
+  intuitive: new Set(['C', 'F', 'K', 'Q', 'U', 'V', 'Y']),
+};
+
+const ZERO_FIGURE: NumerologyFigure = {
+  value: 0,
+  base: 0,
+  compound: null,
+  isMasterNumber: false,
+  display: '0',
 };
 
 const KARMIC_DEBT_NUMBERS = [13, 14, 16, 19];
@@ -114,6 +131,16 @@ function buildPeriods(values: number[], boundaries: Array<[number, number | null
   return values.map((value, i) => ({ value, startAge: boundaries[i][0], endAge: boundaries[i][1] }));
 }
 
+function buildPlaneEntry(allLetters: string[], planeSet: Set<string>): NumerologyPlaneEntry {
+  const matched = allLetters.filter((ch) => planeSet.has(ch));
+  const raw = matched.reduce((acc, ch) => acc + letterValue(ch), 0);
+  return {
+    figure: raw > 0 ? toFigure(raw) : ZERO_FIGURE,
+    count: matched.length,
+    letters: matched,
+  };
+}
+
 export function calculateNumerology(
   profile: BirthProfile,
   _settings: Record<string, any> = {}
@@ -160,6 +187,7 @@ export function calculateNumerology(
   const hasName = parts.length > 0;
 
   let name: NumerologyCalculationResult['name'] = null;
+  let planesOfExpression: NumerologyCalculationResult['planesOfExpression'] = null;
   let hybrid: NumerologyCalculationResult['hybrid'] = null;
   let destinyNumber: NumerologyNumber | null = null;
   let soulUrgeNumber: NumerologyNumber | null = null;
@@ -176,7 +204,7 @@ export function calculateNumerology(
     const heartsDesire = sumByParts(parts, vowelsOnly);
     const personality = sumByParts(parts, consonantsOnly);
 
-    // Minor = nama depan + belakang saja (nama tengah dilewati). Untuk nama ≤ 2 kata sama dengan versi penuh.
+    // Minor = nama depan + belakang saja (nama tengah dilewati). Untuk nama <= 2 kata sama dengan versi penuh.
     const minorParts = parts.length >= 3 ? [parts[0], parts[parts.length - 1]] : parts;
     const minorExpression = sumByParts(minorParts, all);
     const minorHeartsDesire = sumByParts(minorParts, vowelsOnly);
@@ -185,7 +213,7 @@ export function calculateNumerology(
     const balance = toFigure(parts.reduce((acc, p) => acc + letterValue(p[0]), 0));
     const cornerstone = parts[0][0];
 
-    // Karmic Lessons = angka 1–9 yang tidak muncul di nama; Subconscious Self = 9 − jumlah lesson.
+    // Karmic Lessons = angka 1-9 yang tidak muncul di nama; Subconscious Self = 9 - jumlah lesson.
     const present = new Set<number>();
     for (const part of parts) for (const ch of part) present.add(letterValue(ch));
     const karmicLessons = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((n) => !present.has(n));
@@ -212,11 +240,23 @@ export function calculateNumerology(
         .map((x) => ({ source: x.source, display: x.fig.display })),
     };
 
+    // Planes of Expression (Physical, Mental, Emotional, Intuitive)
+    const allLetters = parts.join('').split('');
+    planesOfExpression = {
+      physical: buildPlaneEntry(allLetters, PLANE_LETTERS.physical),
+      mental: buildPlaneEntry(allLetters, PLANE_LETTERS.mental),
+      emotional: buildPlaneEntry(allLetters, PLANE_LETTERS.emotional),
+      intuitive: buildPlaneEntry(allLetters, PLANE_LETTERS.intuitive),
+    };
+
+    // Hybrid: Maturity = Life Path + Expression; Rational Thought = First Name (reduced, master kept) + Birth Day (reduced, master kept)
     const maturityFigure = toFigure(lifePathFigure.value + expression.value);
+    const firstNameRaw = parts[0].split('').reduce((acc, ch) => acc + letterValue(ch), 0);
+    const rationalThoughtRaw = reduceNumber(firstNameRaw, true).value + birthDayFigure.value;
     hybrid = {
       maturity: maturityFigure,
       lifePathExpressionBridge: Math.abs(lifePathFigure.base - expression.base),
-      rationalThought: toFigure(parts[0].split('').reduce((acc, ch) => acc + letterValue(ch), 0)),
+      rationalThought: toFigure(rationalThoughtRaw),
     };
 
     destinyNumber = getNumberDetails(expression.compound ?? expression.value);
@@ -227,45 +267,68 @@ export function calculateNumerology(
     destinySteps.push(`Name: ${parts.join(' ')}`);
     for (const part of parts) {
       const raw = part.split('').reduce((acc, ch) => acc + letterValue(ch), 0);
-      destinySteps.push(`${part}: ${part.split('').map((ch) => `${ch}${letterValue(ch)}`).join('+')} = ${raw} → ${reduceNumber(raw, true).value}`);
+      destinySteps.push(`${part}: ${part.split('').map((ch) => `${ch}${letterValue(ch)}`).join('+')} = ${raw} -> ${reduceNumber(raw, true).value}`);
     }
-    destinySteps.push(`Sum of reduced names = ${expression.compound ?? expression.value} → ${expression.value}`);
+    destinySteps.push(`Sum of reduced names = ${expression.compound ?? expression.value} -> ${expression.value}`);
   } else {
-    destinySteps.push('Nama tidak mengandung huruf A–Z, angka nama tidak dapat dihitung.');
+    destinySteps.push('Nama tidak mengandung huruf A-Z, angka nama tidak dapat dihitung.');
   }
 
-  // ---------- Distribusi angka (dominant) ----------
-  // Tiap angka di laporan dihitung 1x ke angka tunggalnya (11 → 2, 22 → 4, 33 → 6). Selisih bridge 0 dilewati.
-  const tallyValues: number[] = [
-    lifePathFigure.base,
-    birthDayFigure.base,
-    ...[p1, p2, p3, p4].map((v) => reduceNumber(v, false).value),
-    ...[redMonth.value, redDay.value, redYear.value].map((v) => reduceNumber(v, false).value),
+  // ---------- Distribusi angka berbobot (Persentation Numbers) ----------
+  // Bobot total 100% mengikuti skala numerologi Pythagorean (angka inti berbobot lebih besar daripada angka pendukung).
+  const weightedItems: Array<{ num: number; weight: number }> = [
+    { num: lifePathFigure.base, weight: 17.5 },
+    { num: birthDayFigure.base, weight: 8.0 },
+    ...[p1, p2, p3, p4].map((v) => ({ num: reduceNumber(v, false).value, weight: 2.0 })),
+    ...[redMonth.value, redDay.value, redYear.value].map((v) => ({
+      num: reduceNumber(v, false).value,
+      weight: 1.5,
+    })),
   ];
-  if (name && hybrid) {
-    tallyValues.push(
-      name.expression.base,
-      name.minorExpression.base,
-      name.heartsDesire.base,
-      name.minorHeartsDesire.base,
-      name.personality.base,
-      name.heartPersonalityBridge,
-      name.balance.base,
-      name.subconsciousSelf,
-      hybrid.maturity.base,
-      hybrid.lifePathExpressionBridge,
-      hybrid.rationalThought.base
+  if (name && planesOfExpression && hybrid) {
+    weightedItems.push(
+      { num: name.expression.base, weight: 11.5 },
+      { num: name.minorExpression.base, weight: 3.0 },
+      { num: name.heartsDesire.base, weight: 7.0 },
+      { num: name.minorHeartsDesire.base, weight: 2.5 },
+      { num: name.personality.base, weight: 6.0 },
+      { num: name.heartPersonalityBridge, weight: 2.0 },
+      { num: name.balance.base, weight: 2.5 },
+      { num: letterValue(name.cornerstone), weight: 2.0 },
+      { num: name.subconsciousSelf, weight: 2.0 },
+      { num: planesOfExpression.physical.figure.base, weight: 3.0 },
+      { num: planesOfExpression.mental.figure.base, weight: 3.0 },
+      { num: planesOfExpression.emotional.figure.base, weight: 3.0 },
+      { num: planesOfExpression.intuitive.figure.base, weight: 3.0 },
+      { num: hybrid.maturity.base, weight: 4.0 },
+      { num: hybrid.lifePathExpressionBridge, weight: 2.0 },
+      { num: hybrid.rationalThought.base, weight: 5.5 }
     );
   }
   const tallyCounts = new Map<number, number>();
-  for (const v of tallyValues) if (v >= 1 && v <= 9) tallyCounts.set(v, (tallyCounts.get(v) || 0) + 1);
-  const tallyTotal = Array.from(tallyCounts.values()).reduce((a, b) => a + b, 0);
+  const tallyWeights = new Map<number, number>();
+  let totalWeight = 0;
+  for (const item of weightedItems) {
+    if (item.num >= 1 && item.num <= 9) {
+      tallyCounts.set(item.num, (tallyCounts.get(item.num) || 0) + 1);
+      tallyWeights.set(item.num, (tallyWeights.get(item.num) || 0) + item.weight);
+      totalWeight += item.weight;
+    }
+  }
   const numberDistribution = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => {
     const count = tallyCounts.get(n) || 0;
-    return { number: n, count, percent: tallyTotal ? Math.round((count / tallyTotal) * 1000) / 10 : 0 };
+    const weight = tallyWeights.get(n) || 0;
+    return {
+      number: n,
+      count,
+      percent: totalWeight > 0 ? Math.round((weight / totalWeight) * 1000) / 10 : 0,
+    };
   });
-  const maxCount = Math.max(...numberDistribution.map((e) => e.count));
-  const dominantNumbers = maxCount > 0 ? numberDistribution.filter((e) => e.count === maxCount).map((e) => e.number) : [];
+  const maxPercent = Math.max(...numberDistribution.map((e) => e.percent));
+  const dominantNumbers =
+    maxPercent > 0
+      ? numberDistribution.filter((e) => e.percent === maxPercent).map((e) => e.number)
+      : [];
 
   // ---------- Personal Year ----------
   const now = new Date();
@@ -291,6 +354,7 @@ export function calculateNumerology(
     numberDistribution,
     dominantNumbers,
     name,
+    planesOfExpression,
     hybrid,
     digitBreakdown: {
       lifePathSteps: [

@@ -37,17 +37,20 @@ const ReportRow: React.FC<{
 );
 
 const ageRange = (p: NumerologyPeriod) =>
-  p.endAge === null ? `Age ${p.startAge}+` : `Age ${p.startAge}–${p.endAge}`;
+  p.endAge === null ? `Age ${p.startAge}+` : `Age ${p.startAge}-${p.endAge}`;
 
 const isCurrentPeriod = (p: NumerologyPeriod, age: number) =>
   age >= p.startAge && (p.endAge === null || age <= p.endAge);
 
 const REPORT_TABS = [
-  { id: 'birth', label: 'Birth' },
+  { id: 'birth', label: 'Date of Birth' },
   { id: 'name', label: 'Name' },
+  { id: 'planes', label: 'Planes of Expression' },
   { id: 'hybrid', label: 'Hybrid' },
-  { id: 'dominant', label: 'Dominant' },
+  { id: 'dominant', label: 'Persentation' },
 ] as const;
+
+type ReportTabId = (typeof REPORT_TABS)[number]['id'];
 
 export const NumerologyResult: React.FC<SystemResultPageProps<NumerologyCalculationResult>> = ({
   result,
@@ -65,7 +68,7 @@ export const NumerologyResult: React.FC<SystemResultPageProps<NumerologyCalculat
     birthdayNumber,
     maturityNumber,
   } = data;
-  const [reportTab, setReportTab] = useState<'birth' | 'name' | 'hybrid' | 'dominant'>('birth');
+  const [reportTab, setReportTab] = useState<ReportTabId>('birth');
 
   const coreCards = [
     {
@@ -187,7 +190,7 @@ export const NumerologyResult: React.FC<SystemResultPageProps<NumerologyCalculat
           <OriasTabs
             tabs={REPORT_TABS}
             value={reportTab}
-            onChange={(next) => setReportTab(next as 'birth' | 'name' | 'hybrid' | 'dominant')}
+            onChange={(next) => setReportTab(next as ReportTabId)}
             size="md"
           />
         </div>
@@ -297,7 +300,7 @@ export const NumerologyResult: React.FC<SystemResultPageProps<NumerologyCalculat
                     label="Karmic Lessons"
                     value={
                       data.name.karmicLessons.length === 0
-                        ? '—'
+                        ? '-'
                         : data.name.karmicLessons.join(', ')
                     }
                     caption="Numbers missing from your name"
@@ -313,7 +316,37 @@ export const NumerologyResult: React.FC<SystemResultPageProps<NumerologyCalculat
             </div>
           ) : (
             <p className="py-4 text-sm text-[#545A6E]">
-              Name numbers could not be calculated because the name has no A–Z letters.
+              Name numbers could not be calculated because the name has no A-Z letters.
+            </p>
+          ))}
+
+        {reportTab === 'planes' &&
+          (data.planesOfExpression ? (
+            <div className="max-w-2xl">
+              <ReportRow
+                label="Plane of Expression Physical"
+                value={data.planesOfExpression.physical.figure.display}
+                caption={`Letters D, E, M, W · ${data.planesOfExpression.physical.count} letter${data.planesOfExpression.physical.count === 1 ? '' : 's'}${data.planesOfExpression.physical.letters.length ? ` (${data.planesOfExpression.physical.letters.join(', ')})` : ''}`}
+              />
+              <ReportRow
+                label="Plane of Expression Mental"
+                value={data.planesOfExpression.mental.figure.display}
+                caption={`Letters A, G, H, J, L, N, P · ${data.planesOfExpression.mental.count} letter${data.planesOfExpression.mental.count === 1 ? '' : 's'}${data.planesOfExpression.mental.letters.length ? ` (${data.planesOfExpression.mental.letters.join(', ')})` : ''}`}
+              />
+              <ReportRow
+                label="Plane of Expression Emotional"
+                value={data.planesOfExpression.emotional.figure.display}
+                caption={`Letters B, I, O, R, S, T, X, Z · ${data.planesOfExpression.emotional.count} letter${data.planesOfExpression.emotional.count === 1 ? '' : 's'}${data.planesOfExpression.emotional.letters.length ? ` (${data.planesOfExpression.emotional.letters.join(', ')})` : ''}`}
+              />
+              <ReportRow
+                label="Plane of Expression Intuitive"
+                value={data.planesOfExpression.intuitive.figure.display}
+                caption={`Letters C, F, K, Q, U, V, Y · ${data.planesOfExpression.intuitive.count} letter${data.planesOfExpression.intuitive.count === 1 ? '' : 's'}${data.planesOfExpression.intuitive.letters.length ? ` (${data.planesOfExpression.intuitive.letters.join(', ')})` : ''}`}
+              />
+            </div>
+          ) : (
+            <p className="py-4 text-sm text-[#545A6E]">
+              Planes of Expression could not be calculated because the name has no A-Z letters.
             </p>
           ))}
 
@@ -333,12 +366,12 @@ export const NumerologyResult: React.FC<SystemResultPageProps<NumerologyCalculat
               <ReportRow
                 label="Rational Thought"
                 value={data.hybrid.rationalThought.display}
-                caption="First name"
+                caption="First name + Birth Day"
               />
             </div>
           ) : (
             <p className="py-4 text-sm text-[#545A6E]">
-              Hybrid numbers could not be calculated because the name has no A–Z letters.
+              Hybrid numbers could not be calculated because the name has no A-Z letters.
             </p>
           ))}
 
@@ -348,17 +381,17 @@ export const NumerologyResult: React.FC<SystemResultPageProps<NumerologyCalculat
               <p className="text-sm font-semibold text-[#1A1429]">
                 Dominant number{data.dominantNumbers.length > 1 ? 's' : ''}:{' '}
                 <span className="font-display text-base font-bold text-[#5227CC]">
-                  {data.dominantNumbers.join(', ') || '—'}
+                  {data.dominantNumbers.join(', ') || '-'}
                 </span>
               </p>
               <p className="mt-0.5 text-xs text-[#545A6E]">
-                How often each number appears across all figures in this report. Master numbers
-                count as their single digit.
+                Weighted percentage of numbers 1-9 across all Birth, Name, Planes of Expression, and
+                Hybrid figures. Master numbers count toward their base single digit.
               </p>
             </div>
 
             <div className="space-y-3">
-              {data.numberDistribution.map((e) => {
+              {[...data.numberDistribution].reverse().map((e) => {
                 const dominant = data.dominantNumbers.includes(e.number);
                 return (
                   <OriasProgress

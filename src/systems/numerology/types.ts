@@ -57,10 +57,23 @@ export interface NumerologyNameSection {
   nameKarmicDebts: { source: string; display: string }[];
 }
 
-export interface NumerologyDistributionEntry {
-  number: number; // 1–9
+export interface NumerologyPlaneEntry {
+  figure: NumerologyFigure;
   count: number;
-  /** Persentase dari seluruh angka di laporan, 1 desimal. */
+  letters: string[];
+}
+
+export interface NumerologyPlanesOfExpression {
+  physical: NumerologyPlaneEntry;
+  mental: NumerologyPlaneEntry;
+  emotional: NumerologyPlaneEntry;
+  intuitive: NumerologyPlaneEntry;
+}
+
+export interface NumerologyDistributionEntry {
+  number: number; // 1-9
+  count: number;
+  /** Persentase berbobot dari seluruh angka di laporan, 1 desimal. */
   percent: number;
 }
 
@@ -73,7 +86,7 @@ export interface NumerologyHybridSection {
 export interface NumerologyCalculationResult {
   lifePathNumber: NumerologyNumber;
   birthdayNumber: NumerologyNumber;
-  /** Null jika nama tidak mengandung huruf A–Z. */
+  /** Null jika nama tidak mengandung huruf A-Z. */
   destinyNumber: NumerologyNumber | null;
   soulUrgeNumber: NumerologyNumber | null;
   personalityNumber: NumerologyNumber | null;
@@ -83,12 +96,14 @@ export interface NumerologyCalculationResult {
   currentAge: number;
   calculationMethod: 'Pythagorean' | 'Chaldean';
   birth: NumerologyBirthSection;
-  /** Frekuensi angka 1–9 di seluruh angka laporan (master number dihitung sebagai angka tunggalnya). */
+  /** Distribusi berbobot angka 1-9 di seluruh angka laporan (master number dihitung sebagai angka tunggalnya). */
   numberDistribution: NumerologyDistributionEntry[];
-  /** Angka dengan frekuensi tertinggi (bisa lebih dari satu jika seri). */
+  /** Angka dengan persentase tertinggi (bisa lebih dari satu jika seri). */
   dominantNumbers: number[];
-  /** Null jika nama tidak mengandung huruf A–Z. */
+  /** Null jika nama tidak mengandung huruf A-Z. */
   name: NumerologyNameSection | null;
+  /** 4 Planes of Expression (Physical, Mental, Emotional, Intuitive); null jika nama kosong. */
+  planesOfExpression: NumerologyPlanesOfExpression | null;
   hybrid: NumerologyHybridSection | null;
   digitBreakdown: {
     lifePathSteps: string[];

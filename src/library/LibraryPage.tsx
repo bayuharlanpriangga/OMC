@@ -26,7 +26,6 @@ interface SubTopicDef {
 
 const SUB_TOPICS_BY_SYSTEM: Partial<Record<SystemId, SubTopicDef[]>> = {
   astrology: [
-    { id: 'all', label: 'All' },
     { id: 'guides', label: 'Guides' },
     { id: 'planets', label: 'Planets' },
     { id: 'signs', label: 'Signs' },
@@ -36,7 +35,6 @@ const SUB_TOPICS_BY_SYSTEM: Partial<Record<SystemId, SubTopicDef[]>> = {
     { id: 'asteroids', label: 'Asteroids' },
   ],
   'human-design': [
-    { id: 'all', label: 'All' },
     { id: 'guides', label: 'Guides' },
     { id: 'types', label: 'Types' },
     { id: 'authorities', label: 'Authorities' },
@@ -46,6 +44,17 @@ const SUB_TOPICS_BY_SYSTEM: Partial<Record<SystemId, SubTopicDef[]>> = {
     { id: 'channels', label: 'Channels' },
     { id: 'gates', label: 'Gates' },
   ],
+  numerology: [
+    { id: 'guides', label: 'Guides' },
+    { id: 'positions', label: 'Positions' },
+    { id: 'planes', label: 'Planes' },
+    { id: 'numbers', label: 'Numbers' },
+  ],
+};
+
+const getDefaultTopicForSystem = (systemId: SystemId): string => {
+  const topics = SUB_TOPICS_BY_SYSTEM[systemId];
+  return topics && topics.length > 0 ? topics[0].id : '';
 };
 
 const CATEGORIES: ReadonlyArray<{ id: SystemId; label: string }> = [
@@ -61,9 +70,12 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
   initialCategory = 'astrology',
   onStartCalculationForSystem,
 }) => {
-  const [selectedCategory, setSelectedCategory] = useState<SystemId>(initialCategory || 'astrology');
-  const [selectedTopic, setSelectedTopic] = useState<string>('all');
-  const [selectedSubGroup, setSelectedSubGroup] = useState<string>('all');
+  const startCategory = initialCategory || 'astrology';
+  const [selectedCategory, setSelectedCategory] = useState<SystemId>(startCategory);
+  const [selectedTopic, setSelectedTopic] = useState<string>(() =>
+    getDefaultTopicForSystem(startCategory)
+  );
+  const [selectedSubGroup, setSelectedSubGroup] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
   const [readingArticle, setReadingArticle] = useState<LibraryArticle | null>(null);
   const readerRef = useRef<HTMLDivElement | null>(null);
@@ -71,32 +83,48 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
   useEffect(() => {
     if (initialCategory) {
       setSelectedCategory(initialCategory);
-      setSelectedTopic('all');
-      setSelectedSubGroup('all');
+      setSelectedTopic(getDefaultTopicForSystem(initialCategory));
+      setSelectedSubGroup('');
     }
   }, [initialCategory]);
 
   const availableSubTopics = SUB_TOPICS_BY_SYSTEM[selectedCategory] || null;
 
+  const effectiveTopic = useMemo(() => {
+    if (!availableSubTopics || availableSubTopics.length === 0) return '';
+    return availableSubTopics.some((t) => t.id === selectedTopic)
+      ? selectedTopic
+      : availableSubTopics[0].id;
+  }, [availableSubTopics, selectedTopic]);
+
   const subTopicTabs = useMemo(() => {
     if (!availableSubTopics) return [];
     const systemItems = LIBRARY_ARTICLES.filter((a) => a.category === selectedCategory);
     return availableSubTopics.map((st) => {
-      const count =
-        st.id === 'all'
-          ? systemItems.length
-          : systemItems.filter((a) => a.topic === st.id).length;
+      const isActive = st.id === effectiveTopic;
+      if (!isActive) {
+        return {
+          id: st.id,
+          label: st.label,
+        };
+      }
+      const count = systemItems.filter((a) => a.topic === st.id).length;
       return {
         id: st.id,
-        label: `${st.label} (${count})`,
+        label: `${st.label} ${count}`,
       };
     });
-  }, [availableSubTopics, selectedCategory]);
+  }, [availableSubTopics, effectiveTopic, selectedCategory]);
 
   const subGroupOptions = useMemo<OriasDropDownOption[]>(() => {
-    if (selectedCategory !== 'human-design' || selectedTopic !== 'variables') return [];
+    const hasMultiSubGroups =
+      (selectedCategory === 'human-design' && effectiveTopic === 'variables') ||
+      (selectedCategory === 'numerology' &&
+        (effectiveTopic === 'positions' || effectiveTopic === 'numbers'));
+
+    if (!hasMultiSubGroups) return [];
     const topicItems = LIBRARY_ARTICLES.filter(
-      (a) => a.category === selectedCategory && a.topic === selectedTopic
+      (a) => a.category === selectedCategory && a.topic === effectiveTopic
     );
     const counts = new Map<string, number>();
     for (const item of topicItems) {
@@ -106,27 +134,28 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
     }
     if (counts.size <= 1) return [];
 
-    return [
-      { value: 'all', label: 'Semua Variables', badge: String(topicItems.length) },
-      ...Array.from(counts.entries()).map(([group, count]) => ({
-        value: group,
-        label: group,
-        badge: String(count),
-      })),
-    ];
-  }, [selectedCategory, selectedTopic]);
+    return Array.from(counts.entries()).map(([group, count]) => ({
+      value: group,
+      label: group,
+      badge: String(count),
+    }));
+  }, [effectiveTopic, selectedCategory]);
+
+  const effectiveSubGroup = useMemo(() => {
+    if (subGroupOptions.length === 0) return '';
+    return subGroupOptions.some((o) => o.value === selectedSubGroup)
+      ? selectedSubGroup
+      : subGroupOptions[0].value;
+  }, [selectedSubGroup, subGroupOptions]);
 
   const filteredArticles = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
     return LIBRARY_ARTICLES.filter((article) => {
       const matchesCategory = q.length > 0 || article.category === selectedCategory;
       const matchesTopic =
-        q.length > 0 || !availableSubTopics || selectedTopic === 'all' || article.topic === selectedTopic;
+        q.length > 0 || !availableSubTopics || article.topic === effectiveTopic;
       const matchesSubGroup =
-        q.length > 0 ||
-        subGroupOptions.length === 0 ||
-        selectedSubGroup === 'all' ||
-        article.subGroup === selectedSubGroup;
+        q.length > 0 || subGroupOptions.length === 0 || article.subGroup === effectiveSubGroup;
       const matchesSearch =
         !q ||
         article.title.toLowerCase().includes(q) ||
@@ -138,7 +167,14 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
 
       return matchesCategory && matchesTopic && matchesSubGroup && matchesSearch;
     });
-  }, [availableSubTopics, searchQuery, selectedCategory, selectedSubGroup, selectedTopic, subGroupOptions.length]);
+  }, [
+    availableSubTopics,
+    effectiveSubGroup,
+    effectiveTopic,
+    searchQuery,
+    selectedCategory,
+    subGroupOptions.length,
+  ]);
 
   const handleSelectArticle = (article: LibraryArticle) => {
     setReadingArticle(article);
@@ -153,8 +189,8 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
 
   const handleResetFilters = () => {
     setSelectedCategory('astrology');
-    setSelectedTopic('all');
-    setSelectedSubGroup('all');
+    setSelectedTopic(getDefaultTopicForSystem('astrology'));
+    setSelectedSubGroup('');
     setSearchQuery('');
   };
 
@@ -173,8 +209,8 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                   defaultOpen
                   onChange={(val) => {
                     setSelectedCategory(val);
-                    setSelectedTopic('all');
-                    setSelectedSubGroup('all');
+                    setSelectedTopic(getDefaultTopicForSystem(val));
+                    setSelectedSubGroup('');
                     handleBackToGrid();
                   }}
                   ariaLabel="Metaphysical Systems"
@@ -189,7 +225,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                   expandDirection="left"
                   size="md"
                   expandedWidthClass="w-[240px] sm:w-[320px]"
-                  placeholder="Cari konsep, planet, tipe, channel, gate, profil, variabel..."
+                  placeholder="Cari konsep, planet, gate, variabel, life path, angka..."
                   ariaLabel="Cari artikel perpustakaan"
                   openAriaLabel="Buka kolom pencarian perpustakaan"
                 />
@@ -202,10 +238,10 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                 <div className="min-w-0 flex-1 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   <OriasTabs
                     tabs={subTopicTabs}
-                    value={selectedTopic}
+                    value={effectiveTopic}
                     onChange={(topicId) => {
                       setSelectedTopic(topicId);
-                      setSelectedSubGroup('all');
+                      setSelectedSubGroup('');
                       handleBackToGrid();
                     }}
                     ariaLabel="Filter topik artikel"
@@ -218,7 +254,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                 {subGroupOptions.length > 0 && (
                   <div className="w-full shrink-0 sm:w-[235px]">
                     <OriasDropDown
-                      value={selectedSubGroup}
+                      value={effectiveSubGroup}
                       options={subGroupOptions}
                       onChange={(val) => {
                         setSelectedSubGroup(val);
@@ -240,10 +276,10 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
               ref={readerRef}
               article={readingArticle}
               backLabel={
-                selectedSubGroup !== 'all' && subGroupOptions.length > 0
-                  ? selectedSubGroup
-                  : selectedTopic !== 'all' && availableSubTopics
-                    ? availableSubTopics.find((t) => t.id === selectedTopic)?.label ||
+                effectiveSubGroup && subGroupOptions.length > 0
+                  ? effectiveSubGroup
+                  : effectiveTopic && availableSubTopics
+                    ? availableSubTopics.find((t) => t.id === effectiveTopic)?.label ||
                       CATEGORIES.find((c) => c.id === selectedCategory)?.label ||
                       readingArticle.categoryName
                     : CATEGORIES.find((c) => c.id === selectedCategory)?.label ||

@@ -55,7 +55,7 @@ export function mapNumerologyResult(
     interpretations.push({
       title: `Current Pinnacle ${idx}: ${pinnacleNow.value}`,
       category: 'Life Stage Pinnacle',
-      summary: `The dominant lesson of your current life stage (age ${pinnacleNow.startAge}${pinnacleNow.endAge === null ? '+' : `–${pinnacleNow.endAge}`}).`,
+      summary: `The dominant lesson of your current life stage (age ${pinnacleNow.startAge}${pinnacleNow.endAge === null ? '+' : `-${pinnacleNow.endAge}`}).`,
       content: `You are in your ${['first', 'second', 'third', 'fourth'][idx - 1]} Pinnacle, vibrating as ${pinnacleNow.value}. This stage highlights the themes of that number as the main opportunity and focus for this period of life.`,
       keywords: [`Pinnacle ${pinnacleNow.value}`],
     });
