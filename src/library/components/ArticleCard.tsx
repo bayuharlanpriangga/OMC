@@ -115,6 +115,24 @@ export function resolveArticleVisual(article: LibraryArticle): React.ReactNode {
   }
 
   if (article.category === 'zi-wei-dou-shu') {
+    if (article.topic === 'guides') {
+      return <OriasSvgIcon id="layers" size={21} active />;
+    }
+    if (article.topic === 'palaces') {
+      return <OriasSvgIcon id="grid" size={21} active />;
+    }
+    if (article.topic === 'bureaus') {
+      return <OriasSvgIcon id="spark-prism" size={21} active />;
+    }
+    if (article.topic === 'major-stars') {
+      return <OriasAstrologyIcon id="sun" size={24} active showSpark />;
+    }
+    if (article.topic === 'minor-stars') {
+      return <OriasAstrologyIcon id="moon" size={24} active showSpark />;
+    }
+    if (article.topic === 'transformations') {
+      return <OriasAstrologyIcon id="north-node" size={24} active showSpark />;
+    }
     return <OriasAstrologyIcon id="jupiter" size={24} active showSpark />;
   }
 

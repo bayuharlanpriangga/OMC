@@ -35,13 +35,22 @@ export type BaZiTopic =
   | 'symbolic-stars'
   | 'archetypes';
 
+export type ZiWeiTopic =
+  | 'guides'
+  | 'palaces'
+  | 'bureaus'
+  | 'major-stars'
+  | 'minor-stars'
+  | 'transformations'
+  | 'formations';
+
 export type AspectSubGroup = 'Conjunction' | 'Sextile' | 'Square' | 'Trine' | 'Opposition';
 
 export interface LibraryArticle {
   id: string;
   category: LibraryCategory;
   categoryName: string;
-  topic?: AstrologyTopic | HumanDesignTopic | NumerologyTopic | BaZiTopic | string;
+  topic?: AstrologyTopic | HumanDesignTopic | NumerologyTopic | BaZiTopic | ZiWeiTopic | string;
   subGroup?: AspectSubGroup | string;
   /** Optional concise title shown on the grid card before clicking into the reader. */
   cardTitle?: string;

@@ -62,6 +62,15 @@ const SUB_TOPICS_BY_SYSTEM: Partial<Record<SystemId, SubTopicDef[]>> = {
     { id: 'symbolic-stars', label: 'Symbolic Stars' },
     { id: 'archetypes', label: 'Archetypes' },
   ],
+  'zi-wei-dou-shu': [
+    { id: 'guides', label: 'Guides' },
+    { id: 'palaces', label: 'Palaces' },
+    { id: 'bureaus', label: 'Bureaus' },
+    { id: 'major-stars', label: 'Major Stars' },
+    { id: 'minor-stars', label: 'Minor Stars' },
+    { id: 'transformations', label: 'Transformations' },
+    { id: 'formations', label: 'Formations' },
+  ],
 };
 
 const getDefaultTopicForSystem = (systemId: SystemId): string => {
