@@ -14,7 +14,10 @@ interface ArticleReaderProps {
 export const ArticleReader = React.forwardRef<HTMLDivElement, ArticleReaderProps>(
   ({ article, backLabel, onBack, onStartCalculationForSystem }, ref) => {
     const topicLabel = article.topic
-      ? article.topic.charAt(0).toUpperCase() + article.topic.slice(1)
+      ? article.topic
+          .split('-')
+          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+          .join(' ')
       : null;
 
     const activeBackLabel = backLabel || article.categoryName;
@@ -50,11 +53,17 @@ export const ArticleReader = React.forwardRef<HTMLDivElement, ArticleReaderProps
           ? 'Center'
           : article.topic === 'variables'
             ? 'Variable Group'
-            : article.topic === 'positions'
+            : article.topic === 'cross'
+              ? 'Angle'
+              : article.topic === 'positions'
               ? 'Position Group'
               : article.topic === 'numbers'
                 ? 'Number Group'
-                : 'Aspect Group';
+                : article.topic === 'interactions'
+                  ? 'Interaction Group'
+                  : article.topic === 'archetypes'
+                    ? 'Archetype Group'
+                    : 'Aspect Group';
 
     const infoboxItems = [
       { label: 'Discipline', value: article.categoryName, accent: true },

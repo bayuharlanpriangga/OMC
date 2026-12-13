@@ -43,12 +43,24 @@ const SUB_TOPICS_BY_SYSTEM: Partial<Record<SystemId, SubTopicDef[]>> = {
     { id: 'variables', label: 'Variables' },
     { id: 'channels', label: 'Channels' },
     { id: 'gates', label: 'Gates' },
+    { id: 'cross', label: 'Cross' },
   ],
   numerology: [
     { id: 'guides', label: 'Guides' },
     { id: 'positions', label: 'Positions' },
     { id: 'planes', label: 'Planes' },
     { id: 'numbers', label: 'Numbers' },
+  ],
+  bazi: [
+    { id: 'guides', label: 'Guides' },
+    { id: 'pillars', label: 'Pillars' },
+    { id: 'elements', label: 'Elements' },
+    { id: 'stems', label: 'Stems' },
+    { id: 'branches', label: 'Branches' },
+    { id: 'ten-gods', label: 'Ten Gods' },
+    { id: 'interactions', label: 'Interactions' },
+    { id: 'symbolic-stars', label: 'Symbolic Stars' },
+    { id: 'archetypes', label: 'Archetypes' },
   ],
 };
 
@@ -118,14 +130,58 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
 
   const subGroupOptions = useMemo<OriasDropDownOption[]>(() => {
     const hasMultiSubGroups =
-      (selectedCategory === 'human-design' && effectiveTopic === 'variables') ||
+      (selectedCategory === 'human-design' &&
+        (effectiveTopic === 'variables' || effectiveTopic === 'cross')) ||
       (selectedCategory === 'numerology' &&
-        (effectiveTopic === 'positions' || effectiveTopic === 'numbers'));
+        (effectiveTopic === 'positions' || effectiveTopic === 'numbers')) ||
+      (selectedCategory === 'bazi' &&
+        (effectiveTopic === 'interactions' || effectiveTopic === 'archetypes'));
 
     if (!hasMultiSubGroups) return [];
     const topicItems = LIBRARY_ARTICLES.filter(
       (a) => a.category === selectedCategory && a.topic === effectiveTopic
     );
+
+    if (selectedCategory === 'bazi' && effectiveTopic === 'interactions') {
+      const parentMap = new Map<
+        string,
+        { total: number; children: Map<string, { value: string; count: number }> }
+      >();
+
+      for (const item of topicItems) {
+        if (!item.subGroup) continue;
+        const parts = item.subGroup.split(' · ');
+        const parentLabel = parts[0]?.trim();
+        const childLabel = parts.slice(1).join(' · ').trim();
+        if (!parentLabel || !childLabel) continue;
+
+        let parentEntry = parentMap.get(parentLabel);
+        if (!parentEntry) {
+          parentEntry = { total: 0, children: new Map() };
+          parentMap.set(parentLabel, parentEntry);
+        }
+        parentEntry.total += 1;
+
+        const existingChild = parentEntry.children.get(childLabel);
+        if (existingChild) {
+          existingChild.count += 1;
+        } else {
+          parentEntry.children.set(childLabel, { value: item.subGroup, count: 1 });
+        }
+      }
+
+      return Array.from(parentMap.entries()).map(([parentLabel, entry]) => ({
+        value: parentLabel,
+        label: parentLabel,
+        badge: String(entry.total),
+        children: Array.from(entry.children.entries()).map(([childLabel, child]) => ({
+          value: child.value,
+          label: childLabel,
+          badge: String(child.count),
+        })),
+      }));
+    }
+
     const counts = new Map<string, number>();
     for (const item of topicItems) {
       if (item.subGroup) {
@@ -141,12 +197,32 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
     }));
   }, [effectiveTopic, selectedCategory]);
 
+  const selectableSubGroupValues = useMemo(() => {
+    const leaves: string[] = [];
+    const collect = (opts: readonly OriasDropDownOption[]) => {
+      for (const opt of opts) {
+        if (opt.children && opt.children.length > 0) {
+          collect(opt.children);
+        } else {
+          leaves.push(opt.value);
+        }
+      }
+    };
+    collect(subGroupOptions);
+    return leaves;
+  }, [subGroupOptions]);
+
+  const hasNestedSubGroups = useMemo(
+    () => subGroupOptions.some((opt) => opt.children && opt.children.length > 0),
+    [subGroupOptions]
+  );
+
   const effectiveSubGroup = useMemo(() => {
-    if (subGroupOptions.length === 0) return '';
-    return subGroupOptions.some((o) => o.value === selectedSubGroup)
+    if (selectableSubGroupValues.length === 0) return '';
+    return selectableSubGroupValues.includes(selectedSubGroup)
       ? selectedSubGroup
-      : subGroupOptions[0].value;
-  }, [selectedSubGroup, subGroupOptions]);
+      : selectableSubGroupValues[0];
+  }, [selectedSubGroup, selectableSubGroupValues]);
 
   const filteredArticles = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
@@ -225,7 +301,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                   expandDirection="left"
                   size="md"
                   expandedWidthClass="w-[240px] sm:w-[320px]"
-                  placeholder="Cari konsep, planet, gate, variabel, life path, angka..."
+                  placeholder="Cari konsep, planet, gate, life path, day master, ten gods..."
                   ariaLabel="Cari artikel perpustakaan"
                   openAriaLabel="Buka kolom pencarian perpustakaan"
                 />
@@ -252,7 +328,11 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                 </div>
 
                 {subGroupOptions.length > 0 && (
-                  <div className="w-full shrink-0 sm:w-[235px]">
+                  <div
+                    className={
+                      hasNestedSubGroups ? 'w-full shrink-0 sm:w-[290px]' : 'w-full shrink-0 sm:w-[235px]'
+                    }
+                  >
                     <OriasDropDown
                       value={effectiveSubGroup}
                       options={subGroupOptions}
@@ -261,6 +341,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                         handleBackToGrid();
                       }}
                       size="sm"
+                      displayPath
                       ariaLabel="Filter kelompok artikel"
                       className="w-full"
                     />

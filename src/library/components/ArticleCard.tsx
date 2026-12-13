@@ -108,6 +108,9 @@ export function resolveArticleVisual(article: LibraryArticle): React.ReactNode {
     if (article.topic === 'gates') {
       return <OriasAstrologyIcon id="fortune" size={24} active showSpark />;
     }
+    if (article.topic === 'cross') {
+      return <OriasAstrologyIcon id="jupiter" size={24} active showSpark />;
+    }
     return <OriasAstrologyIcon id="uranus" size={24} active showSpark />;
   }
 
@@ -129,6 +132,33 @@ export function resolveArticleVisual(article: LibraryArticle): React.ReactNode {
   }
 
   if (article.category === 'bazi') {
+    if (article.topic === 'guides') {
+      return <OriasSvgIcon id="layers" size={21} active />;
+    }
+    if (article.topic === 'pillars') {
+      return <OriasSvgIcon id="grid" size={21} active />;
+    }
+    if (article.topic === 'elements') {
+      return <OriasSvgIcon id="spark-prism" size={21} active />;
+    }
+    if (article.topic === 'stems') {
+      return <OriasAstrologyIcon id="sun" size={24} active showSpark />;
+    }
+    if (article.topic === 'branches') {
+      return <OriasAstrologyIcon id="moon" size={24} active showSpark />;
+    }
+    if (article.topic === 'ten-gods') {
+      return <OriasAstrologyIcon id="fortune" size={24} active showSpark />;
+    }
+    if (article.topic === 'interactions') {
+      return <OriasSvgIcon id="spark-prism" size={21} active />;
+    }
+    if (article.topic === 'symbolic-stars') {
+      return <OriasAstrologyIcon id="north-node" size={24} active showSpark />;
+    }
+    if (article.topic === 'archetypes') {
+      return <OriasAstrologyIcon id="jupiter" size={24} active showSpark />;
+    }
     return <OriasSvgIcon id="layers" size={21} active />;
   }
 
@@ -143,9 +173,15 @@ export function formatCardTitle(article: LibraryArticle): string {
   return withoutTrailingParen || base;
 }
 
+const formatTopicLabel = (topic: string): string =>
+  topic
+    .split('-')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+
 const formatTopicLine = (article: LibraryArticle): string => {
   if (!article.topic) return article.categoryName;
-  const topicLabel = article.topic.charAt(0).toUpperCase() + article.topic.slice(1);
+  const topicLabel = formatTopicLabel(article.topic);
   if (article.subGroup) {
     return `${topicLabel} · ${article.subGroup}`;
   }

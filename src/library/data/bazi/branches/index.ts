@@ -1,0 +1,43 @@
+import { LibraryArticle } from '../../../../types/library';
+import { BRANCH_ZI_ARTICLE } from './zi';
+import { BRANCH_CHOU_ARTICLE } from './chou';
+import { BRANCH_YIN_ARTICLE } from './yin';
+import { BRANCH_MAO_ARTICLE } from './mao';
+import { BRANCH_CHEN_ARTICLE } from './chen';
+import { BRANCH_SI_ARTICLE } from './si';
+import { BRANCH_WU_ARTICLE } from './wu';
+import { BRANCH_WEI_ARTICLE } from './wei';
+import { BRANCH_SHEN_ARTICLE } from './shen';
+import { BRANCH_YOU_ARTICLE } from './you';
+import { BRANCH_XU_ARTICLE } from './xu';
+import { BRANCH_HAI_ARTICLE } from './hai';
+
+export {
+  BRANCH_ZI_ARTICLE,
+  BRANCH_CHOU_ARTICLE,
+  BRANCH_YIN_ARTICLE,
+  BRANCH_MAO_ARTICLE,
+  BRANCH_CHEN_ARTICLE,
+  BRANCH_SI_ARTICLE,
+  BRANCH_WU_ARTICLE,
+  BRANCH_WEI_ARTICLE,
+  BRANCH_SHEN_ARTICLE,
+  BRANCH_YOU_ARTICLE,
+  BRANCH_XU_ARTICLE,
+  BRANCH_HAI_ARTICLE,
+};
+
+export const BAZI_BRANCH_ARTICLES: LibraryArticle[] = [
+  BRANCH_ZI_ARTICLE,
+  BRANCH_CHOU_ARTICLE,
+  BRANCH_YIN_ARTICLE,
+  BRANCH_MAO_ARTICLE,
+  BRANCH_CHEN_ARTICLE,
+  BRANCH_SI_ARTICLE,
+  BRANCH_WU_ARTICLE,
+  BRANCH_WEI_ARTICLE,
+  BRANCH_SHEN_ARTICLE,
+  BRANCH_YOU_ARTICLE,
+  BRANCH_XU_ARTICLE,
+  BRANCH_HAI_ARTICLE,
+];

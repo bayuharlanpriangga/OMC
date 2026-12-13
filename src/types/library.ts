@@ -19,9 +19,21 @@ export type HumanDesignTopic =
   | 'profiles'
   | 'variables'
   | 'channels'
-  | 'gates';
+  | 'gates'
+  | 'cross';
 
 export type NumerologyTopic = 'guides' | 'positions' | 'planes' | 'numbers';
+
+export type BaZiTopic =
+  | 'guides'
+  | 'pillars'
+  | 'elements'
+  | 'stems'
+  | 'branches'
+  | 'ten-gods'
+  | 'interactions'
+  | 'symbolic-stars'
+  | 'archetypes';
 
 export type AspectSubGroup = 'Conjunction' | 'Sextile' | 'Square' | 'Trine' | 'Opposition';
 
@@ -29,7 +41,7 @@ export interface LibraryArticle {
   id: string;
   category: LibraryCategory;
   categoryName: string;
-  topic?: AstrologyTopic | HumanDesignTopic | NumerologyTopic | string;
+  topic?: AstrologyTopic | HumanDesignTopic | NumerologyTopic | BaZiTopic | string;
   subGroup?: AspectSubGroup | string;
   /** Optional concise title shown on the grid card before clicking into the reader. */
   cardTitle?: string;
