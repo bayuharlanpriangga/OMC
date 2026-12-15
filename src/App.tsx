@@ -54,6 +54,7 @@ export default function App() {
   // Navigation State
   const [currentTab, setCurrentTab] = useState<AppNavTab>(getInitialTab);
   const [libraryInitialCategory, setLibraryInitialCategory] = useState<SystemId>('astrology');
+  const [libraryActivityTitle, setLibraryActivityTitle] = useState<string>('Library');
 
   // Orias Toasts
   const { toasts, push: pushToast, dismiss: dismissToast } = useOriasToasts();
@@ -289,7 +290,51 @@ export default function App() {
         ? 'Library'
         : currentTab === 'login'
           ? 'Masuk Akun'
-          : 'Metaphysica';
+          : 'Orias';
+
+  // Keep browser tab title synced with current page, sub-page, modal, or calculation activity
+  useEffect(() => {
+    const sanitize = (text: string) => text.replace(/\s*[—–]\s*/g, ' | ').trim();
+
+    let activityTitle = 'Beranda';
+
+    if (birthDataModalOpen) {
+      activityTitle = 'Profil Lahir';
+    } else if (accountModalOpen) {
+      activityTitle = 'Kelola Akun';
+    } else if (generationWizardOpen) {
+      const targetSystemName = initialGenerationSystemId
+        ? METAPHYSICAL_SYSTEMS[initialGenerationSystemId]?.name
+        : undefined;
+      activityTitle = targetSystemName ? `Hitung Chart ${targetSystemName}` : 'Hitung Chart';
+    } else if (isGenerating) {
+      const targetLabel = generationContext?.chartTypeName
+        ? `${generationContext.systemName} (${generationContext.chartTypeName})`
+        : generationContext?.systemName || 'Chart';
+      activityTitle = `Menghitung ${targetLabel}`;
+    } else if (currentTab === 'login') {
+      activityTitle = 'Masuk Akun';
+    } else if (currentTab === 'result' && activeCalculationResult) {
+      const profileName = activeCalculationResult.profiles?.[0]?.name;
+      activityTitle = profileName
+        ? `${activeCalculationResult.systemName} | ${profileName}`
+        : activeCalculationResult.systemName;
+    } else if (currentTab === 'library') {
+      activityTitle = libraryActivityTitle || 'Library';
+    }
+
+    document.title = `${sanitize(activityTitle)} | Orias`;
+  }, [
+    accountModalOpen,
+    activeCalculationResult,
+    birthDataModalOpen,
+    currentTab,
+    generationContext,
+    generationWizardOpen,
+    initialGenerationSystemId,
+    isGenerating,
+    libraryActivityTitle,
+  ]);
 
   const activeProfile =
     activeCalculationResult?.profiles?.[0] ??
@@ -432,6 +477,7 @@ export default function App() {
             <LibraryPage
               initialCategory={libraryInitialCategory}
               onStartCalculationForSystem={(sysId) => handleStartCalculation(sysId)}
+              onActivityTitleChange={setLibraryActivityTitle}
             />
           ) : (
             <HomePage

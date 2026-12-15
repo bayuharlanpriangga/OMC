@@ -11,12 +11,13 @@ import {
 import { LibraryArticle } from '../types/library';
 import { LIBRARY_ARTICLES } from './data';
 import { SystemId } from '../types/systems';
-import { ArticleCard } from './components/ArticleCard';
+import { ArticleCard, formatCardTitle } from './components/ArticleCard';
 import { ArticleReader } from './components/ArticleReader';
 
 interface LibraryPageProps {
   initialCategory?: SystemId;
   onStartCalculationForSystem?: (systemId: SystemId) => void;
+  onActivityTitleChange?: (activityTitle: string) => void;
 }
 
 interface SubTopicDef {
@@ -99,6 +100,7 @@ const CATEGORIES: ReadonlyArray<{ id: SystemId; label: string }> = [
 export const LibraryPage: React.FC<LibraryPageProps> = ({
   initialCategory = 'astrology',
   onStartCalculationForSystem,
+  onActivityTitleChange,
 }) => {
   const startCategory = initialCategory || 'astrology';
   const [selectedCategory, setSelectedCategory] = useState<SystemId>(startCategory);
@@ -196,11 +198,20 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
         value: parentLabel,
         label: parentLabel,
         badge: String(entry.total),
-        children: Array.from(entry.children.entries()).map(([childLabel, child]) => ({
-          value: child.value,
-          label: childLabel,
-          badge: String(child.count),
-        })),
+        children: Array.from(entry.children.entries()).map(([childLabel, child]) => {
+          const prefix = `${parentLabel} `;
+          const displayLabel =
+            selectedCategory === 'tzolkin' &&
+            effectiveTopic === 'solar-seals' &&
+            childLabel.startsWith(prefix)
+              ? childLabel.slice(prefix.length)
+              : childLabel;
+          return {
+            value: child.value,
+            label: displayLabel,
+            badge: String(child.count),
+          };
+        }),
       }));
     }
 
@@ -246,39 +257,56 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
       : selectableSubGroupValues[0];
   }, [selectedSubGroup, selectableSubGroupValues]);
 
-  const isTzolkinSolarSeals = selectedCategory === 'tzolkin' && effectiveTopic === 'solar-seals';
+  useEffect(() => {
+    if (!onActivityTitleChange) return;
 
-  const activeTzolkinColorGroup = useMemo(() => {
-    if (!isTzolkinSolarSeals || subGroupOptions.length === 0) return null;
-    return (
-      subGroupOptions.find((colorOpt) =>
-        colorOpt.children?.some((sealOpt) => sealOpt.value === effectiveSubGroup)
-      ) || subGroupOptions[0]
-    );
-  }, [effectiveSubGroup, isTzolkinSolarSeals, subGroupOptions]);
+    const categoryLabel =
+      CATEGORIES.find((c) => c.id === selectedCategory)?.label || 'Library';
+    const topicLabel = availableSubTopics?.find((t) => t.id === effectiveTopic)?.label;
+    const trimmedSearch = searchQuery.trim();
 
-  const tzolkinColorTabs = useMemo(() => {
-    if (!isTzolkinSolarSeals) return [];
-    return subGroupOptions.map((colorOpt) => ({
-      id: colorOpt.value,
-      label: colorOpt.label,
-    }));
-  }, [isTzolkinSolarSeals, subGroupOptions]);
+    if (readingArticle) {
+      const cleanArticleTitle = formatCardTitle(readingArticle)
+        .replace(/\s*[—–]\s*/g, ' | ')
+        .trim();
+      onActivityTitleChange(`${cleanArticleTitle} | ${readingArticle.categoryName}`);
+      return;
+    }
 
-  const tzolkinSealOptions = useMemo<OriasDropDownOption[]>(() => {
-    if (!activeTzolkinColorGroup?.children) return [];
-    const colorPrefix = `${activeTzolkinColorGroup.label} `;
-    return activeTzolkinColorGroup.children.map((sealOpt) => {
-      const shortName = sealOpt.label.startsWith(colorPrefix)
-        ? sealOpt.label.slice(colorPrefix.length)
-        : sealOpt.label;
-      return {
-        value: sealOpt.value,
-        label: shortName,
-        badge: sealOpt.badge,
-      };
-    });
-  }, [activeTzolkinColorGroup]);
+    if (trimmedSearch) {
+      onActivityTitleChange(`Cari "${trimmedSearch}" | Library`);
+      return;
+    }
+
+    if (topicLabel && effectiveSubGroup) {
+      const compactSubGroup = effectiveSubGroup
+        .split(' · ')
+        .map((part, idx, arr) => {
+          if (idx > 0 && part.startsWith(`${arr[0]} `)) {
+            return part.slice(arr[0].length + 1);
+          }
+          return part;
+        })
+        .join(' / ');
+      onActivityTitleChange(`${topicLabel} (${compactSubGroup}) | ${categoryLabel}`);
+      return;
+    }
+
+    if (topicLabel) {
+      onActivityTitleChange(`${topicLabel} | ${categoryLabel}`);
+      return;
+    }
+
+    onActivityTitleChange(`Library | ${categoryLabel}`);
+  }, [
+    availableSubTopics,
+    effectiveSubGroup,
+    effectiveTopic,
+    onActivityTitleChange,
+    readingArticle,
+    searchQuery,
+    selectedCategory,
+  ]);
 
   const filteredArticles = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
@@ -383,7 +411,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                   />
                 </div>
 
-                {subGroupOptions.length > 0 && !isTzolkinSolarSeals && (
+                {subGroupOptions.length > 0 && (
                   <div
                     className={
                       hasNestedSubGroups ? 'w-full shrink-0 sm:w-[290px]' : 'w-full shrink-0 sm:w-[235px]'
@@ -405,49 +433,6 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                 )}
               </div>
             )}
-
-            {/* Level 3 (Tzolkin Solar Seals): Color Sub-Tabs + Solar Seal OriasDropDown */}
-            {isTzolkinSolarSeals &&
-              !searchQuery.trim() &&
-              tzolkinColorTabs.length > 0 &&
-              activeTzolkinColorGroup && (
-                <div className="flex flex-col justify-between gap-3 border-t border-[#E6ECF5] pt-3 sm:flex-row sm:items-center">
-                  <div className="shrink-0 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                    <OriasTabs
-                      tabs={tzolkinColorTabs}
-                      value={activeTzolkinColorGroup.value}
-                      onChange={(colorVal) => {
-                        const targetColor = subGroupOptions.find((o) => o.value === colorVal);
-                        const firstSeal = targetColor?.children?.[0]?.value;
-                        if (firstSeal) {
-                          setSelectedSubGroup(firstSeal);
-                          handleBackToGrid();
-                        }
-                      }}
-                      ariaLabel="Filter warna Solar Seal"
-                      size="sm"
-                      wrap={false}
-                      className="w-max"
-                    />
-                  </div>
-
-                  {tzolkinSealOptions.length > 0 && (
-                    <div className="w-full shrink-0 sm:w-[235px]">
-                      <OriasDropDown
-                        value={effectiveSubGroup}
-                        options={tzolkinSealOptions}
-                        onChange={(sealVal) => {
-                          setSelectedSubGroup(sealVal);
-                          handleBackToGrid();
-                        }}
-                        size="sm"
-                        ariaLabel="Filter jenis Solar Seal"
-                        className="w-full"
-                      />
-                    </div>
-                  )}
-                </div>
-              )}
           </div>
 
           {/* Content Area */}

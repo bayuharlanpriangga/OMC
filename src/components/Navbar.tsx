@@ -206,8 +206,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         activeId={activeSideNavId}
         onSelect={handleSideNavSelect}
         brand={{
-          title: 'Metaphysica',
-          ariaLabel: 'Metaphysica Beranda',
+          title: 'Orias',
+          ariaLabel: 'Orias Beranda',
           logo: (
             <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl border border-[#93D2FF]/80 bg-gradient-to-br from-[#EFEAFE] via-[#E5F4FF] to-[#FFF8D4]">
               <OriasAstrologyIcon id="sun" size={18} active showSpark />
@@ -222,8 +222,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         onToggleCollapse={setSidebarCollapsed}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
-        desktopAriaLabel="Navigasi samping Metaphysica"
-        mobileAriaLabel="Menu mobile Metaphysica"
+        desktopAriaLabel="Navigasi samping Orias"
+        mobileAriaLabel="Menu mobile Orias"
         footer={renderDesktopFooter()}
         mobileFooter={renderMobileFooter()}
       />
