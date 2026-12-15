@@ -1,0 +1,32 @@
+import { LibraryArticle } from '../../../../../../types/library';
+import { TZOLKIN_SEAL_RED_SKYWALKER_OVERVIEW } from './overview';
+import { TZOLKIN_KIN_13_ARTICLE } from './kin-13';
+import { TZOLKIN_KIN_33_ARTICLE } from './kin-33';
+import { TZOLKIN_KIN_53_ARTICLE } from './kin-53';
+import { TZOLKIN_KIN_73_ARTICLE } from './kin-73';
+import { TZOLKIN_KIN_93_ARTICLE } from './kin-93';
+import { TZOLKIN_KIN_113_ARTICLE } from './kin-113';
+import { TZOLKIN_KIN_133_ARTICLE } from './kin-133';
+import { TZOLKIN_KIN_153_ARTICLE } from './kin-153';
+import { TZOLKIN_KIN_173_ARTICLE } from './kin-173';
+import { TZOLKIN_KIN_193_ARTICLE } from './kin-193';
+import { TZOLKIN_KIN_213_ARTICLE } from './kin-213';
+import { TZOLKIN_KIN_233_ARTICLE } from './kin-233';
+import { TZOLKIN_KIN_253_ARTICLE } from './kin-253';
+
+export const TZOLKIN_RED_SKYWALKER_ARTICLES: LibraryArticle[] = [
+  TZOLKIN_SEAL_RED_SKYWALKER_OVERVIEW,
+  TZOLKIN_KIN_13_ARTICLE,
+  TZOLKIN_KIN_33_ARTICLE,
+  TZOLKIN_KIN_53_ARTICLE,
+  TZOLKIN_KIN_73_ARTICLE,
+  TZOLKIN_KIN_93_ARTICLE,
+  TZOLKIN_KIN_113_ARTICLE,
+  TZOLKIN_KIN_133_ARTICLE,
+  TZOLKIN_KIN_153_ARTICLE,
+  TZOLKIN_KIN_173_ARTICLE,
+  TZOLKIN_KIN_193_ARTICLE,
+  TZOLKIN_KIN_213_ARTICLE,
+  TZOLKIN_KIN_233_ARTICLE,
+  TZOLKIN_KIN_253_ARTICLE,
+];

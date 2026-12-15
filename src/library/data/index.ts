@@ -4,7 +4,7 @@ import { HUMAN_DESIGN_ARTICLES } from './human-design';
 import { NUMEROLOGY_ARTICLES } from './numerology';
 import { BAZI_ARTICLES } from './bazi';
 import { ZI_WEI_DOU_SHU_ARTICLES } from './zi-wei-dou-shu/index';
-import { TZOLKIN_ARTICLES } from './tzolkin';
+import { TZOLKIN_ARTICLES } from './tzolkin/index';
 
 // Each metaphysical system now owns its own article file under `data/`.
 // This keeps the content easy to find and extend per system, instead of

@@ -68,8 +68,23 @@ export function resolveArticleVisual(article: LibraryArticle): React.ReactNode {
   }
 
   if (article.category === 'tzolkin') {
-    if (haystack.includes('castle')) {
-      return <OriasTzolkinCastleArtwork castle={ORIAS_TZOLKIN_CASTLES[0]} className="h-8 w-8" />;
+    if (article.topic === 'guides') {
+      return <OriasSvgIcon id="layers" size={21} active />;
+    }
+    if (article.topic === 'galactic-tones') {
+      return <OriasSvgIcon id="spark-prism" size={21} active />;
+    }
+    if (article.topic === 'oracle') {
+      return <OriasAstrologyIcon id="north-node" size={24} active showSpark />;
+    }
+    if (article.topic === 'families') {
+      return <OriasSvgIcon id="grid" size={21} active />;
+    }
+    if (article.topic === 'castles' || haystack.includes('castle')) {
+      const matchedCastle =
+        ORIAS_TZOLKIN_CASTLES.find((c) => haystack.includes(c.color.toLowerCase())) ||
+        ORIAS_TZOLKIN_CASTLES[0];
+      return <OriasTzolkinCastleArtwork castle={matchedCastle} className="h-8 w-8" />;
     }
     const matchedNawal = ORIAS_TZOLKIN_NAWALS.find(
       (n) =>

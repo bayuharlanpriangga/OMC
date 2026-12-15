@@ -63,7 +63,9 @@ export const ArticleReader = React.forwardRef<HTMLDivElement, ArticleReaderProps
                   ? 'Interaction Group'
                   : article.topic === 'archetypes'
                     ? 'Archetype Group'
-                    : 'Aspect Group';
+                    : article.topic === 'solar-seals'
+                      ? 'Solar Seal'
+                      : 'Aspect Group';
 
     const infoboxItems = [
       { label: 'Discipline', value: article.categoryName, accent: true },

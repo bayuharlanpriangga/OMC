@@ -44,13 +44,29 @@ export type ZiWeiTopic =
   | 'transformations'
   | 'formations';
 
+export type TzolkinTopic =
+  | 'guides'
+  | 'solar-seals'
+  | 'galactic-tones'
+  | 'castles'
+  | 'wavespells'
+  | 'oracle'
+  | 'families';
+
 export type AspectSubGroup = 'Conjunction' | 'Sextile' | 'Square' | 'Trine' | 'Opposition';
 
 export interface LibraryArticle {
   id: string;
   category: LibraryCategory;
   categoryName: string;
-  topic?: AstrologyTopic | HumanDesignTopic | NumerologyTopic | BaZiTopic | ZiWeiTopic | string;
+  topic?:
+    | AstrologyTopic
+    | HumanDesignTopic
+    | NumerologyTopic
+    | BaZiTopic
+    | ZiWeiTopic
+    | TzolkinTopic
+    | string;
   subGroup?: AspectSubGroup | string;
   /** Optional concise title shown on the grid card before clicking into the reader. */
   cardTitle?: string;
