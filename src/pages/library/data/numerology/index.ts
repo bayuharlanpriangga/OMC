@@ -1,0 +1,19 @@
+import { LibraryArticle } from '../../../../types/library';
+import { NUMEROLOGY_GUIDE_ARTICLES } from './guides';
+import { NUMEROLOGY_POSITION_ARTICLES } from './positions';
+import { NUMEROLOGY_PLANE_ARTICLES } from './planes';
+import { NUMEROLOGY_NUMBER_ARTICLES } from './numbers';
+
+export {
+  NUMEROLOGY_GUIDE_ARTICLES,
+  NUMEROLOGY_POSITION_ARTICLES,
+  NUMEROLOGY_PLANE_ARTICLES,
+  NUMEROLOGY_NUMBER_ARTICLES,
+};
+
+export const NUMEROLOGY_ARTICLES: LibraryArticle[] = [
+  ...NUMEROLOGY_GUIDE_ARTICLES,
+  ...NUMEROLOGY_POSITION_ARTICLES,
+  ...NUMEROLOGY_PLANE_ARTICLES,
+  ...NUMEROLOGY_NUMBER_ARTICLES,
+];

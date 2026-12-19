@@ -19,11 +19,13 @@ export interface NumerologyFigure {
   compound: number | null;
   isMasterNumber: boolean;
   display: string;
+  /** Karmic debt (13/14/16/19) yang muncul langsung atau pada tahap reduksi perantara. */
+  karmicDebt?: number | null;
 }
 
-/** Satu periode Pinnacle / Cycle dengan rentang usia. */
+/** Satu periode Pinnacle / Challenge / Cycle dengan rentang usia. */
 export interface NumerologyPeriod {
-  /** Angka periode (master number dipertahankan). */
+  /** Angka periode (master number dipertahankan untuk Pinnacle/Cycle; 0-8 untuk Challenge). */
   value: number;
   startAge: number;
   /** null = berlangsung sampai akhir hidup. */
@@ -34,6 +36,7 @@ export interface NumerologyBirthSection {
   lifePath: NumerologyFigure;
   birthDay: NumerologyFigure;
   pinnacles: NumerologyPeriod[]; // 4
+  challenges?: NumerologyPeriod[]; // 4
   cycles: NumerologyPeriod[]; // 3
   /** Karmic debt (13/14/16/19) yang muncul di Life Path atau Birth Day. */
   karmicDebts: number[];

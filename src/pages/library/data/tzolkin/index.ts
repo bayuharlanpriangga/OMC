@@ -1,0 +1,28 @@
+import { LibraryArticle } from '../../../../types/library';
+import { TZOLKIN_GUIDE_ARTICLES } from './guides';
+import { TZOLKIN_SOLAR_SEAL_ARTICLES } from './solar-seals';
+import { TZOLKIN_TONE_ARTICLES } from './galactic-tones';
+import { TZOLKIN_CASTLE_ARTICLES } from './castles';
+import { TZOLKIN_WAVESPELL_ARTICLES } from './wavespells';
+import { TZOLKIN_ORACLE_ARTICLES } from './oracle';
+import { TZOLKIN_FAMILY_ARTICLES } from './families';
+
+export {
+  TZOLKIN_GUIDE_ARTICLES,
+  TZOLKIN_SOLAR_SEAL_ARTICLES,
+  TZOLKIN_TONE_ARTICLES,
+  TZOLKIN_CASTLE_ARTICLES,
+  TZOLKIN_WAVESPELL_ARTICLES,
+  TZOLKIN_ORACLE_ARTICLES,
+  TZOLKIN_FAMILY_ARTICLES,
+};
+
+export const TZOLKIN_ARTICLES: LibraryArticle[] = [
+  ...TZOLKIN_GUIDE_ARTICLES,
+  ...TZOLKIN_SOLAR_SEAL_ARTICLES,
+  ...TZOLKIN_TONE_ARTICLES,
+  ...TZOLKIN_CASTLE_ARTICLES,
+  ...TZOLKIN_WAVESPELL_ARTICLES,
+  ...TZOLKIN_ORACLE_ARTICLES,
+  ...TZOLKIN_FAMILY_ARTICLES,
+];

@@ -135,7 +135,6 @@ export function validateSystemRequirements(
   profiles: BirthProfile[]
 ): SystemValidationResult {
   const system = METAPHYSICAL_SYSTEMS[systemId];
-
   if (!system) {
     return { isValid: false, message: `Unknown metaphysical system: ${systemId}` };
   }
@@ -176,7 +175,6 @@ export function validateSystemRequirements(
   // validateAstrologyChartRequirements.
   if (systemId !== 'astrology') {
     const missingTime = profiles.some((p) => p.isTimeUnknown || !p.birthTime);
-
     if (missingTime) {
       if (system.requirements.requiresExactTime) {
         // Hard requirement: block generation entirely (e.g. Human Design, Zi Wei Dou Shu).
@@ -190,7 +188,6 @@ export function validateSystemRequirements(
           actionText: 'Update Birth Time',
         };
       }
-
       if (system.requirements.warnsIfTimeUnknown) {
         // Soft requirement: allow generation but warn about what will be approximated/omitted (e.g. BaZi).
         return {

@@ -39,7 +39,7 @@ interface CreateBirthProfileModalProps {
   initialProfile?: BirthProfile | null;
 }
 
-const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN as string | undefined;
+const MAPBOX_TOKEN = (import.meta.env.VITE_MAPBOX_TOKEN as string | undefined)?.trim();
 
 const DEFAULT_LOCATION: BirthLocation = {
   placeName: 'Jakarta',
@@ -49,7 +49,16 @@ const DEFAULT_LOCATION: BirthLocation = {
   timezone: 'Asia/Jakarta',
 };
 
-async function geocodeCities(query: string, signal: AbortSignal): Promise<BirthLocation[]> {
+function resolveTimezone(latitude: number, longitude: number, preferred?: string): string {
+  if (preferred && preferred.trim()) return preferred.trim();
+  try {
+    return tzlookup(latitude, longitude);
+  } catch {
+    return 'UTC';
+  }
+}
+
+async function geocodeCitiesMapbox(query: string, signal: AbortSignal): Promise<BirthLocation[]> {
   if (!MAPBOX_TOKEN) return [];
 
   const url =
@@ -70,21 +79,66 @@ async function geocodeCities(query: string, signal: AbortSignal): Promise<BirthL
     );
     const country = countryContext?.text || feature.place_name?.split(',').pop()?.trim() || '';
 
-    let timezone = 'UTC';
-    try {
-      timezone = tzlookup(latitude, longitude);
-    } catch {
-      // Open ocean fallback
-    }
-
     return {
       placeName: feature.text as string,
       country,
       latitude,
       longitude,
-      timezone,
+      timezone: resolveTimezone(latitude, longitude),
     } satisfies BirthLocation;
   });
+}
+
+async function geocodeCitiesOpenMeteo(query: string, signal: AbortSignal): Promise<BirthLocation[]> {
+  const url =
+    `https://geocoding-api.open-meteo.com/v1/search` +
+    `?name=${encodeURIComponent(query)}&count=8&language=en&format=json`;
+
+  const response = await fetch(url, { signal });
+  if (!response.ok) {
+    throw new Error(`Open-Meteo geocoding failed: ${response.status}`);
+  }
+  const data = await response.json();
+  const results: any[] = Array.isArray(data.results) ? data.results : [];
+
+  const nameCountryCounts = new Map<string, number>();
+  for (const item of results) {
+    const key = `${item.name || ''}|${item.country || ''}`.toLowerCase();
+    nameCountryCounts.set(key, (nameCountryCounts.get(key) || 0) + 1);
+  }
+
+  return results
+    .filter((item) => typeof item.latitude === 'number' && typeof item.longitude === 'number')
+    .map((item) => {
+      const baseName = String(item.name || '').trim();
+      const country = String(item.country || item.country_code || '').trim();
+      const key = `${baseName}|${country}`.toLowerCase();
+      const hasDuplicate = (nameCountryCounts.get(key) || 0) > 1;
+      const admin = typeof item.admin1 === 'string' ? item.admin1.trim() : '';
+      const placeName = hasDuplicate && admin && admin !== baseName ? `${baseName}, ${admin}` : baseName;
+
+      return {
+        placeName,
+        country,
+        latitude: item.latitude as number,
+        longitude: item.longitude as number,
+        timezone: resolveTimezone(item.latitude, item.longitude, item.timezone),
+      } satisfies BirthLocation;
+    });
+}
+
+async function geocodeCities(query: string, signal: AbortSignal): Promise<BirthLocation[]> {
+  if (MAPBOX_TOKEN) {
+    try {
+      const mapboxResults = await geocodeCitiesMapbox(query, signal);
+      if (mapboxResults.length > 0) return mapboxResults;
+    } catch (err: any) {
+      if (err?.name === 'AbortError') throw err;
+      // Fall through to free Open-Meteo geocoding when Mapbox is unavailable
+    }
+  }
+
+  return geocodeCitiesOpenMeteo(query, signal);
 }
 
 const STEPS = ['Tanggal & Waktu', 'Lokasi Lahir', 'Identitas Profil'];
@@ -184,11 +238,6 @@ export const CreateBirthProfileModal: React.FC<CreateBirthProfileModalProps> = (
       setCityOptions([]);
       setIsSearchingCity(false);
       setCitySearchError(null);
-      return;
-    }
-
-    if (!MAPBOX_TOKEN) {
-      setCitySearchError('Mapbox token is not configured (VITE_MAPBOX_TOKEN).');
       return;
     }
 

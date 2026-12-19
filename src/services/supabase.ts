@@ -21,6 +21,7 @@ export const SUPABASE_URL = resolveValidHttpUrl(
   import.meta.env.VITE_SUPABASE_URL,
   DEFAULT_SUPABASE_URL
 );
+
 export const SUPABASE_ANON_KEY =
   import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() || DEFAULT_SUPABASE_ANON_KEY;
 

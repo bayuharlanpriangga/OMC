@@ -71,6 +71,16 @@ const NUMEROLOGY_OPTIONS = [
   { value: 'chaldean', label: 'Chaldean (Tradisi Mistis Kuno 1-8)' },
 ];
 
+const ZIWEI_GENDER_OPTIONS = [
+  { value: 'male', label: 'Pria (男命)' },
+  { value: 'female', label: 'Wanita (女命)' },
+];
+
+const ZIWEI_SOLAR_TIME_OPTIONS = [
+  { value: 'true', label: 'Aktif — True Solar Time (Direkomendasikan)' },
+  { value: 'false', label: 'Nonaktif — Jam Lokal Standar' },
+];
+
 export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
   open,
   onClose,
@@ -686,10 +696,46 @@ export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
                 )}
 
                 {selectedSystemId === 'zi-wei-dou-shu' && (
-                  <p className="rounded-2xl border border-[#D4DBE6] bg-[#F4F5F8]/80 p-4 text-sm leading-relaxed text-[#545A6E]">
-                    12 Istana dan Bintang Kaisar Ungu diplot menggunakan kalender lunar Tiongkok
-                    kuno dan Jam Kelahiran (Shichen).
-                  </p>
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div className="space-y-1.5">
+                        <label className="block text-xs font-semibold text-[#1A1429]">
+                          Jenis Kelamin (Arah Da Xian &amp; Chang Sheng)
+                        </label>
+                        <OriasDropDown
+                          value={systemSettings.gender === 'female' ? 'female' : 'male'}
+                          options={ZIWEI_GENDER_OPTIONS}
+                          onChange={(val) =>
+                            setSystemSettings({ ...systemSettings, gender: val })
+                          }
+                          ariaLabel="Jenis Kelamin Zi Wei Dou Shu"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label className="block text-xs font-semibold text-[#1A1429]">
+                          Kalibrasi Waktu Lahir (Shi Chen)
+                        </label>
+                        <OriasDropDown
+                          value={systemSettings.trueSolarTime === false ? 'false' : 'true'}
+                          options={ZIWEI_SOLAR_TIME_OPTIONS}
+                          onChange={(val) =>
+                            setSystemSettings({
+                              ...systemSettings,
+                              trueSolarTime: val === 'true',
+                            })
+                          }
+                          ariaLabel="Kalibrasi True Solar Time"
+                        />
+                      </div>
+                    </div>
+
+                    <p className="rounded-2xl border border-[#D4DBE6] bg-[#F4F5F8]/80 p-3.5 text-xs leading-relaxed text-[#545A6E]">
+                      12 Istana, 14 Bintang Utama, Enam Bintang Keberuntungan &amp; Tantangan, serta
+                      siklus Da Xian (大限) dihitung dengan kalender lunar astronomis (GB/T 33661-2017),
+                      tabel Na Yin 60 Jia-Zi penuh, dan pergeseran Late Zi (23:00–23:59).
+                    </p>
+                  </div>
                 )}
 
                 {selectedSystemId === 'tzolkin' && (

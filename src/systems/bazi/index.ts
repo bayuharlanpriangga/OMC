@@ -1,4 +1,5 @@
 export * from './types';
 export * from './interpreter-calculator';
-export { calculateBaZi } from './calculator';
-export { BaZiResult } from './Result';
+export { calculateBaZi } from './calculators';
+export { BaZiResult } from './components/Result';
+export { BaZiLoadingScreen } from './components/LoadingScreen';

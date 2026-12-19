@@ -1,4 +1,5 @@
 export * from './types';
 export * from './interpreter-calculator';
-export { calculateZiWeiDouShu } from './calculator';
-export { ZiWeiResult } from './Result';
+export { calculateZiWeiDouShu } from './calculators';
+export { ZiWeiResult } from './components/Result';
+export { ZiWeiLoadingScreen } from './components/LoadingScreen';

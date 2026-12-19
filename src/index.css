@@ -50,6 +50,61 @@ body {
   white-space: pre-line;
 }
 
+/* OriasTable Toolbar: compact single-row header with search pinned top-right on mobile */
+.orias-table-toolbar {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 0.75rem !important;
+  padding: 0.625rem 0.875rem !important;
+}
+
+@media (min-width: 640px) {
+  .orias-table-toolbar {
+    padding: 0.875rem 1.25rem !important;
+  }
+}
+
+.orias-table-toolbar > div:first-child:not(:last-child) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.orias-table-toolbar > div:first-child:not(:last-child) h3 {
+  font-size: 0.9375rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .orias-table-toolbar > div:first-child:not(:last-child) h3 {
+    font-size: 1.0625rem;
+  }
+}
+
+.orias-table-toolbar > div:last-child {
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+}
+
+.orias-table-toolbar > div:empty {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .orias-table-toolbar:has([data-expanded="true"]) > div:first-child:not(:last-child) {
+    display: none;
+  }
+
+  .orias-table-toolbar:has([data-expanded="true"]) > div:last-child,
+  .orias-table-toolbar:has([data-expanded="true"]) > div:last-child > div,
+  .orias-table-toolbar:has([data-expanded="true"]) [data-expanded="true"] {
+    width: 100% !important;
+    flex: 1 1 100%;
+  }
+}
+
 /* Print Styles for Chart Export */
 @media print {
   header, nav, .no-print, button {

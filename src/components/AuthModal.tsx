@@ -128,7 +128,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthSucce
     <OriasModal
       open={open}
       onClose={handleClose}
-      eyebrow="Akun Metaphysica"
       title={mode === 'signin' ? 'Masuk ke Metaphysica' : 'Daftar Akun Baru'}
       subtitle="Otentikasi Supabase & sinkronisasi profil lahir lintas perangkat"
       size="sm"

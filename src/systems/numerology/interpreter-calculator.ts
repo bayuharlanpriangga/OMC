@@ -52,12 +52,16 @@ export function mapNumerologyResult(
 
   if (pinnacleNow) {
     const idx = calc.birth.pinnacles.indexOf(pinnacleNow) + 1;
+    const challengeNow = calc.birth.challenges?.[idx - 1];
     interpretations.push({
-      title: `Current Pinnacle ${idx}: ${pinnacleNow.value}`,
+      title: `Current Pinnacle ${idx}: ${pinnacleNow.value}${challengeNow !== undefined ? ` · Challenge ${challengeNow.value}` : ''}`,
       category: 'Life Stage Pinnacle',
       summary: `The dominant lesson of your current life stage (age ${pinnacleNow.startAge}${pinnacleNow.endAge === null ? '+' : `-${pinnacleNow.endAge}`}).`,
-      content: `You are in your ${['first', 'second', 'third', 'fourth'][idx - 1]} Pinnacle, vibrating as ${pinnacleNow.value}. This stage highlights the themes of that number as the main opportunity and focus for this period of life.`,
-      keywords: [`Pinnacle ${pinnacleNow.value}`],
+      content: `You are in your ${['first', 'second', 'third', 'fourth'][idx - 1]} Pinnacle, vibrating as ${pinnacleNow.value}${challengeNow !== undefined ? `, paired with Challenge ${challengeNow.value}` : ''}. This stage highlights the themes of Pinnacle ${pinnacleNow.value} as the main opportunity while inviting you to consciously master the tension of Challenge ${challengeNow !== undefined ? challengeNow.value : pinnacleNow.value}.`,
+      keywords: [
+        `Pinnacle ${pinnacleNow.value}`,
+        ...(challengeNow !== undefined ? [`Challenge ${challengeNow.value}`] : []),
+      ],
     });
   }
 

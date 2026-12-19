@@ -191,7 +191,13 @@ function summarizeBaZiData(data: BaZiCalculationResult): string[] {
       return `${p?.title || 'Pillar'}: Tidak diketahui`;
     }
     const tenGod = p.heavenlyStem.tenGod ? ` [${p.heavenlyStem.tenGod}]` : '';
-    return `${p.title}: ${p.heavenlyStem.name} ${p.heavenlyStem.chinese} (${p.heavenlyStem.yinYang} ${p.heavenlyStem.element}${tenGod}) / ${p.earthlyBranch.name} ${p.earthlyBranch.chinese} (${p.earthlyBranch.zodiacAnimal}, ${p.earthlyBranch.element})`;
+    const naYin = p.naYin ? ` | Na Yin: ${p.naYin} (${p.naYinChinese})` : '';
+    const hidden = p.earthlyBranch.hiddenStems?.length
+      ? ` | Hidden: ${p.earthlyBranch.hiddenStems
+          .map((h) => `${h.name}${h.chinese}(${h.tenGodShort || h.tenGod || ''})`)
+          .join(', ')}`
+      : '';
+    return `${p.title}: ${p.heavenlyStem.name} ${p.heavenlyStem.chinese} (${p.heavenlyStem.yinYang} ${p.heavenlyStem.element}${tenGod}) / ${p.earthlyBranch.name} ${p.earthlyBranch.chinese} (${p.earthlyBranch.zodiacAnimal}, ${p.earthlyBranch.element})${naYin}${hidden}`;
   };
 
   const lines: string[] = [
@@ -208,6 +214,29 @@ function summarizeBaZiData(data: BaZiCalculationResult): string[] {
       .join(', ');
     lines.push(`- Persentase Lima Elemen: ${pct}`);
   }
+  if (Array.isArray(data.tenGodsDistribution) && data.tenGodsDistribution.length > 0) {
+    const tg = data.tenGodsDistribution
+      .filter((t) => t.percentage > 0)
+      .sort((a, b) => b.percentage - a.percentage)
+      .map((t) => `${t.name} ${t.chinese}: ${t.percentage}%`)
+      .join(', ');
+    if (tg) lines.push(`- Persentase Ten Gods: ${tg}`);
+  }
+  if (Array.isArray(data.shenSha) && data.shenSha.length > 0) {
+    const ss = data.shenSha
+      .map((s) => `${s.name} ${s.chinese} [${s.nature}] (${s.pillars.join('/')})`)
+      .join('; ');
+    lines.push(`- Shen Sha (Symbolic Stars): ${ss}`);
+  }
+  if (Array.isArray(data.interactions) && data.interactions.length > 0) {
+    const inter = data.interactions
+      .map((i) => `${i.type} ${i.chinese}: ${i.symbols.join('·')} (${i.pillars.join('/')})`)
+      .join('; ');
+    lines.push(`- Interaksi Pilar: ${inter}`);
+  }
+  if (data.calculationMeta?.voidBranches) {
+    lines.push(`- Kong Wang (Void Emptiness): ${data.calculationMeta.voidBranches.join(', ')}`);
+  }
   if (data.favorableElements?.length) {
     lines.push(`- Elemen Menguntungkan (Yong Shen): ${data.favorableElements.join(', ')}`);
   }
@@ -220,7 +249,8 @@ function summarizeBaZiData(data: BaZiCalculationResult): string[] {
 function summarizeZiWeiData(data: ZiWeiCalculationResult): string[] {
   const lines: string[] = [
     `- Tanggal Lunar: ${data.lunarBirthDate} | Biro Elemen: ${data.elementBureau}`,
-    `- Life Palace Branch: ${data.lifePalaceBranch} | Body Palace Branch: ${data.bodyPalaceBranch}`,
+    `- Life Palace: ${data.lifePalaceBranch} | Body Palace: ${data.bodyPalaceBranch} | Ming Zhu: ${data.mingZhu} | Shen Zhu: ${data.shenZhu}`,
+    `- Polaritas & Da Xian: ${data.calculationMeta.yinYangGenderLabel} (${data.calculationMeta.daXianDirection}) | ${data.calculationMeta.shiChenLabel}`,
   ];
 
   if (Array.isArray(data.transformationsSummary) && data.transformationsSummary.length > 0) {
@@ -237,9 +267,15 @@ function summarizeZiWeiData(data: ZiWeiCalculationResult): string[] {
           .filter(Boolean)
           .join('+');
         const stars = p.majorStars
-          .map((s) => `${s.name}(${s.brightness.split(' ')[0]}${s.transformation ? `, ${s.transformation.split(' ')[0]} ${s.transformation.split(' ')[1]}` : ''})`)
+          .map((s) => {
+            const metaParts = [
+              s.brightness ? s.brightness.split(' ')[0] : '',
+              s.transformation ? `${s.transformation.split(' ')[0]} ${s.transformation.split(' ')[1]}` : '',
+            ].filter(Boolean);
+            return metaParts.length > 0 ? `${s.name}(${metaParts.join(', ')})` : s.name;
+          })
           .join(', ');
-        return `${p.name}${flags ? `[${flags}]` : ''}: ${stars || 'Empty'}`;
+        return `${p.name}${flags ? `[${flags}]` : ''}[DaXian ${p.daXian.label}]: ${stars || 'Empty'}`;
       })
       .join(' | ');
     lines.push(`- 12 Istana & Bintang Utama: ${palacesStr}`);

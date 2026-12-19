@@ -53,13 +53,14 @@ export class GenerationOrchestrator {
       throw new Error('At least one birth profile is required for chart generation.');
     }
 
-    // Simulated short calculation tick for natural UI transition
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    // Brief yield so loading screen renders frame 1 before feeding progressive spoilers
+    await new Promise((resolve) => setTimeout(resolve, 80));
 
     switch (config.systemId) {
       case 'astrology': {
         const chartType = config.astrologyChartTypeId || 'natal';
         let calcOutput;
+
         switch (chartType) {
           case 'draconic':
             calcOutput = calculateDraconicChart(profile, config.settings);
@@ -78,6 +79,7 @@ export class GenerationOrchestrator {
             calcOutput = calculateNatalChart(profile, config.settings);
             break;
         }
+
         return mapAstrologyResult(calcOutput, profile);
       }
 

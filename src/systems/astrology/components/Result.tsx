@@ -14,7 +14,7 @@ import {
 } from '@bayuharlanpriangga/orias-ui';
 import { AstrologyCalculationResult, ChartAspect, HouseCusp, PlanetPosition } from '../types';
 import { downloadSvgAsPng, findPrimaryChartSvg } from '../../shared/export-chart-png';
-import { ResultLayout, SystemResultPageProps } from '../../shared/ResultLayout';
+import { ResultLayout, SystemResultPageProps } from '../../shared/Result/Layout';
 
 const VALID_PLANET_IDS: ReadonlySet<OriasAstrologyPlanetId> = new Set([
   'sun',
@@ -51,31 +51,11 @@ function normalizeSignId(sign: string): OriasAstrologySignId {
   return sign.toLowerCase() as OriasAstrologySignId;
 }
 
-const ELEMENT_STYLES: Record<string, { bg: string; border: string; label: string; value: string }> = {
-  Fire: {
-    bg: 'bg-rose-50/90',
-    border: 'border-rose-200/80',
-    label: 'text-rose-700',
-    value: 'text-rose-950',
-  },
-  Earth: {
-    bg: 'bg-emerald-50/90',
-    border: 'border-emerald-200/80',
-    label: 'text-emerald-700',
-    value: 'text-emerald-950',
-  },
-  Air: {
-    bg: 'bg-[#E5F4FF]/90',
-    border: 'border-[#93D2FF]/80',
-    label: 'text-[#0A549E]',
-    value: 'text-[#1A1429]',
-  },
-  Water: {
-    bg: 'bg-[#EFEAFE]/90',
-    border: 'border-[#C5B3FF]/80',
-    label: 'text-[#5227CC]',
-    value: 'text-[#1A1429]',
-  },
+const ELEMENT_DOT_COLOR: Record<string, string> = {
+  Fire: 'text-rose-600',
+  Earth: 'text-emerald-600',
+  Air: 'text-[#0A549E]',
+  Water: 'text-[#5227CC]',
 };
 
 export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculationResult>> = ({
@@ -324,77 +304,21 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
       systemId="astrology"
       result={result}
       backdropSrc="/backgrounds/astrology-bg.webp"
-      libraryTitle="Pelajari Lebih Lanjut di Library Astrologi"
-      libraryDescription="Pahami arti rumah (houses), planet tanda zodiak, dan interaksi aspek kosmik secara mendalam."
-      libraryButtonLabel="Buka Library Astrologi"
+      libraryTitle="Library Astrologi"
+      libraryDescription="Pelajari rumah, planet, tanda zodiak, dan aspek kosmik."
+      libraryButtonLabel="Buka Library"
       onBackToHome={onBackToHome}
       onReconfigure={onReconfigure}
       onCalculateOtherSystem={onCalculateOtherSystem}
       onNavigateToLibrary={onNavigateToLibrary}
     >
-      {/* Overview Metric Strip */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <OriasCard className="p-5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#545A6E]">Sun Sign</p>
-          <div className="mt-2 flex items-center gap-2">
-            {sun && <OriasAstrologyIcon id={normalizeSignId(sun.sign)} size={20} />}
-            <p className="font-display text-xl font-bold tabular-nums text-[#1A1429]">
-              {sun?.sign} {sun?.degree}°
-            </p>
-          </div>
-        </OriasCard>
-
-        <OriasCard className="p-5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#545A6E]">Moon Sign</p>
-          <div className="mt-2 flex items-center gap-2">
-            {moon && <OriasAstrologyIcon id={normalizeSignId(moon.sign)} size={20} />}
-            <p className="font-display text-xl font-bold tabular-nums text-[#0A549E]">
-              {moon?.sign} {moon?.degree}°
-            </p>
-          </div>
-        </OriasCard>
-
-        <OriasCard className="p-5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#545A6E]">
-            Ascendant (Rising)
-          </p>
-          <div className="mt-2 flex items-center gap-2">
-            {data.ascendant && (
-              <OriasAstrologyIcon id={normalizeSignId(data.ascendant.sign)} size={20} />
-            )}
-            <p
-              className={`font-display text-xl font-bold tabular-nums ${
-                data.ascendant ? 'text-[#5227CC]' : 'text-[#B45309]'
-              }`}
-            >
-              {data.ascendant ? `${data.ascendant.sign} ${data.ascendant.degree}°` : 'Time Unknown'}
-            </p>
-          </div>
-        </OriasCard>
-
-        <OriasCard className="p-5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#545A6E]">
-            House System
-          </p>
-          <p className="mt-2 font-display text-xl font-bold capitalize text-[#1A1429]">
-            {data.houseSystem}
-          </p>
-          <p className="mt-0.5 text-xs capitalize text-[#545A6E]">{data.zodiacSystem} Zodiac</p>
-        </OriasCard>
-      </div>
-
-      {/* Main Wheel & Elemental/Modality Composition */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <OriasCard className="flex flex-col items-center p-6 lg:col-span-7">
-          <div className="mb-4 flex w-full items-center justify-between gap-2">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">
-                Interactive Astrolabe
-              </p>
-              <h2 className="font-display text-lg font-bold text-[#1A1429]">
-                Celestial Wheel Projection
-              </h2>
-            </div>
+      {/* Chart-First Opening: Natal Wheel + Big Three & Balance */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
+        <OriasCard className="flex flex-col items-center p-3.5 sm:p-5 lg:col-span-7">
+          <div className="mb-3 flex w-full items-center justify-between gap-2">
+            <h2 className="font-display text-sm font-bold text-[#1A1429] sm:text-base">
+              Natal Wheel
+            </h2>
             <OriasButton
               variant="outline"
               size="sm"
@@ -403,11 +327,11 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
               onClick={handleDownloadChart}
               disabled={downloading}
             >
-              {downloading ? 'Menyiapkan...' : 'Unduh PNG'}
+              {downloading ? 'Menyiapkan...' : 'PNG'}
             </OriasButton>
           </div>
 
-          <div ref={wheelRef} className="flex w-full justify-center">
+          <div ref={wheelRef} className="flex w-full max-w-[460px] justify-center">
             <OriasBirthChart
               placements={oriasPlacements}
               ascendant={data.ascendant?.absoluteDegree ?? 0}
@@ -419,71 +343,109 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
               showLegend
               selectedPlanetId={selectedPlanetId}
               onSelectPlanet={(placement) => setSelectedPlanetId(placement?.id ?? null)}
-              size={500}
+              size={440}
             />
           </div>
 
-          <div className="mt-3 min-h-[24px] text-center text-sm">
-            {selectedPlanet ? (
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#5227CC] tabular-nums">
-                {selectedPlanet.name} in {selectedPlanet.sign} at {selectedPlanet.degree}°
-                {String(selectedPlanet.minute).padStart(2, '0')}′
-                {selectedPlanet.house ? ` · House ${selectedPlanet.house}` : ''}
-                {selectedPlanet.isRetrograde ? ' · Retrograde (Rx)' : ''}
-              </span>
-            ) : (
-              <span className="text-xs text-[#545A6E]">
-                Klik ikon planet pada roda untuk melihat garis aspek dan posisi presisi
-              </span>
-            )}
-          </div>
+          {selectedPlanet && (
+            <p className="mt-2.5 text-center text-xs font-semibold tabular-nums text-[#5227CC]">
+              {selectedPlanet.name} · {selectedPlanet.sign} {selectedPlanet.degree}°
+              {String(selectedPlanet.minute).padStart(2, '0')}′
+              {selectedPlanet.house ? ` · H${selectedPlanet.house}` : ''}
+              {selectedPlanet.isRetrograde ? ' · Rx' : ''}
+            </p>
+          )}
         </OriasCard>
 
-        <div className="flex flex-col gap-6 lg:col-span-5">
-          {/* Elemental Composition */}
-          <OriasCard className="p-6">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">
-              Balance
-            </p>
-            <h2 className="mt-0.5 font-display text-lg font-bold text-[#1A1429]">
-              Elemental Composition
-            </h2>
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              {Object.entries(elementBalance).map(([element, count]) => {
-                const st = ELEMENT_STYLES[element] || ELEMENT_STYLES.Fire;
-                return (
-                  <div
-                    key={element}
-                    className={`rounded-2xl border p-4 text-center ${st.bg} ${st.border}`}
-                  >
-                    <span className={`block text-xs font-bold uppercase tracking-wider ${st.label}`}>
-                      {element}
-                    </span>
-                    <span className={`mt-1 block font-display text-3xl font-extrabold tabular-nums ${st.value}`}>
-                      {count}
-                    </span>
-                  </div>
-                );
-              })}
+        <div className="flex flex-col gap-4 lg:col-span-5">
+          {/* Big Three Ledger */}
+          <OriasCard className="p-3.5 sm:p-5">
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 className="font-display text-sm font-bold text-[#1A1429] sm:text-base">
+                Big Three
+              </h2>
+              <span className="text-[11px] capitalize text-[#7A8196]">
+                {data.houseSystem} · {data.zodiacSystem}
+              </span>
             </div>
+
+            <dl className="mt-2.5 divide-y divide-[#EEF1F6] text-xs sm:text-sm">
+              <div className="flex items-center justify-between gap-3 py-2.5">
+                <dt className="flex items-center gap-2 text-[#545A6E]">
+                  <OriasAstrologyIcon id="sun" size={16} />
+                  <span>Sun</span>
+                </dt>
+                <dd className="flex items-center gap-1.5 font-display font-bold tabular-nums text-[#1A1429]">
+                  {sun && <OriasAstrologyIcon id={normalizeSignId(sun.sign)} size={16} />}
+                  <span>
+                    {sun ? `${sun.sign} ${sun.degree}°` : '—'}
+                  </span>
+                </dd>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 py-2.5">
+                <dt className="flex items-center gap-2 text-[#545A6E]">
+                  <OriasAstrologyIcon id="moon" size={16} />
+                  <span>Moon</span>
+                </dt>
+                <dd className="flex items-center gap-1.5 font-display font-bold tabular-nums text-[#0A549E]">
+                  {moon && <OriasAstrologyIcon id={normalizeSignId(moon.sign)} size={16} />}
+                  <span>
+                    {moon ? `${moon.sign} ${moon.degree}°` : '—'}
+                  </span>
+                </dd>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 pt-2.5">
+                <dt className="text-[#545A6E]">Ascendant</dt>
+                <dd
+                  className={`flex items-center gap-1.5 font-display font-bold tabular-nums ${
+                    data.ascendant ? 'text-[#5227CC]' : 'text-[#B45309]'
+                  }`}
+                >
+                  {data.ascendant && (
+                    <OriasAstrologyIcon id={normalizeSignId(data.ascendant.sign)} size={16} />
+                  )}
+                  <span>
+                    {data.ascendant
+                      ? `${data.ascendant.sign} ${data.ascendant.degree}°`
+                      : 'Jam tidak ada'}
+                  </span>
+                </dd>
+              </div>
+            </dl>
           </OriasCard>
 
-          {/* Modality Distribution */}
-          <OriasCard className="p-6">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#0A549E]">
-              Dynamics
-            </p>
-            <h2 className="mt-0.5 font-display text-lg font-bold text-[#1A1429]">
-              Modality Distribution
+          {/* Elements & Modalities Combined */}
+          <OriasCard className="p-3.5 sm:p-5">
+            <h2 className="font-display text-sm font-bold text-[#1A1429] sm:text-base">
+              Komposisi
             </h2>
-            <div className="mt-4 grid grid-cols-3 gap-3">
+
+            <div className="mt-3 grid grid-cols-4 divide-x divide-[#EEF1F6] text-center">
+              {Object.entries(elementBalance).map(([element, count]) => (
+                <div key={element} className="px-1">
+                  <span
+                    className={`block text-[11px] font-semibold ${
+                      ELEMENT_DOT_COLOR[element] || 'text-[#545A6E]'
+                    }`}
+                  >
+                    {element}
+                  </span>
+                  <span className="mt-0.5 block font-display text-lg font-extrabold tabular-nums text-[#1A1429] sm:text-xl">
+                    {count}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-3 grid grid-cols-3 divide-x divide-[#EEF1F6] border-t border-[#EEF1F6] pt-3 text-center">
               {Object.entries(modalityBalance).map(([mod, count]) => (
-                <div
-                  key={mod}
-                  className="rounded-2xl border border-[#D4DBE6] bg-[#F4F5F8]/80 p-4 text-center"
-                >
-                  <span className="block text-xs font-semibold text-[#545A6E]">{mod}</span>
-                  <span className="mt-1 block font-display text-2xl font-extrabold tabular-nums text-[#1A1429]">
+                <div key={mod} className="px-1">
+                  <span className="block truncate text-[11px] font-medium text-[#7A8196]">
+                    {mod}
+                  </span>
+                  <span className="mt-0.5 block font-display text-base font-bold tabular-nums text-[#1A1429] sm:text-lg">
                     {count}
                   </span>
                 </div>
@@ -493,19 +455,22 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
         </div>
       </div>
 
-      {/* Tabular Planetary / Houses / Aspects Data */}
-      <div className="space-y-4">
-        <OriasTabs
-          tabs={tabs}
-          value={activeTab}
-          onChange={(next) => setActiveTab(next as 'planets' | 'houses' | 'aspects')}
-          size="md"
-        />
+      {/* Slidable Tabs + Tables */}
+      <div className="space-y-3">
+        <div className="overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <OriasTabs
+            tabs={tabs}
+            value={activeTab}
+            onChange={(next) => setActiveTab(next as 'planets' | 'houses' | 'aspects')}
+            size="sm"
+            wrap={false}
+            className="w-max"
+          />
+        </div>
 
         {activeTab === 'planets' && (
           <OriasTable
             title="Planetary Positions"
-            subtitle="Koordinat ekliptika planet, rasi zodiak, rumah, dan gerak semu"
             columns={planetColumns}
             data={planets}
             rowKey={(p) => p.id}
@@ -522,7 +487,6 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
         {activeTab === 'houses' && data.hasExactTime && (
           <OriasTable
             title="House Cusps (1–12)"
-            subtitle={`Batas 12 rumah astrologi menggunakan sistem ${data.houseSystem}`}
             columns={houseColumns}
             data={houses}
             rowKey={(h) => String(h.house)}
@@ -531,8 +495,7 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
 
         {activeTab === 'aspects' && (
           <OriasTable
-            title="Major Planetary Aspects"
-            subtitle="Interaksi sudut Ptolemaic utama beserta orb"
+            title="Major Aspects"
             columns={aspectColumns}
             data={aspects}
             rowKey={(a, idx) => `${a.planet1}-${a.aspectType}-${a.planet2}-${idx}`}
@@ -540,45 +503,24 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
             searchPlaceholder="Cari planet atau aspek..."
             searchFields={(a) => [a.planet1, a.planet2, a.aspectType]}
             emptyTitle="Tidak Ada Aspek Mayor"
-            emptyDescription="Belum ditemukan aspek Ptolemaic dalam rentang orb standar."
+            emptyDescription="Belum ditemukan aspek utama dalam rentang orb standar."
           />
         )}
       </div>
 
-      {/* Archetypal Interpretations */}
-      <div className="space-y-4">
-        <h2 className="font-display text-2xl font-bold text-[#1A1429]">
-          Archetypal Interpretations
-        </h2>
-        <div className="grid grid-cols-1 gap-4">
-          {result.interpretations.map((sec, idx) => (
-            <OriasCard key={idx} className="p-6">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">
-                  {sec.category}
-                </span>
-                {sec.keywords && sec.keywords.length > 0 && (
-                  <span className="text-xs font-medium text-[#545A6E]">
-                    {sec.keywords.join(' · ')}
-                  </span>
-                )}
-              </div>
-              <h3 className="mt-1.5 font-display text-lg font-bold text-[#1A1429]">{sec.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#545A6E]">{sec.content}</p>
-              {sec.highlights && sec.highlights.length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 border-t border-[#E9ECF2] pt-3.5 text-xs">
-                  {sec.highlights.map((hl) => (
-                    <span key={hl.label} className="text-[#545A6E]">
-                      {hl.label}:{' '}
-                      <strong className="font-semibold text-[#1A1429]">{hl.value}</strong>
-                    </span>
-                  ))}
-                </div>
-              )}
-            </OriasCard>
-          ))}
-        </div>
-      </div>
+      {/* Interpretations */}
+      <OriasCard className="divide-y divide-[#EEF1F6] p-3.5 sm:p-5">
+        {result.interpretations.map((sec, idx) => (
+          <div key={idx} className={idx === 0 ? 'pb-3.5' : 'py-3.5 last:pb-0'}>
+            <h3 className="font-display text-sm font-bold text-[#1A1429] sm:text-base">
+              {sec.title}
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#545A6E] sm:text-sm">
+              {sec.content}
+            </p>
+          </div>
+        ))}
+      </OriasCard>
     </ResultLayout>
   );
 };

@@ -9,3 +9,4 @@ export { calculateProgressedChart } from './calculators/progressed/calculator';
 export { NatalChartWheel } from './components/NatalChartWheel';
 export { AstroGlyph, AstroGlyphInline, ZodiacGlyph, zodiacSrc } from './components/astroGlyphs';
 export { AstrologyResult } from './components/Result';
+export { AstrologyLoadingScreen } from './components/LoadingScreen';

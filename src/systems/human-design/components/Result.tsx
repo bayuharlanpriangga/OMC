@@ -13,7 +13,7 @@ import {
 } from '@bayuharlanpriangga/orias-ui';
 import { HDCenterId, HDGateActivation, HumanDesignCalculationResult } from '../types';
 import { downloadSvgAsPng, findPrimaryChartSvg } from '../../shared/export-chart-png';
-import { ResultLayout, SystemResultPageProps } from '../../shared/ResultLayout';
+import { ResultLayout, SystemResultPageProps } from '../../shared/Result/Layout';
 
 const VALID_HD_PLANETS: ReadonlySet<OriasHdPlanetId> = new Set([
   'sun',
@@ -108,59 +108,20 @@ export const HumanDesignResult: React.FC<SystemResultPageProps<HumanDesignCalcul
       systemId="human-design"
       result={result}
       backdropSrc="/backgrounds/human-design-bg.webp"
-      libraryTitle="Pelajari Lebih Lanjut di Library Human Design"
-      libraryDescription="Pahami 9 Pusat Energi (Centers), Tipe Aura, Otoritas Batin, dan Strategi pengambilan keputusan Anda."
-      libraryButtonLabel="Buka Library Human Design"
+      libraryTitle="Library Human Design"
+      libraryDescription="Pelajari 9 Center, Tipe Aura, Otoritas, dan Strategi."
+      libraryButtonLabel="Buka Library"
       onBackToHome={onBackToHome}
       onReconfigure={onReconfigure}
       onCalculateOtherSystem={onCalculateOtherSystem}
       onNavigateToLibrary={onNavigateToLibrary}
     >
-      {/* Key Bioenergetic Metrics Strip */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <OriasCard className="p-5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#545A6E]">
-            Energy Type
-          </p>
-          <p className="mt-1.5 font-display text-xl font-bold text-[#5227CC]">{data.type}</p>
-        </OriasCard>
-
-        <OriasCard className="p-5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#545A6E]">Profile</p>
-          <p className="mt-1.5 font-display text-xl font-bold tabular-nums text-[#0A549E]">
-            {data.profile}{' '}
-            <span className="text-sm font-semibold text-[#545A6E]">
-              ({data.profileName.split('/')[0].trim()})
-            </span>
-          </p>
-        </OriasCard>
-
-        <OriasCard className="p-5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#545A6E]">
-            Inner Authority
-          </p>
-          <p className="mt-1.5 font-display text-xl font-bold text-emerald-700">{data.authority}</p>
-        </OriasCard>
-
-        <OriasCard className="p-5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#545A6E]">Strategy</p>
-          <p className="mt-1.5 text-sm font-semibold leading-snug text-[#1A1429]">
-            {data.strategy}
-          </p>
-        </OriasCard>
-      </div>
-
-      {/* Main Full-Width Bodygraph */}
-      <OriasCard className="w-full p-5 sm:p-6 lg:p-8">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">
-              Interactive BodyGraph
-            </p>
-            <h2 className="font-display text-lg font-bold text-[#1A1429]">
-              The Nine-Center Bodygraph
-            </h2>
-          </div>
+      {/* Full-Width BodyGraph Canvas */}
+      <OriasCard className="w-full p-3.5 sm:p-6">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 className="font-display text-sm font-bold text-[#1A1429] sm:text-base">
+            BodyGraph
+          </h2>
           <OriasButton
             variant="outline"
             size="sm"
@@ -169,11 +130,11 @@ export const HumanDesignResult: React.FC<SystemResultPageProps<HumanDesignCalcul
             onClick={handleDownloadChart}
             disabled={downloading}
           >
-            {downloading ? 'Menyiapkan...' : 'Unduh PNG'}
+            {downloading ? 'Menyiapkan...' : 'PNG'}
           </OriasButton>
         </div>
 
-        <div ref={graphRef} className="mx-auto w-full max-w-4xl">
+        <div ref={graphRef} className="w-full">
           <OriasHumanDesignChart
             designActivations={designActivations}
             personalityActivations={personalityActivations}
@@ -186,165 +147,170 @@ export const HumanDesignResult: React.FC<SystemResultPageProps<HumanDesignCalcul
             onSelectionChange={setSelection}
           />
         </div>
-
-        <p className="mt-4 text-center text-xs text-[#545A6E]">
-          Klik center, channel, atau gate pada BodyGraph untuk melihat detailnya
-        </p>
       </OriasCard>
 
-      {/* Mechanics Inspector & Cognition/Channel Details below BodyGraph */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
-        <OriasCard className="p-6">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">
-                  {selectedCenter ? 'Center Inspector' : 'Architecture'}
-                </p>
-                <h2 className="mt-0.5 font-display text-lg font-bold text-[#1A1429]">
-                  {selectedCenter ? selectedCenter.name : 'Bio-Energetic Mechanics'}
-                </h2>
+      {/* Core Blueprint / Selected Center Inspector (Full Width Below BodyGraph) */}
+      <OriasCard className="w-full p-3.5 sm:p-5">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-display text-sm font-bold text-[#1A1429] sm:text-base">
+            {selectedCenter ? selectedCenter.name : data.type}
+          </h2>
+          {selectedCenter && (
+            <button
+              type="button"
+              onClick={() => setSelection(null)}
+              className="text-xs font-semibold text-[#5227CC] hover:underline"
+            >
+              Ringkasan
+            </button>
+          )}
+        </div>
+
+        {selectedCenter ? (
+          <div className="mt-3 space-y-2.5">
+            <OriasBadge tone={selectedCenter.isDefined ? 'amethyst' : 'glass'} size="sm">
+              {selectedCenter.isDefined ? 'Defined' : 'Undefined'}
+            </OriasBadge>
+
+            {selectedCenter.definedGates.length > 0 && (
+              <p className="font-mono text-xs font-semibold tabular-nums text-[#0A549E]">
+                Gates:{' '}
+                {Array.from(new Set(selectedCenter.definedGates))
+                  .sort((a, b) => a - b)
+                  .join(' · ')}
+              </p>
+            )}
+
+            <p className="text-xs leading-relaxed text-[#545A6E] sm:text-sm">
+              {selectedCenter.isDefined
+                ? 'Center ini memancarkan frekuensi internal yang stabil dan konsisten.'
+                : 'Center ini terbuka dan peka menyerap energi dari lingkungan sekitar.'}
+            </p>
+          </div>
+        ) : (
+          <div className="mt-2.5">
+            <dl className="grid grid-cols-1 gap-x-8 divide-y divide-[#EEF1F6] text-xs sm:text-sm md:grid-cols-2">
+              <div className="flex items-baseline justify-between gap-3 py-2">
+                <dt className="shrink-0 text-[#7A8196]">Strategi</dt>
+                <dd className="text-right font-semibold text-[#1A1429]">{data.strategy}</dd>
               </div>
-              {selectedCenter && (
-                <button
-                  type="button"
-                  onClick={() => setSelection(null)}
-                  className="text-xs font-semibold text-[#5227CC] hover:underline"
-                >
-                  Ringkasan
-                </button>
+              <div className="flex items-baseline justify-between gap-3 py-2">
+                <dt className="shrink-0 text-[#7A8196]">Otoritas</dt>
+                <dd className="text-right font-semibold text-emerald-700">{data.authority}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3 py-2">
+                <dt className="shrink-0 text-[#7A8196]">Profil</dt>
+                <dd className="text-right font-semibold tabular-nums text-[#0A549E]">
+                  {data.profile}{' '}
+                  <span className="font-normal text-[#7A8196]">
+                    ({data.profileName.split('/')[0].trim()})
+                  </span>
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3 py-2">
+                <dt className="shrink-0 text-[#7A8196]">Definisi</dt>
+                <dd className="text-right font-semibold text-[#1A1429]">{data.definition}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3 py-2">
+                <dt className="shrink-0 text-[#7A8196]">Signature</dt>
+                <dd className="text-right font-semibold text-emerald-700">{data.signature}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3 py-2">
+                <dt className="shrink-0 text-[#7A8196]">Not-Self</dt>
+                <dd className="text-right font-semibold text-rose-600">{data.notSelfTheme}</dd>
+              </div>
+            </dl>
+            <div className="mt-2 flex flex-col gap-0.5 border-t border-[#EEF1F6] pt-2.5 sm:flex-row sm:items-baseline sm:justify-between">
+              <span className="text-[11px] text-[#7A8196] sm:text-xs">Incarnation Cross</span>
+              <span className="font-display text-xs font-bold text-[#5227CC] sm:text-right sm:text-sm">
+                {data.incarnationCross}
+              </span>
+            </div>
+          </div>
+        )}
+      </OriasCard>
+
+      {/* Cognition & Active Channels */}
+      <section aria-label="Detail Human Design" className="space-y-3">
+        <div className="overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <OriasTabs
+            tabs={DETAIL_TABS}
+            value={detailTab}
+            onChange={(next) => setDetailTab(next as 'cognition' | 'channel')}
+            size="sm"
+            wrap={false}
+            className="w-max"
+          />
+        </div>
+
+        <OriasCard className="p-3.5 sm:p-5">
+          {detailTab === 'cognition' && (
+            <dl className="grid grid-cols-1 gap-x-8 divide-y divide-[#EEF1F6] text-xs sm:text-sm md:grid-cols-2">
+            {(
+              [
+                ['Lingkungan', data.extendedVariables.environment],
+                ['Motivasi', data.extendedVariables.motivation],
+                ['Perspektif', data.extendedVariables.perspective],
+                ['Pencernaan', data.extendedVariables.digestion],
+                ['Kognisi', data.extendedVariables.cognition],
+                ['Pikiran', data.extendedVariables.mindAction],
+                ['Arketipe', data.extendedVariables.programmingArchetype],
+                ['Tidur Ideal', data.extendedVariables.idealSleep],
+              ] as const
+            ).map(([label, v]) => (
+              <div key={label} className="flex items-baseline justify-between gap-3 py-2">
+                <dt className="shrink-0 text-[#7A8196]">{label}</dt>
+                <dd className="min-w-0 text-right">
+                  <span className="block font-semibold text-[#1A1429]">{v.label}</span>
+                  <span className="block text-[11px] text-[#7A8196]">{v.detail}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+          {detailTab === 'channel' && (
+            <div>
+              {data.activeChannels.length === 0 ? (
+                <p className="py-4 text-center text-xs text-[#7A8196]">
+                  Tidak ada channel terdefinisi.
+                </p>
+              ) : (
+                <ul className="grid grid-cols-1 gap-x-8 divide-y divide-[#EEF1F6] md:grid-cols-2">
+                  {data.activeChannels.map((ch) => (
+                    <li
+                      key={ch.id}
+                      className="flex items-center justify-between gap-3 py-2 text-xs sm:text-sm"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-semibold text-[#1A1429]">Channel {ch.id}</p>
+                        <p className="truncate text-[11px] text-[#7A8196]">{ch.name}</p>
+                      </div>
+                      <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-[#5227CC]">
+                        {ch.gates[0]}-{ch.gates[1]}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
-
-            {selectedCenter ? (
-              <div className="mt-4 space-y-3">
-                <OriasBadge tone={selectedCenter.isDefined ? 'amethyst' : 'glass'} size="sm">
-                  {selectedCenter.isDefined
-                    ? 'Defined (Consistent Transmission)'
-                    : 'Undefined (Open / Receptor)'}
-                </OriasBadge>
-
-                {selectedCenter.definedGates.length > 0 && (
-                  <p className="font-mono text-xs font-semibold text-[#0A549E] tabular-nums">
-                    Active Gates:{' '}
-                    {Array.from(new Set(selectedCenter.definedGates))
-                      .sort((a, b) => a - b)
-                      .join(' · ')}
-                  </p>
-                )}
-
-                <p className="text-sm leading-relaxed text-[#545A6E]">
-                  {selectedCenter.isDefined
-                    ? 'This center produces a steady, reliable internal frequency that remains fixed regardless of environment.'
-                    : 'This center is open and porous, picking up and amplifying the emotional or mental frequencies of the people around you.'}
-                </p>
-              </div>
-            ) : (
-              <dl className="mt-4 divide-y divide-[#E9ECF2] text-sm">
-                <div className="flex items-center justify-between gap-3 py-2.5">
-                  <dt className="text-[#545A6E]">Definition Architecture</dt>
-                  <dd className="font-semibold text-[#1A1429]">{data.definition}</dd>
-                </div>
-                <div className="flex items-center justify-between gap-3 py-2.5">
-                  <dt className="text-[#545A6E]">Not-Self Theme</dt>
-                  <dd className="font-semibold text-rose-600">{data.notSelfTheme}</dd>
-                </div>
-                <div className="flex items-center justify-between gap-3 py-2.5">
-                  <dt className="text-[#545A6E]">Aura Signature</dt>
-                  <dd className="font-semibold text-emerald-700">{data.signature}</dd>
-                </div>
-                <div className="flex flex-col gap-1 pt-3">
-                  <dt className="text-xs font-semibold uppercase tracking-wider text-[#545A6E]">
-                    Incarnation Cross
-                  </dt>
-                  <dd className="font-display text-sm font-bold text-[#5227CC]">
-                    {data.incarnationCross}
-                  </dd>
-                </div>
-              </dl>
-            )}
-          </OriasCard>
-
-          {/* Cognition & Active Channels */}
-          <OriasCard className="p-6">
-            <OriasTabs
-              tabs={DETAIL_TABS}
-              value={detailTab}
-              onChange={(next) => setDetailTab(next as 'cognition' | 'channel')}
-              fullWidth
-              size="sm"
-            />
-
-            {detailTab === 'cognition' && (
-              <dl className="mt-4 divide-y divide-[#E9ECF2] text-sm">
-                {(
-                  [
-                    ['Lingkungan', data.extendedVariables.environment],
-                    ['Motivasi', data.extendedVariables.motivation],
-                    ['Perspektif', data.extendedVariables.perspective],
-                    ['Pencernaan', data.extendedVariables.digestion],
-                    ['Kognisi Tubuh', data.extendedVariables.cognition],
-                    ['Tindakan Pikiran', data.extendedVariables.mindAction],
-                    ['Arketipe Pemrogram', data.extendedVariables.programmingArchetype],
-                    ['Pola Tidur Ideal', data.extendedVariables.idealSleep],
-                  ] as const
-                ).map(([label, v]) => (
-                  <div key={label} className="flex items-baseline justify-between gap-3 py-2.5">
-                    <dt className="shrink-0 text-xs font-medium text-[#545A6E]">{label}</dt>
-                    <dd className="min-w-0 text-right">
-                      <span className="block font-semibold text-[#1A1429]">{v.label}</span>
-                      <span className="block text-xs text-[#545A6E]">{v.detail}</span>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-
-            {detailTab === 'channel' && (
-              <div className="mt-4">
-                {data.activeChannels.length === 0 ? (
-                  <p className="py-4 text-center text-sm text-[#545A6E]">
-                    Tidak ada channel yang terdefinisi pada chart ini.
-                  </p>
-                ) : (
-                  <ul className="divide-y divide-[#E9ECF2]">
-                    {data.activeChannels.map((ch) => (
-                      <li
-                        key={ch.id}
-                        className="flex items-center justify-between gap-3 py-2.5"
-                      >
-                        <div>
-                          <p className="text-sm font-semibold text-[#1A1429]">Channel {ch.id}</p>
-                          <p className="text-xs text-[#545A6E]">{ch.name}</p>
-                        </div>
-                        <span className="font-mono text-xs font-semibold tabular-nums text-[#5227CC]">
-                          Gates {ch.gates[0]}-{ch.gates[1]}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )}
+          )}
         </OriasCard>
-      </div>
+      </section>
 
       {/* Interpretations */}
-      <div className="space-y-4">
-        <h2 className="font-display text-2xl font-bold text-[#1A1429]">
-          Deconditioning &amp; Strategy Guidelines
-        </h2>
-        <div className="grid grid-cols-1 gap-4">
-          {result.interpretations.map((sec, idx) => (
-            <OriasCard key={idx} className="p-6">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#5227CC]">
-                {sec.category}
-              </span>
-              <h3 className="mt-1 font-display text-lg font-bold text-[#1A1429]">{sec.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#545A6E]">{sec.content}</p>
-            </OriasCard>
-          ))}
-        </div>
-      </div>
+      <OriasCard className="divide-y divide-[#EEF1F6] p-3.5 sm:p-5">
+        {result.interpretations.map((sec, idx) => (
+          <div key={idx} className={idx === 0 ? 'pb-3.5' : 'py-3.5 last:pb-0'}>
+            <h3 className="font-display text-sm font-bold text-[#1A1429] sm:text-base">
+              {sec.title}
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#545A6E] sm:text-sm">
+              {sec.content}
+            </p>
+          </div>
+        ))}
+      </OriasCard>
     </ResultLayout>
   );
 };

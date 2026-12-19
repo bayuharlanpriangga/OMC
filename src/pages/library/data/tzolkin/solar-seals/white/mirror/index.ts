@@ -1,0 +1,32 @@
+import { LibraryArticle } from '../../../../../../../types/library';
+import { TZOLKIN_SEAL_WHITE_MIRROR_OVERVIEW } from './overview';
+import { TZOLKIN_KIN_18_ARTICLE } from './kin-18';
+import { TZOLKIN_KIN_38_ARTICLE } from './kin-38';
+import { TZOLKIN_KIN_58_ARTICLE } from './kin-58';
+import { TZOLKIN_KIN_78_ARTICLE } from './kin-78';
+import { TZOLKIN_KIN_98_ARTICLE } from './kin-98';
+import { TZOLKIN_KIN_118_ARTICLE } from './kin-118';
+import { TZOLKIN_KIN_138_ARTICLE } from './kin-138';
+import { TZOLKIN_KIN_158_ARTICLE } from './kin-158';
+import { TZOLKIN_KIN_178_ARTICLE } from './kin-178';
+import { TZOLKIN_KIN_198_ARTICLE } from './kin-198';
+import { TZOLKIN_KIN_218_ARTICLE } from './kin-218';
+import { TZOLKIN_KIN_238_ARTICLE } from './kin-238';
+import { TZOLKIN_KIN_258_ARTICLE } from './kin-258';
+
+export const TZOLKIN_WHITE_MIRROR_ARTICLES: LibraryArticle[] = [
+  TZOLKIN_SEAL_WHITE_MIRROR_OVERVIEW,
+  TZOLKIN_KIN_18_ARTICLE,
+  TZOLKIN_KIN_38_ARTICLE,
+  TZOLKIN_KIN_58_ARTICLE,
+  TZOLKIN_KIN_78_ARTICLE,
+  TZOLKIN_KIN_98_ARTICLE,
+  TZOLKIN_KIN_118_ARTICLE,
+  TZOLKIN_KIN_138_ARTICLE,
+  TZOLKIN_KIN_158_ARTICLE,
+  TZOLKIN_KIN_178_ARTICLE,
+  TZOLKIN_KIN_198_ARTICLE,
+  TZOLKIN_KIN_218_ARTICLE,
+  TZOLKIN_KIN_238_ARTICLE,
+  TZOLKIN_KIN_258_ARTICLE,
+];

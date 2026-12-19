@@ -22,17 +22,17 @@ import type { AiWebActionHandlers } from './services/ai-web-actions';
 import { Navbar, type AppNavTab } from './components/Navbar';
 
 // Major Views
-import { HomePage } from './home/HomePage';
-import { LibraryPage } from './library/LibraryPage';
-import { ResultPageRouter } from './systems/shared/ResultPageRouter';
-import { GenerationLoadingScreen } from './components/Generation/GenerationLoadingScreen';
+import { HomePage } from './pages/home/HomePage';
+import { LibraryPage } from './pages/library/LibraryPage';
+import { ResultPageRouter } from './systems/shared/Result/PageRouter';
+import { LoadingScreenRouter } from './systems/shared/LoadingScreenRouter';
 import { LoginPage } from './components/LoginPage';
 
 // Modals & Floating Assistants
 import { BirthDataModal } from './components/BirthData/BirthDataModal';
 import { GenerateChartModal } from './components/Generation/GenerateChartModal';
 import { AccountModal } from './components/Account/AccountModal';
-import { OriasAI } from './components/OriasAI';
+import { OriasAI } from './components/OriasAI/OriasAI';
 
 const APP_BASE_PATH = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
 const HOME_PATH = APP_BASE_PATH ? `${APP_BASE_PATH}/` : '/';
@@ -76,9 +76,11 @@ export default function App() {
   // Calculation Execution & Result State
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationContext, setGenerationContext] = useState<{
+    systemId: SystemId;
     systemName: string;
     chartTypeName?: string;
     profile?: BirthProfile;
+    previewResult?: BaseChartResult;
   } | null>(null);
   const [activeCalculationResult, setActiveCalculationResult] = useState<BaseChartResult | null>(null);
 
@@ -224,9 +226,11 @@ export default function App() {
       : undefined;
 
     setGenerationContext({
+      systemId: config.systemId,
       systemName,
       chartTypeName,
       profile: primaryProfile,
+      previewResult: undefined,
     });
     setIsGenerating(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -236,8 +240,21 @@ export default function App() {
     try {
       const result = await GenerationOrchestrator.execute(config, selectedProfilesList);
 
+      // Feed the real calculated result to the loading screen for live progressive spoilers
+      setGenerationContext((prev) =>
+        prev
+          ? { ...prev, previewResult: result }
+          : {
+              systemId: config.systemId,
+              systemName,
+              chartTypeName,
+              profile: primaryProfile,
+              previewResult: result,
+            },
+      );
+
       const elapsed = Date.now() - startTime;
-      const minDuration = 1200;
+      const minDuration = 4600;
       if (elapsed < minDuration) {
         await new Promise((res) => setTimeout(res, minDuration - elapsed));
       }
@@ -460,10 +477,12 @@ export default function App() {
           onLogout={handleLogout}
         >
           {isGenerating ? (
-            <GenerationLoadingScreen
+            <LoadingScreenRouter
+              systemId={generationContext?.systemId}
               systemName={generationContext?.systemName || 'Metafisika'}
               chartTypeName={generationContext?.chartTypeName}
               profile={generationContext?.profile}
+              previewResult={generationContext?.previewResult}
             />
           ) : currentTab === 'result' && activeCalculationResult ? (
             <ResultPageRouter

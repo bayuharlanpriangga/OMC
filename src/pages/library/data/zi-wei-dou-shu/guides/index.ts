@@ -1,0 +1,25 @@
+import { LibraryArticle } from '../../../../../types/library';
+import { ZWDS_GUIDE_INTRO_ARTICLE } from './imperial-astrology-intro';
+import { ZWDS_GUIDE_LUNAR_MING_SHEN_ARTICLE } from './lunar-calendar-ming-shen';
+import { ZWDS_GUIDE_SAN_FANG_SI_ZHENG_ARTICLE } from './san-fang-si-zheng';
+import { ZWDS_GUIDE_STAR_BRIGHTNESS_ARTICLE } from './star-brightness';
+import { ZWDS_GUIDE_EMPTY_PALACE_ARTICLE } from './empty-palace-borrowing';
+import { ZWDS_GUIDE_TIME_CYCLES_ARTICLE } from './time-cycles-da-xian';
+
+export {
+  ZWDS_GUIDE_INTRO_ARTICLE,
+  ZWDS_GUIDE_LUNAR_MING_SHEN_ARTICLE,
+  ZWDS_GUIDE_SAN_FANG_SI_ZHENG_ARTICLE,
+  ZWDS_GUIDE_STAR_BRIGHTNESS_ARTICLE,
+  ZWDS_GUIDE_EMPTY_PALACE_ARTICLE,
+  ZWDS_GUIDE_TIME_CYCLES_ARTICLE,
+};
+
+export const ZWDS_GUIDE_ARTICLES: LibraryArticle[] = [
+  ZWDS_GUIDE_INTRO_ARTICLE,
+  ZWDS_GUIDE_LUNAR_MING_SHEN_ARTICLE,
+  ZWDS_GUIDE_SAN_FANG_SI_ZHENG_ARTICLE,
+  ZWDS_GUIDE_STAR_BRIGHTNESS_ARTICLE,
+  ZWDS_GUIDE_EMPTY_PALACE_ARTICLE,
+  ZWDS_GUIDE_TIME_CYCLES_ARTICLE,
+];

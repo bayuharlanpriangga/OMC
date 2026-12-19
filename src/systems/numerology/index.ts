@@ -1,4 +1,5 @@
 export * from './types';
 export * from './interpreter-calculator';
-export { calculateNumerology } from './calculator';
-export { NumerologyResult } from './Result';
+export { calculateNumerology } from './calculators';
+export { NumerologyResult } from './components/Result';
+export { NumerologyLoadingScreen } from './components/LoadingScreen';

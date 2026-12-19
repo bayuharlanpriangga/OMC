@@ -1,0 +1,16 @@
+import { LibraryArticle } from '../../../../../../types/library';
+import { PERSPECTIVE_SURVIVAL_ARTICLE } from './survival';
+import { PERSPECTIVE_POSSIBILITY_ARTICLE } from './possibility';
+import { PERSPECTIVE_POWER_ARTICLE } from './power';
+import { PERSPECTIVE_WANTING_ARTICLE } from './wanting';
+import { PERSPECTIVE_PROBABILITY_ARTICLE } from './probability';
+import { PERSPECTIVE_PERSONAL_ARTICLE } from './personal';
+
+export const HUMAN_DESIGN_PERSPECTIVE_ARTICLES: LibraryArticle[] = [
+  PERSPECTIVE_SURVIVAL_ARTICLE,
+  PERSPECTIVE_POSSIBILITY_ARTICLE,
+  PERSPECTIVE_POWER_ARTICLE,
+  PERSPECTIVE_WANTING_ARTICLE,
+  PERSPECTIVE_PROBABILITY_ARTICLE,
+  PERSPECTIVE_PERSONAL_ARTICLE,
+];
