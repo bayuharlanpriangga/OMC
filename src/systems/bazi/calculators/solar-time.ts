@@ -1,6 +1,6 @@
 import * as Astronomy from 'astronomy-engine';
 import { BirthProfile } from '../../../types/birth-data';
-import { zonedCivilTimeToUtc } from '../../astrology/calculators/natal/calculator';
+import { zonedCivilTimeToUtc } from '../../astrology/calculators/core/time';
 
 export interface TrueSolarCivil {
   year: number;

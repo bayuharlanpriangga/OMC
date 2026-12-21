@@ -8,7 +8,7 @@ import {
 export const METAPHYSICAL_SYSTEMS: Record<SystemId, SystemDescriptor> = {
   astrology: {
     id: 'astrology',
-    name: 'Western Astrology',
+    name: 'Astrology',
     category: 'Celestial Systems',
     tagline: 'The planetary blueprint of the moment you were born',
     description:

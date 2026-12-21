@@ -66,6 +66,21 @@ const ZODIAC_OPTIONS = [
   { value: 'sidereal', label: 'Sideris (Konstelasi / Veda)' },
 ];
 
+const NODE_TYPE_OPTIONS = [
+  { value: 'true', label: 'True Node (Standar Astro.com)' },
+  { value: 'mean', label: 'Mean Node (Rata-rata)' },
+];
+
+const LUNAR_CYCLE_OPTIONS = [
+  { value: 'current', label: 'Siklus Bulan Saat Ini (Aktif)' },
+  { value: 'next', label: 'Siklus Bulan Berikutnya' },
+];
+
+const RELOCATION_OPTIONS = [
+  { value: 'natal', label: 'Tempat Lahir (Natal)' },
+  { value: 'current', label: 'Lokasi Relokasi (Koordinat Kustom)' },
+];
+
 const NUMEROLOGY_OPTIONS = [
   { value: 'pythagorean', label: 'Pythagorean (Standar Barat 1-9)' },
   { value: 'chaldean', label: 'Chaldean (Tradisi Mistis Kuno 1-8)' },
@@ -116,7 +131,10 @@ export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
     initialSettings || {
       houseSystem: 'placidus',
       zodiac: 'tropical',
+      nodeType: 'true',
       returnYear: new Date().getFullYear(),
+      relocationCity: 'natal',
+      cycleMonth: 'current',
     }
   );
 
@@ -217,13 +235,22 @@ export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
     }
   };
 
-  const stepLabels =
-    selectedSystemId === 'astrology'
-      ? ['Pilih Profil', 'Pilih Sistem', 'Tipe Chart', 'Konfigurasi']
-      : ['Pilih Profil', 'Pilih Sistem', 'Konfigurasi'];
-
   const activeStepperIndex =
     selectedSystemId === 'astrology' ? currentStep : currentStep === 3 ? 2 : currentStep;
+
+  const profileStepLabel =
+    activeStepperIndex > 0 && primaryProfile ? primaryProfile.name : 'Pilih Profil';
+  const systemStepLabel =
+    activeStepperIndex > 1 ? METAPHYSICAL_SYSTEMS[selectedSystemId].name : 'Pilih Sistem';
+  const chartTypeStepLabel =
+    activeStepperIndex > 2
+      ? ASTROLOGY_CHART_TYPES[selectedAstrologyChartType].name
+      : 'Tipe Chart';
+
+  const stepLabels =
+    selectedSystemId === 'astrology'
+      ? [profileStepLabel, systemStepLabel, chartTypeStepLabel, 'Konfigurasi']
+      : [profileStepLabel, systemStepLabel, 'Konfigurasi'];
 
   const renderSystemCard = (sys: (typeof SYSTEMS_LIST)[number]) => {
     const isSelected = selectedSystemId === sys.id;
@@ -247,8 +274,7 @@ export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
           {renderWizardSystemIcon(sys.id, isSelected)}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="font-display text-sm font-bold text-[#1A1429]">{sys.name}</p>
-          <p className="mt-0.5 line-clamp-1 text-xs text-[#545A6E]">{sys.tagline}</p>
+          <p className="truncate font-display text-sm font-bold text-[#1A1429]">{sys.name}</p>
         </div>
         {isSelected && <OriasSvgIcon id="check-bezel" size={18} active className="shrink-0" />}
       </OriasCard>
@@ -342,7 +368,7 @@ export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
               const isCompleted = activeStepperIndex > idx;
               const isActive = activeStepperIndex === idx;
               return (
-                <li key={label} className="flex flex-col items-center text-center">
+                <li key={idx} className="flex min-w-0 flex-col items-center text-center">
                   <div className="flex w-full items-center">
                     <div
                       className={`h-[2px] flex-1 ${
@@ -375,7 +401,8 @@ export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
                     />
                   </div>
                   <span
-                    className={`mt-1.5 text-[11px] font-semibold leading-tight ${
+                    title={label}
+                    className={`mt-1.5 max-w-full truncate px-1 text-[11px] font-semibold leading-tight ${
                       isActive
                         ? 'text-[#5227CC]'
                         : isCompleted
@@ -531,20 +558,9 @@ export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
           {/* STEP 3: CONFIGURATION & VALIDATION */}
           {currentStep === 3 && (
             <div className="space-y-5">
-              <div>
-                <h3 className="font-display text-lg font-bold text-[#1A1429]">
-                  Konfigurasi &amp; Validasi Persyaratan
-                </h3>
-                <p className="mt-1 text-sm text-[#545A6E]">
-                  Menyiapkan parameter kalkulasi untuk{' '}
-                  <strong className="font-semibold text-[#5227CC]">
-                    {METAPHYSICAL_SYSTEMS[selectedSystemId].name}
-                  </strong>
-                  {selectedSystemId === 'astrology' &&
-                    ` (${selectedAstrologyChartType.toUpperCase()} Chart)`}
-                  .
-                </p>
-              </div>
+              <h3 className="font-display text-lg font-bold text-[#1A1429]">
+                Konfigurasi &amp; Validasi Persyaratan
+              </h3>
 
               {!validationResult.isValid && (
                 <OriasBanner
@@ -592,11 +608,14 @@ export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
                 </OriasCard>
               )}
 
-              {/* System Parameters */}
-              <div className="space-y-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#0A549E]">
-                  Parameter Kalkulasi Sistem
-                </p>
+              {/* System Parameters — hanya tampil untuk sistem yang punya kustomisasi parameter */}
+              {(selectedSystemId === 'astrology' ||
+                selectedSystemId === 'numerology' ||
+                selectedSystemId === 'zi-wei-dou-shu') && (
+                <div className="space-y-4">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#0A549E]">
+                    Parameter Kalkulasi Sistem
+                  </p>
 
                 {selectedSystemId === 'astrology' && (
                   <div className="space-y-4">
@@ -630,18 +649,98 @@ export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
                       </div>
                     </div>
 
-                    {selectedAstrologyChartType === 'solar-return' && (
-                      <OriasInput
-                        type="number"
-                        label="Tahun Solar Return"
-                        value={systemSettings.returnYear || new Date().getFullYear()}
-                        onChange={(e) =>
-                          setSystemSettings({
-                            ...systemSettings,
-                            returnYear: Number(e.target.value),
-                          })
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-semibold text-[#1A1429]">
+                        Kalkulasi Lunar Node (North/South Node)
+                      </label>
+                      <OriasDropDown
+                        value={systemSettings.nodeType || 'true'}
+                        options={NODE_TYPE_OPTIONS}
+                        onChange={(val) =>
+                          setSystemSettings({ ...systemSettings, nodeType: val })
                         }
+                        ariaLabel="Kalkulasi Lunar Node"
                       />
+                    </div>
+
+                    {selectedAstrologyChartType === 'solar-return' && (
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                          <OriasInput
+                            type="number"
+                            label="Tahun Solar Return"
+                            value={systemSettings.returnYear || new Date().getFullYear()}
+                            onChange={(e) =>
+                              setSystemSettings({
+                                ...systemSettings,
+                                returnYear: Number(e.target.value),
+                              })
+                            }
+                          />
+                          <div className="space-y-1.5">
+                            <label className="block text-xs font-semibold text-[#1A1429]">
+                              Lokasi Solar Return
+                            </label>
+                            <OriasDropDown
+                              value={systemSettings.relocationCity || 'natal'}
+                              options={RELOCATION_OPTIONS}
+                              onChange={(val) =>
+                                setSystemSettings({ ...systemSettings, relocationCity: val })
+                              }
+                              ariaLabel="Lokasi Solar Return"
+                            />
+                          </div>
+                        </div>
+
+                        {systemSettings.relocationCity === 'current' && (
+                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <OriasInput
+                              type="number"
+                              step="0.0001"
+                              label="Latitude Relokasi (-90 s/d 90)"
+                              placeholder="Contoh: -6.2088"
+                              value={systemSettings.relocationLatitude ?? ''}
+                              onChange={(e) =>
+                                setSystemSettings({
+                                  ...systemSettings,
+                                  relocationLatitude:
+                                    e.target.value === '' ? undefined : Number(e.target.value),
+                                })
+                              }
+                            />
+                            <OriasInput
+                              type="number"
+                              step="0.0001"
+                              label="Longitude Relokasi (-180 s/d 180)"
+                              placeholder="Contoh: 106.8456"
+                              value={systemSettings.relocationLongitude ?? ''}
+                              onChange={(e) =>
+                                setSystemSettings({
+                                  ...systemSettings,
+                                  relocationLongitude:
+                                    e.target.value === '' ? undefined : Number(e.target.value),
+                                })
+                              }
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {selectedAstrologyChartType === 'lunar-return' && (
+                      <div className="space-y-1.5">
+                        <label className="block text-xs font-semibold text-[#1A1429]">
+                          Siklus Lunar Return
+                        </label>
+                        <OriasDropDown
+                          value={systemSettings.cycleMonth || 'current'}
+                          options={LUNAR_CYCLE_OPTIONS}
+                          onChange={(val) =>
+                            setSystemSettings({ ...systemSettings, cycleMonth: val })
+                          }
+                          ariaLabel="Siklus Lunar Return"
+                        />
+                      </div>
                     )}
 
                     {selectedAstrologyChartType === 'progressed' && (
@@ -680,71 +779,42 @@ export const GenerateChartModal: React.FC<GenerateChartModalProps> = ({
                   </div>
                 )}
 
-                {selectedSystemId === 'human-design' && (
-                  <p className="rounded-2xl border border-[#D4DBE6] bg-[#F4F5F8]/80 p-4 text-sm leading-relaxed text-[#545A6E]">
-                    Human Design Bodygraph dikalkulasikan menggunakan posisi Matahari 88 derajat
-                    busur sebelum kelahiran (Fase Desain Bawah Sadar) dan posisi saat kelahiran
-                    (Fase Kepribadian Sadar).
-                  </p>
-                )}
-
-                {selectedSystemId === 'bazi' && (
-                  <p className="rounded-2xl border border-[#D4DBE6] bg-[#F4F5F8]/80 p-4 text-sm leading-relaxed text-[#545A6E]">
-                    Empat Pilar Takdir dihitung berdasarkan penyesuaian Waktu Matahari Sejati
-                    (True Solar Time) untuk memastikan ketepatan Pilar Jam dan Pilar Hari.
-                  </p>
-                )}
-
                 {selectedSystemId === 'zi-wei-dou-shu' && (
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <div className="space-y-1.5">
-                        <label className="block text-xs font-semibold text-[#1A1429]">
-                          Jenis Kelamin (Arah Da Xian &amp; Chang Sheng)
-                        </label>
-                        <OriasDropDown
-                          value={systemSettings.gender === 'female' ? 'female' : 'male'}
-                          options={ZIWEI_GENDER_OPTIONS}
-                          onChange={(val) =>
-                            setSystemSettings({ ...systemSettings, gender: val })
-                          }
-                          ariaLabel="Jenis Kelamin Zi Wei Dou Shu"
-                        />
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <label className="block text-xs font-semibold text-[#1A1429]">
-                          Kalibrasi Waktu Lahir (Shi Chen)
-                        </label>
-                        <OriasDropDown
-                          value={systemSettings.trueSolarTime === false ? 'false' : 'true'}
-                          options={ZIWEI_SOLAR_TIME_OPTIONS}
-                          onChange={(val) =>
-                            setSystemSettings({
-                              ...systemSettings,
-                              trueSolarTime: val === 'true',
-                            })
-                          }
-                          ariaLabel="Kalibrasi True Solar Time"
-                        />
-                      </div>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-semibold text-[#1A1429]">
+                        Jenis Kelamin (Arah Da Xian &amp; Chang Sheng)
+                      </label>
+                      <OriasDropDown
+                        value={systemSettings.gender === 'female' ? 'female' : 'male'}
+                        options={ZIWEI_GENDER_OPTIONS}
+                        onChange={(val) =>
+                          setSystemSettings({ ...systemSettings, gender: val })
+                        }
+                        ariaLabel="Jenis Kelamin Zi Wei Dou Shu"
+                      />
                     </div>
 
-                    <p className="rounded-2xl border border-[#D4DBE6] bg-[#F4F5F8]/80 p-3.5 text-xs leading-relaxed text-[#545A6E]">
-                      12 Istana, 14 Bintang Utama, Enam Bintang Keberuntungan &amp; Tantangan, serta
-                      siklus Da Xian (大限) dihitung dengan kalender lunar astronomis (GB/T 33661-2017),
-                      tabel Na Yin 60 Jia-Zi penuh, dan pergeseran Late Zi (23:00–23:59).
-                    </p>
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-semibold text-[#1A1429]">
+                        Kalibrasi Waktu Lahir (Shi Chen)
+                      </label>
+                      <OriasDropDown
+                        value={systemSettings.trueSolarTime === false ? 'false' : 'true'}
+                        options={ZIWEI_SOLAR_TIME_OPTIONS}
+                        onChange={(val) =>
+                          setSystemSettings({
+                            ...systemSettings,
+                            trueSolarTime: val === 'true',
+                          })
+                        }
+                        ariaLabel="Kalibrasi True Solar Time"
+                      />
+                    </div>
                   </div>
                 )}
-
-                {selectedSystemId === 'tzolkin' && (
-                  <p className="rounded-2xl border border-[#D4DBE6] bg-[#F4F5F8]/80 p-4 text-sm leading-relaxed text-[#545A6E]">
-                    Koreksi Tanggal Kalender Suci 260-Kin Dreamspell / Maya Tradisional diselaraskan
-                    dengan Koreksi GMT (584283).
-                  </p>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           )}
         </div>

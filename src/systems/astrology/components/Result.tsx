@@ -9,6 +9,8 @@ import {
   OriasButton,
   type OriasAstrologyPlanetId,
   type OriasAstrologySignId,
+  type OriasBirthChartAspect,
+  type OriasBirthChartAspectType,
   type OriasBirthChartPlacement,
   type OriasTableColumn,
 } from '@bayuharlanpriangga/orias-ui';
@@ -51,6 +53,33 @@ function normalizeSignId(sign: string): OriasAstrologySignId {
   return sign.toLowerCase() as OriasAstrologySignId;
 }
 
+const ASPECT_VISUAL_META: Record<
+  OriasBirthChartAspectType,
+  { label: string; symbol: string; color: string; dashed: boolean }
+> = {
+  conjunction: { label: 'Conjunction', symbol: '☌', color: '#5227CC', dashed: false },
+  sextile: { label: 'Sextile', symbol: '⚹', color: '#0A549E', dashed: true },
+  square: { label: 'Square', symbol: '□', color: '#E11D48', dashed: false },
+  trine: { label: 'Trine', symbol: '△', color: '#0A549E', dashed: false },
+  opposition: { label: 'Opposition', symbol: '☍', color: '#E11D48', dashed: false },
+};
+
+function formatReturnMoment(iso?: string, timeZone?: string): string | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  try {
+    return new Intl.DateTimeFormat('id-ID', {
+      timeZone: timeZone || 'UTC',
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      hour12: false,
+    }).format(date);
+  } catch {
+    return date.toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+  }
+}
+
 const ELEMENT_DOT_COLOR: Record<string, string> = {
   Fire: 'text-rose-600',
   Earth: 'text-emerald-600',
@@ -87,6 +116,31 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
     }
     return out;
   }, [planets]);
+
+  const oriasAspects = useMemo<OriasBirthChartAspect[]>(() => {
+    const out: OriasBirthChartAspect[] = [];
+    aspects.forEach((asp, idx) => {
+      const from = normalizePlanetId(asp.planet1);
+      const to = normalizePlanetId(asp.planet2);
+      if (!from || !to) return;
+      const type = asp.aspectType.toLowerCase() as OriasBirthChartAspectType;
+      const meta = ASPECT_VISUAL_META[type];
+      if (!meta) return;
+      out.push({
+        id: `${from}-${type}-${to}-${idx}`,
+        from,
+        to,
+        type,
+        label: meta.label,
+        symbol: meta.symbol,
+        angle: asp.angle,
+        orb: asp.orb,
+        color: meta.color,
+        dashed: meta.dashed,
+      });
+    });
+    return out;
+  }, [aspects]);
 
   const houseCuspsDegrees = useMemo(
     () => (data.hasExactTime && houses.length === 12 ? houses.map((h) => h.absoluteDegree) : undefined),
@@ -295,6 +349,22 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
           <span className="font-mono text-xs tabular-nums text-[#545A6E]">{a.orb}°</span>
         ),
       },
+      {
+        key: 'motion',
+        header: 'Fase',
+        hideOnMobile: true,
+        sortable: true,
+        sortValue: (a) => (a.isApplying ? 0 : 1),
+        render: (a) => (
+          <span
+            className={`text-xs font-medium ${
+              a.isApplying ? 'text-[#5227CC]' : 'text-[#7A8196]'
+            }`}
+          >
+            {a.isApplying ? 'Applying' : 'Separating'}
+          </span>
+        ),
+      },
     ],
     []
   );
@@ -314,8 +384,8 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
     >
       {/* Chart-First Opening: Natal Wheel + Big Three & Balance */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
-        <OriasCard className="flex flex-col items-center p-3.5 sm:p-5 lg:col-span-7">
-          <div className="mb-3 flex w-full items-center justify-between gap-2">
+        <OriasCard className="flex flex-col items-center p-3 sm:p-4 lg:col-span-7">
+          <div className="mb-1 flex w-full items-center justify-between gap-2 px-0.5">
             <h2 className="font-display text-sm font-bold text-[#1A1429] sm:text-base">
               Natal Wheel
             </h2>
@@ -331,24 +401,26 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
             </OriasButton>
           </div>
 
-          <div ref={wheelRef} className="flex w-full max-w-[460px] justify-center">
+          <div ref={wheelRef} className="-my-2 flex w-full justify-center">
             <OriasBirthChart
               placements={oriasPlacements}
               ascendant={data.ascendant?.absoluteDegree ?? 0}
               midheaven={data.midheaven?.absoluteDegree}
               houseCusps={houseCuspsDegrees}
+              aspects={oriasAspects}
               showHouses={data.hasExactTime}
               showAspects
               showDegreeTicks
               showLegend
               selectedPlanetId={selectedPlanetId}
               onSelectPlanet={(placement) => setSelectedPlanetId(placement?.id ?? null)}
-              size={440}
+              size={640}
+              className="w-full"
             />
           </div>
 
           {selectedPlanet && (
-            <p className="mt-2.5 text-center text-xs font-semibold tabular-nums text-[#5227CC]">
+            <p className="mt-2 text-center text-xs font-semibold tabular-nums text-[#5227CC]">
               {selectedPlanet.name} · {selectedPlanet.sign} {selectedPlanet.degree}°
               {String(selectedPlanet.minute).padStart(2, '0')}′
               {selectedPlanet.house ? ` · H${selectedPlanet.house}` : ''}
@@ -366,8 +438,28 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
               </h2>
               <span className="text-[11px] capitalize text-[#7A8196]">
                 {data.houseSystem} · {data.zodiacSystem}
+                {data.metadata.nodeType ? ` · ${data.metadata.nodeType} node` : ''}
               </span>
             </div>
+
+            {(data.chartType === 'solar-return' || data.chartType === 'lunar-return') &&
+              data.metadata.utcTimestamp && (
+                <p className="mt-2 rounded-xl border border-[#E4E8F0] bg-[#F7F8FB] px-3 py-1.5 text-[11px] text-[#545A6E]">
+                  Momen Return Eksak:{' '}
+                  <strong className="font-semibold tabular-nums text-[#1A1429]">
+                    {formatReturnMoment(data.metadata.utcTimestamp, result.profiles[0]?.timezone)}
+                  </strong>{' '}
+                  <span className="text-[#7A8196]">
+                    ({result.profiles[0]?.timezone || 'UTC'})
+                  </span>
+                </p>
+              )}
+
+            {data.metadata.polarFallback && (
+              <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-1.5 text-[11px] text-amber-800">
+                Lintang kutub (&gt;66.5°): House otomatis menggunakan fallback Porphyry standar Swiss Ephemeris.
+              </p>
+            )}
 
             <dl className="mt-2.5 divide-y divide-[#EEF1F6] text-xs sm:text-sm">
               <div className="flex items-center justify-between gap-3 py-2.5">

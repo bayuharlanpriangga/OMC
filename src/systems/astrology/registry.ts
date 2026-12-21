@@ -121,7 +121,7 @@ export const ASTROLOGY_CHART_TYPES: Record<AstrologyChartTypeId, AstrologyChartT
   },
   progressed: {
     id: 'progressed',
-    name: 'Secondary Progressions',
+    name: 'Progression',
     tagline: 'Internal soul maturation (A day for a year)',
     description: 'Calculates symbolic psychological and life progression where each single day of planetary movement after birth represents one full year of lived life.',
     requirements: {

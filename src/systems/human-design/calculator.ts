@@ -1,11 +1,8 @@
 import * as Astronomy from 'astronomy-engine';
 import { BirthProfile } from '../../types/birth-data';
-import {
-  chironEclipticLongitude,
-  normalizeAngle,
-  planetEclipticLongitude,
-  zonedCivilTimeToUtc,
-} from '../astrology/calculators/natal/calculator';
+import { chironEclipticLongitude, planetEclipticLongitude } from '../astrology/calculators/core/ephemeris';
+import { normalizeAngle } from '../astrology/calculators/core/math';
+import { zonedCivilTimeToUtc } from '../astrology/calculators/core/time';
 import { CHANNELS, GATE_CENTER, MOTOR_CENTERS, longitudeToGate } from './data/gates';
 import { lookupIncarnationCross } from './data/crosses';
 import { buildExtendedVariables } from './data/variables';

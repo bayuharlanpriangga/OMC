@@ -5,7 +5,8 @@ import {
   NumerologyNameSection,
   NumerologyPlanesOfExpression,
 } from '../types';
-import { letterValue, reduceNumber } from './reduction';
+import { NumerologyTradition, PYTHAGOREAN_TRADITION } from './parameters';
+import { reduceNumber } from './reduction';
 
 export interface PersentationNumerologyResult {
   numberDistribution: NumerologyDistributionEntry[];
@@ -14,13 +15,14 @@ export interface PersentationNumerologyResult {
 
 /**
  * Distribusi angka berbobot (Persentation Numbers):
- * Bobot total 100% mengikuti skala numerologi Pythagorean (angka inti berbobot lebih besar daripada angka pendukung).
+ * Bobot total 100% mengikuti skala numerologi (angka inti berbobot lebih besar daripada angka pendukung).
  */
 export function calculatePersentation(
   birth: NumerologyBirthSection,
   name: NumerologyNameSection | null,
   planesOfExpression: NumerologyPlanesOfExpression | null,
-  hybrid: NumerologyHybridSection | null
+  hybrid: NumerologyHybridSection | null,
+  tradition: NumerologyTradition = PYTHAGOREAN_TRADITION
 ): PersentationNumerologyResult {
   const weightedItems: Array<{ num: number; weight: number }> = [
     { num: birth.lifePath.base, weight: 17.5 },
@@ -38,7 +40,7 @@ export function calculatePersentation(
       { num: name.personality.base, weight: 6.0 },
       { num: name.heartPersonalityBridge, weight: 2.0 },
       { num: name.balance.base, weight: 2.5 },
-      { num: letterValue(name.cornerstone), weight: 2.0 },
+      { num: tradition.letterValue(name.cornerstone), weight: 2.0 },
       { num: name.subconsciousSelf, weight: 2.0 },
       { num: planesOfExpression.physical.figure.base, weight: 3.0 },
       { num: planesOfExpression.mental.figure.base, weight: 3.0 },

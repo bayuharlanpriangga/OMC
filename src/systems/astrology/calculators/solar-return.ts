@@ -1,40 +1,33 @@
 import * as Astronomy from 'astronomy-engine';
-import { BirthProfile } from '../../../../types/birth-data';
+import { BirthProfile } from '../../../types/birth-data';
+import { AstrologyCalculationResult } from '../types';
+import { AstrologyCalculationSettings, calculateAstrologyAtUtc } from './core/engine';
+import { dateToJulianDayTT, planetEclipticLongitude } from './core/ephemeris';
+import { shortestSignedAngleDiff } from './core/math';
+import { resolveProfileBirthUtc } from './core/time';
 import {
-  AstrologyCalculationSettings,
-  calculateAstrologyAtUtc,
-  dateToJulianDay,
-  lahiriAyanamsa,
-  normalizeAngle,
-  planetEclipticLongitude,
-  resolveProfileBirthUtc,
-  shortestSignedAngleDiff,
-} from '../natal/calculator';
-import { AstrologyCalculationResult } from '../../types';
+  ZodiacSystemId,
+  convertLongitudeToZodiac,
+  normalizeZodiacSystem,
+} from './parameters/zodiac';
 
 /**
  * Finds the exact UTC instant in `targetYear` when the transiting Sun returns
- * to its exact natal ecliptic longitude (Tropical or Sidereal).
+ * to its exact natal ecliptic longitude (Tropical or Sidereal precession-corrected).
  */
 function findSolarReturnUtc(
   natalSunTropicalLon: number,
-  natalJd: number,
+  natalJdTT: number,
   birthMonth: number,
   birthDay: number,
   targetYear: number,
-  zodiac: 'tropical' | 'sidereal'
+  zodiac: ZodiacSystemId
 ): Date {
-  const natalTargetLon =
-    zodiac === 'sidereal'
-      ? normalizeAngle(natalSunTropicalLon - lahiriAyanamsa(natalJd))
-      : natalSunTropicalLon;
+  const natalTargetLon = convertLongitudeToZodiac(natalSunTropicalLon, zodiac, natalJdTT);
 
   const getSunLonInFrame = (d: Date): number => {
     const trop = planetEclipticLongitude(Astronomy.Body.Sun, d);
-    if (zodiac === 'sidereal') {
-      return normalizeAngle(trop - lahiriAyanamsa(dateToJulianDay(d)));
-    }
-    return trop;
+    return convertLongitudeToZodiac(trop, zodiac, dateToJulianDayTT(d));
   };
 
   // Initial estimate around birth anniversary in targetYear
@@ -70,11 +63,11 @@ export function calculateSolarReturnChart(
 
   const { utcDate: birthUtc } = resolveProfileBirthUtc(profile);
   const natalSunLon = planetEclipticLongitude(Astronomy.Body.Sun, birthUtc);
-  const zodiac = settings.zodiac === 'sidereal' ? 'sidereal' : 'tropical';
+  const zodiac = normalizeZodiacSystem(settings.zodiac);
 
   const returnUtc = findSolarReturnUtc(
     natalSunLon,
-    dateToJulianDay(birthUtc),
+    dateToJulianDayTT(birthUtc),
     bMonth,
     bDay,
     targetYear,

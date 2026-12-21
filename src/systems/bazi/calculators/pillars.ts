@@ -1,4 +1,4 @@
-import { normalizeAngle } from '../../astrology/calculators/natal/calculator';
+import { normalizeAngle } from '../../astrology/calculators/core/math';
 import {
   BaZiLifeStage,
   BaZiPillar,

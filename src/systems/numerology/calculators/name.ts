@@ -1,9 +1,11 @@
 import { NumerologyNameSection, NumerologyNumber } from '../types';
 import {
+  NumerologyTradition,
+  PYTHAGOREAN_TRADITION,
+} from './parameters';
+import {
   getNumberDetails,
-  letterValue,
   reduceNumber,
-  sumByParts,
   toFigure,
 } from './reduction';
 
@@ -15,7 +17,10 @@ export interface NameNumerologyResult {
   destinySteps: string[];
 }
 
-export function calculateNameNumerology(parts: string[]): NameNumerologyResult {
+export function calculateNameNumerology(
+  parts: string[],
+  tradition: NumerologyTradition = PYTHAGOREAN_TRADITION
+): NameNumerologyResult {
   if (parts.length === 0) {
     return {
       name: null,
@@ -30,28 +35,28 @@ export function calculateNameNumerology(parts: string[]): NameNumerologyResult {
   const vowelsOnly = (v: boolean) => v;
   const consonantsOnly = (v: boolean) => !v;
 
-  const expression = sumByParts(parts, all);
-  const heartsDesire = sumByParts(parts, vowelsOnly);
-  const personality = sumByParts(parts, consonantsOnly);
+  const expression = tradition.sumName(parts, all);
+  const heartsDesire = tradition.sumName(parts, vowelsOnly);
+  const personality = tradition.sumName(parts, consonantsOnly);
 
   // Minor = nama depan + belakang saja (nama tengah dilewati). Untuk nama <= 2 kata sama dengan versi penuh.
   const minorParts = parts.length >= 3 ? [parts[0], parts[parts.length - 1]] : parts;
-  const minorExpression = sumByParts(minorParts, all);
-  const minorHeartsDesire = sumByParts(minorParts, vowelsOnly);
+  const minorExpression = tradition.sumName(minorParts, all);
+  const minorHeartsDesire = tradition.sumName(minorParts, vowelsOnly);
 
   // Balance = jumlah inisial seluruh nama; Cornerstone = huruf pertama nama depan.
-  const balance = toFigure(parts.reduce((acc, p) => acc + letterValue(p[0]), 0));
+  const balance = toFigure(parts.reduce((acc, p) => acc + tradition.letterValue(p[0]), 0));
   const cornerstone = parts[0][0];
 
-  // Karmic Lessons = angka 1-9 yang tidak muncul di nama; Subconscious Self = 9 - jumlah lesson.
+  // Karmic Lessons = angka dalam rentang tradisi (1-9 Pythagorean, 1-8 Chaldean) yang tidak muncul di nama.
   const present = new Set<number>();
   for (const part of parts) {
     for (const ch of part) {
-      present.add(letterValue(ch));
+      present.add(tradition.letterValue(ch));
     }
   }
-  const karmicLessons = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((n) => !present.has(n));
-  const subconsciousSelf = 9 - karmicLessons.length;
+  const karmicLessons = tradition.letterRange.filter((n) => !present.has(n));
+  const subconsciousSelf = tradition.letterRange.length - karmicLessons.length;
 
   const name: NumerologyNameSection = {
     nameParts: parts,
@@ -80,15 +85,19 @@ export function calculateNameNumerology(parts: string[]): NameNumerologyResult {
   const personalityNumber =
     personality.value > 0 ? getNumberDetails(personality.compound ?? personality.value) : null;
 
-  const destinySteps: string[] = [`Name: ${parts.join(' ')}`];
+  const destinySteps: string[] = [`Name (${tradition.label}): ${parts.join(' ')}`];
   for (const part of parts) {
-    const raw = part.split('').reduce((acc, ch) => acc + letterValue(ch), 0);
+    const raw = part.split('').reduce((acc, ch) => acc + tradition.letterValue(ch), 0);
     destinySteps.push(
-      `${part}: ${part.split('').map((ch) => `${ch}${letterValue(ch)}`).join('+')} = ${raw} -> ${reduceNumber(raw, true).value}`
+      `${part}: ${part.split('').map((ch) => `${ch}${tradition.letterValue(ch)}`).join('+')} = ${raw}${
+        tradition.id === 'pythagorean' ? ` -> ${reduceNumber(raw, true).value}` : ''
+      }`
     );
   }
   destinySteps.push(
-    `Sum of reduced names = ${expression.compound ?? expression.value} -> ${expression.value}`
+    tradition.id === 'chaldean'
+      ? `Total compound (${tradition.label}) = ${expression.compound ?? expression.value} -> ${expression.value}`
+      : `Sum of reduced names = ${expression.compound ?? expression.value} -> ${expression.value}`
   );
 
   return {

@@ -4,7 +4,8 @@ import {
   NumerologyNameSection,
   NumerologyNumber,
 } from '../types';
-import { getNumberDetails, letterValue, reduceNumber, toFigure } from './reduction';
+import { NumerologyTradition, PYTHAGOREAN_TRADITION } from './parameters';
+import { getNumberDetails, reduceNumber, toFigure } from './reduction';
 
 export interface HybridNumerologyResult {
   hybrid: NumerologyHybridSection | null;
@@ -13,7 +14,8 @@ export interface HybridNumerologyResult {
 
 export function calculateHybridNumerology(
   birth: NumerologyBirthSection,
-  name: NumerologyNameSection | null
+  name: NumerologyNameSection | null,
+  tradition: NumerologyTradition = PYTHAGOREAN_TRADITION
 ): HybridNumerologyResult {
   if (!name || name.nameParts.length === 0) {
     return { hybrid: null, maturityNumber: null };
@@ -26,7 +28,7 @@ export function calculateHybridNumerology(
   // Rational Thought = First Name (reduced, master kept) + Birth Day (reduced, master kept)
   const firstNameRaw = name.nameParts[0]
     .split('')
-    .reduce((acc, ch) => acc + letterValue(ch), 0);
+    .reduce((acc, ch) => acc + tradition.letterValue(ch), 0);
   const rationalThoughtRaw = reduceNumber(firstNameRaw, true).value + birth.birthDay.value;
 
   return {

@@ -56,8 +56,14 @@ export interface AstrologyCalculationResult {
   modalityBalance: Record<AstrologicalModality, number>;
   metadata: {
     julianDay: number;
+    utcTimestamp?: string;
     siderealTime?: string;
+    obliquity?: number;
+    ayanamsa?: number;
+    nodeType?: 'true' | 'mean';
     solarReturnYear?: number;
+    lunarReturnCycle?: 'current' | 'next';
     progressionDate?: string;
+    polarFallback?: boolean;
   };
 }

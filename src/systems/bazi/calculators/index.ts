@@ -1,5 +1,5 @@
 import { BirthProfile } from '../../../types/birth-data';
-import { normalizeAngle } from '../../astrology/calculators/natal/calculator';
+import { normalizeAngle } from '../../astrology/calculators/core/math';
 import { BaZiCalculationMeta, BaZiCalculationResult } from '../types';
 import { JIE_QI_SOLAR_MONTHS } from '../data/constants';
 import { resolveSolarBirthTime } from './solar-time';

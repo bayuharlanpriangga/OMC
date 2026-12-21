@@ -1,5 +1,6 @@
 import { BirthProfile } from '../../../types/birth-data';
 import { NumerologyCalculationResult } from '../types';
+import { resolveNumerologyTradition } from './parameters';
 import { splitNameParts } from './reduction';
 import { calculateBirthNumerology } from './birth';
 import { calculateNameNumerology } from './name';
@@ -8,6 +9,7 @@ import { calculateHybridNumerology } from './hybrid';
 import { calculatePersentation } from './persentation';
 
 export * from './reduction';
+export * from './parameters';
 export { calculateBirthNumerology } from './birth';
 export { calculateNameNumerology } from './name';
 export { calculatePlanesOfExpression } from './planes-of-expression';
@@ -16,18 +18,20 @@ export { calculatePersentation } from './persentation';
 
 export function calculateNumerology(
   profile: BirthProfile,
-  _settings: Record<string, any> = {}
+  settings: Record<string, any> = {}
 ): NumerologyCalculationResult {
+  const tradition = resolveNumerologyTradition(settings.method);
   const birthResult = calculateBirthNumerology(profile.birthDate);
   const parts = splitNameParts(profile.name || '');
-  const nameResult = calculateNameNumerology(parts);
-  const planesOfExpression = calculatePlanesOfExpression(parts);
-  const hybridResult = calculateHybridNumerology(birthResult.birth, nameResult.name);
+  const nameResult = calculateNameNumerology(parts, tradition);
+  const planesOfExpression = calculatePlanesOfExpression(parts, tradition);
+  const hybridResult = calculateHybridNumerology(birthResult.birth, nameResult.name, tradition);
   const persentation = calculatePersentation(
     birthResult.birth,
     nameResult.name,
     planesOfExpression,
-    hybridResult.hybrid
+    hybridResult.hybrid,
+    tradition
   );
 
   return {
@@ -40,7 +44,7 @@ export function calculateNumerology(
     personalYearNumber: birthResult.personalYearNumber,
     currentYear: birthResult.currentYear,
     currentAge: birthResult.currentAge,
-    calculationMethod: 'Pythagorean',
+    calculationMethod: tradition.label,
     birth: birthResult.birth,
     numberDistribution: persentation.numberDistribution,
     dominantNumbers: persentation.dominantNumbers,

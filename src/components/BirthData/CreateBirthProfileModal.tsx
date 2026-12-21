@@ -169,6 +169,8 @@ export const CreateBirthProfileModal: React.FC<CreateBirthProfileModalProps> = (
   const [selectedLocation, setSelectedLocation] = useState<BirthLocation | null>(null);
   const [customPlace, setCustomPlace] = useState('');
   const [customCountry, setCustomCountry] = useState('');
+  const [customLat, setCustomLat] = useState('');
+  const [customLon, setCustomLon] = useState('');
   const [useCustomLocation, setUseCustomLocation] = useState(false);
 
   // Mapbox live city search
@@ -207,6 +209,8 @@ export const CreateBirthProfileModal: React.FC<CreateBirthProfileModalProps> = (
       setUseCustomLocation(false);
       setCustomPlace('');
       setCustomCountry('');
+      setCustomLat('');
+      setCustomLon('');
     } else {
       setBirthDate('');
       setBirthTime('');
@@ -214,6 +218,8 @@ export const CreateBirthProfileModal: React.FC<CreateBirthProfileModalProps> = (
       setSelectedLocation(null);
       setCustomPlace('');
       setCustomCountry('');
+      setCustomLat('');
+      setCustomLon('');
       setUseCustomLocation(false);
       setProfileName('');
       setRelationship('Myself');
@@ -287,6 +293,25 @@ export const CreateBirthProfileModal: React.FC<CreateBirthProfileModalProps> = (
         setValidationError('Harap isi nama kota/tempat dan negara.');
         return;
       }
+      if (useCustomLocation) {
+        const lat = Number(customLat);
+        const lon = Number(customLon);
+        if (
+          customLat.trim() === '' ||
+          customLon.trim() === '' ||
+          Number.isNaN(lat) ||
+          Number.isNaN(lon) ||
+          lat < -90 ||
+          lat > 90 ||
+          lon < -180 ||
+          lon > 180
+        ) {
+          setValidationError(
+            'Harap isi koordinat Latitude (-90 s/d 90) dan Longitude (-180 s/d 180) yang valid agar perhitungan Ascendant, House, dan Timezone akurat.'
+          );
+          return;
+        }
+      }
       if (!useCustomLocation && !selectedLocation) {
         setValidationError('Harap pilih lokasi lahir dari daftar pencarian.');
         return;
@@ -306,13 +331,15 @@ export const CreateBirthProfileModal: React.FC<CreateBirthProfileModalProps> = (
       return;
     }
 
+    const parsedCustomLat = Number(customLat);
+    const parsedCustomLon = Number(customLon);
     const location: BirthLocation = useCustomLocation
       ? {
           placeName: customPlace.trim(),
           country: customCountry.trim(),
-          latitude: 0,
-          longitude: 0,
-          timezone: 'UTC',
+          latitude: parsedCustomLat,
+          longitude: parsedCustomLon,
+          timezone: resolveTimezone(parsedCustomLat, parsedCustomLon),
         }
       : selectedLocation || DEFAULT_LOCATION;
 
@@ -595,6 +622,34 @@ export const CreateBirthProfileModal: React.FC<CreateBirthProfileModalProps> = (
                   onChange={(e) => setCustomCountry(e.target.value)}
                   placeholder="Contoh: Japan"
                 />
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <OriasInput
+                    type="number"
+                    step="0.0001"
+                    label="Latitude (-90 s/d 90)"
+                    value={customLat}
+                    onChange={(e) => setCustomLat(e.target.value)}
+                    placeholder="Contoh: -6.2088"
+                  />
+                  <OriasInput
+                    type="number"
+                    step="0.0001"
+                    label="Longitude (-180 s/d 180)"
+                    value={customLon}
+                    onChange={(e) => setCustomLon(e.target.value)}
+                    placeholder="Contoh: 106.8456"
+                  />
+                </div>
+                {customLat.trim() !== '' &&
+                  customLon.trim() !== '' &&
+                  !Number.isNaN(Number(customLat)) &&
+                  !Number.isNaN(Number(customLon)) &&
+                  Math.abs(Number(customLat)) <= 90 &&
+                  Math.abs(Number(customLon)) <= 180 && (
+                    <p className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 font-mono text-xs text-emerald-800">
+                      Timezone terdeteksi otomatis: {resolveTimezone(Number(customLat), Number(customLon))}
+                    </p>
+                  )}
                 <button
                   type="button"
                   onClick={() => setUseCustomLocation(false)}
