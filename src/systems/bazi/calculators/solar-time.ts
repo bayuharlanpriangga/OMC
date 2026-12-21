@@ -71,9 +71,11 @@ export function toTrueSolarCivil(utcDate: Date, longitudeDeg: number): TrueSolar
     lmtDate.getUTCSeconds() / 3600 +
     lmtDate.getUTCMilliseconds() / 3600000;
 
-  const gastHours = Astronomy.SiderealTime(utcDate);
-  const sunVec = Astronomy.GeoVector(Astronomy.Body.Sun, utcDate, true);
-  const sunRaHours = Astronomy.EquatorFromVector(sunVec).ra;
+  const astroTime = Astronomy.MakeTime(utcDate);
+  const gastHours = Astronomy.SiderealTime(astroTime);
+  const sunVecEqj = Astronomy.GeoVector(Astronomy.Body.Sun, astroTime, true);
+  const sunVecEqd = Astronomy.RotateVector(Astronomy.Rotation_EQJ_EQD(astroTime), sunVecEqj);
+  const sunRaHours = ((((Math.atan2(sunVecEqd.y, sunVecEqd.x) * 180) / Math.PI) % 360 + 360) % 360) / 15;
 
   // Sun hour angle in hours (0 = true solar noon, +-12 = true solar midnight)
   let hourAngle = (((gastHours + longitudeDeg / 15 - sunRaHours) % 24) + 24) % 24;

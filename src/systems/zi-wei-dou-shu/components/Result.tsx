@@ -62,6 +62,24 @@ export const ZiWeiResult: React.FC<SystemResultPageProps<ZiWeiCalculationResult>
     return map;
   }, [data.palaces]);
 
+  const currentAge = useMemo(() => {
+    const dob = result.profiles[0]?.birthDate;
+    if (!dob) return null;
+    const [y, m, d] = dob.split('-').map(Number);
+    if (!y || !m || !d) return null;
+    const now = new Date();
+    let age = now.getFullYear() - y;
+    if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) {
+      age -= 1;
+    }
+    return Math.max(0, age);
+  }, [result.profiles]);
+
+  const sortedDaXianPalaces = useMemo(
+    () => data.palaces.slice().sort((a, b) => a.daXian.startAge - b.daXian.startAge),
+    [data.palaces]
+  );
+
   const renderPalaceCell = (palace: ZiWeiPalace, extraClass = '') => {
     const isLife = palace.isLifePalace;
     const isBody = palace.isBodyPalace;
@@ -306,6 +324,97 @@ export const ZiWeiResult: React.FC<SystemResultPageProps<ZiWeiCalculationResult>
           </div>
         </div>
       </section>
+
+      {/* Dedicated Da Xian (10-Year Luck Cycles) & Chang Sheng Timeline */}
+      <OriasCard className="p-3.5 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-sm font-bold text-[#1A1429] sm:text-base">
+              Da Xian (大限) · Siklus Keberuntungan 10 Tahunan
+            </h2>
+            <p className="mt-0.5 text-xs text-[#545A6E]">
+              {meta.yinYangGenderLabel} · Arah{' '}
+              {meta.daXianDirection === 'Clockwise' ? 'Searah Jarum Jam (順行)' : 'Berlawanan Jarum Jam (逆行)'}
+              {currentAge !== null ? ` · Usia saat ini ${currentAge} tahun` : ''}
+            </p>
+          </div>
+          <OriasBadge tone="amethyst" size="sm">
+            Mulai Usia {meta.bureauNumber}
+          </OriasBadge>
+        </div>
+
+        <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+          {sortedDaXianPalaces.map((palace) => {
+            const isCurrentDecade =
+              currentAge !== null &&
+              currentAge >= palace.daXian.startAge &&
+              currentAge <= palace.daXian.endAge;
+            const majorPreview = palace.majorStars.length
+              ? palace.majorStars.map((s) => s.name.split('(')[0].trim()).join(', ')
+              : 'Kosong';
+            const palaceSiHua = [...palace.majorStars, ...palace.luckyStars]
+              .filter((s): s is ZiWeiStar & { transformation: NonNullable<ZiWeiStar['transformation']> } =>
+                Boolean(s.transformation)
+              )
+              .map((s) => getSiHuaShort(s.transformation));
+
+            return (
+              <button
+                key={`daxian-${palace.index}`}
+                type="button"
+                onClick={() => setInspectPalace(palace)}
+                className={`flex flex-col justify-between rounded-2xl border p-3 text-left transition-all ${
+                  isCurrentDecade
+                    ? 'border-[#5227CC] bg-[#EFEAFE]/65 shadow-[0_4px_14px_rgba(82,39,204,0.12)]'
+                    : 'border-[#E4E8F0] bg-white/80 hover:border-[#C4B5FD] hover:bg-[#FAF8FF]'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span
+                      className={`font-mono text-xs font-bold tabular-nums ${
+                        isCurrentDecade ? 'text-[#5227CC]' : 'text-[#1A1429]'
+                      }`}
+                    >
+                      Usia {palace.daXian.label}
+                    </span>
+                    {isCurrentDecade ? (
+                      <span className="rounded-full bg-[#5227CC] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
+                        Aktif
+                      </span>
+                    ) : (
+                      <span className="font-mono text-[10px] text-[#7A8196]">
+                        {palace.heavenlyStemChinese}
+                        {palace.earthlyBranchChinese}
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="mt-1 truncate font-display text-xs font-bold text-[#1A1429]">
+                    {palace.name.split('(')[0].trim()}
+                  </p>
+                  <p className="mt-0.5 truncate text-[11px] text-[#545A6E]">{majorPreview}</p>
+                </div>
+
+                <div className="mt-2 flex items-center justify-between gap-1.5 border-t border-[#EEF1F6] pt-1.5 text-[10px]">
+                  <span className="truncate text-[#7A8196]">
+                    {palace.changSheng.chinese} · {palace.changSheng.name}
+                  </span>
+                  {palaceSiHua.length > 0 && (
+                    <span
+                      className={`shrink-0 font-semibold ${
+                        SI_HUA_SHORT_COLOR[palaceSiHua[0]] || 'text-[#5227CC]'
+                      }`}
+                    >
+                      {palaceSiHua[0]}
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </OriasCard>
 
       {/* Palace Inspection OriasModal */}
       <OriasModal

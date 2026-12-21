@@ -11,7 +11,7 @@ import {
 import { resolveZiWeiLunarDate } from './lunar';
 import { computePalaceFoundation, getElementBureau } from './palaces';
 import { buildMajorStarsForBranch, computeMajorStarBranches } from './major-stars';
-import { computeAuxiliaryStars } from './auxiliary-stars';
+import { computeMinorStars } from './minor-stars';
 import { getSiHuaForYearStem, summarizeSiHua } from './si-hua';
 import {
   computeChangShengForBranch,
@@ -44,9 +44,9 @@ export function calculateZiWeiDouShu(
   // 4. Four Transformations (Si Hua)
   const activeTransforms = getSiHuaForYearStem(foundation.yearStemIdx);
 
-  // 5. 14 Major Imperial Stars & Auxiliary Stars (Six Lucky, Six Sha, Lu Cun, Tian Ma, Hong Luan, Tian Xi)
+  // 5. 14 Major Imperial Stars & Minor Stars (Six Lucky, Six Sha, Lu Cun, Tian Ma, Hong Luan, Tian Xi)
   const majorStarBranches = computeMajorStarBranches(resolved.lunarDay, foundation.bureauNumber);
-  const { luckyByBranch, shaByBranch, helperByBranch } = computeAuxiliaryStars(
+  const { luckyByBranch, shaByBranch, helperByBranch } = computeMinorStars(
     foundation.yearStemIdx,
     foundation.yearBranchIdx,
     resolved.effectiveMonth,

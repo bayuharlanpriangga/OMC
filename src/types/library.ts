@@ -39,8 +39,7 @@ export type ZiWeiTopic =
   | 'guides'
   | 'palaces'
   | 'bureaus'
-  | 'major-stars'
-  | 'minor-stars'
+  | 'stars'
   | 'transformations'
   | 'formations';
 

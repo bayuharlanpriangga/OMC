@@ -12,6 +12,7 @@ import {
   type OriasHdVariables,
 } from '@bayuharlanpriangga/orias-ui';
 import { HDCenterId, HDGateActivation, HumanDesignCalculationResult } from '../types';
+import { summarizeActiveGates } from '../calculators/gate';
 import { downloadSvgAsPng, findPrimaryChartSvg } from '../../shared/export-chart-png';
 import { ResultLayout, SystemResultPageProps } from '../../shared/Result/Layout';
 
@@ -53,7 +54,10 @@ function toAppCenterId(id: OriasHdCenterId): HDCenterId {
 const DETAIL_TABS = [
   { id: 'cognition', label: 'Cognition' },
   { id: 'channel', label: 'Channel' },
+  { id: 'gates', label: 'Gates' },
 ] as const;
+
+type DetailTabId = (typeof DETAIL_TABS)[number]['id'];
 
 export const HumanDesignResult: React.FC<SystemResultPageProps<HumanDesignCalculationResult>> = ({
   result,
@@ -64,7 +68,15 @@ export const HumanDesignResult: React.FC<SystemResultPageProps<HumanDesignCalcul
 }) => {
   const { data } = result;
   const [selection, setSelection] = useState<OriasHdSelection>(null);
-  const [detailTab, setDetailTab] = useState<'cognition' | 'channel'>('cognition');
+  const [detailTab, setDetailTab] = useState<DetailTabId>('cognition');
+
+  const activeGates = useMemo(
+    () =>
+      data.activeGates && data.activeGates.length > 0
+        ? data.activeGates
+        : summarizeActiveGates(data.personalityGates, data.designGates, data.activeChannels),
+    [data.activeGates, data.personalityGates, data.designGates, data.activeChannels]
+  );
 
   const graphRef = useRef<HTMLDivElement>(null);
   const [downloading, setDownloading] = useState(false);
@@ -236,7 +248,7 @@ export const HumanDesignResult: React.FC<SystemResultPageProps<HumanDesignCalcul
           <OriasTabs
             tabs={DETAIL_TABS}
             value={detailTab}
-            onChange={(next) => setDetailTab(next as 'cognition' | 'channel')}
+            onChange={(next) => setDetailTab(next as DetailTabId)}
             size="sm"
             wrap={false}
             className="w-max"
@@ -288,6 +300,56 @@ export const HumanDesignResult: React.FC<SystemResultPageProps<HumanDesignCalcul
                       </div>
                       <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-[#5227CC]">
                         {ch.gates[0]}-{ch.gates[1]}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
+          {detailTab === 'gates' && (
+            <div>
+              {activeGates.length === 0 ? (
+                <p className="py-4 text-center text-xs text-[#7A8196]">
+                  Tidak ada gate aktif ditemukan.
+                </p>
+              ) : (
+                <ul className="grid grid-cols-1 gap-x-8 divide-y divide-[#EEF1F6] md:grid-cols-2">
+                  {activeGates.map((g) => (
+                    <li
+                      key={g.gate}
+                      className="flex items-start justify-between gap-3 py-2.5 text-xs sm:text-sm"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-semibold text-[#1A1429]">Gate {g.gate}</span>
+                          <span className="text-[11px] text-[#7A8196]">· {g.centerName.split(' (')[0]}</span>
+                        </div>
+                        <p className="truncate text-[11px] text-[#545A6E]">{g.name}</p>
+                        <div className="mt-1 flex flex-wrap gap-1">
+                          {g.activations.map((act, i) => (
+                            <span
+                              key={`${g.gate}-${act.planetId}-${act.isConscious ? 'p' : 'd'}-${i}`}
+                              className={`inline-flex items-center rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${
+                                act.isConscious
+                                  ? 'bg-[#1A1429]/8 text-[#1A1429]'
+                                  : 'bg-rose-50 text-rose-700'
+                              }`}
+                            >
+                              {act.planet} {g.gate}.{act.line}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      <span
+                        className={`shrink-0 rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${
+                          g.isHanging
+                            ? 'bg-[#F4F5F8] text-[#545A6E]'
+                            : 'bg-[#EFEAFE] text-[#5227CC]'
+                        }`}
+                      >
+                        {g.isHanging ? 'Hanging' : `Ch ${g.channelIds.join(', ')}`}
                       </span>
                     </li>
                   ))}

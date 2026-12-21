@@ -50,6 +50,24 @@ export interface HDGateActivation {
   isExtra?: boolean;
 }
 
+export interface HDActiveGateSummary {
+  gate: number;
+  name: string;
+  center: HDCenterId;
+  centerName: string;
+  /** 'personality' (sadar), 'design' (bawah sadar), atau 'both' (keduanya). */
+  activationSide: 'personality' | 'design' | 'both';
+  activations: Array<{
+    planet: string;
+    planetId: string;
+    line: number;
+    isConscious: boolean;
+  }>;
+  /** Daftar channel yang terbentuk melalui gate ini (kosong = Hanging Gate). */
+  channelIds: string[];
+  isHanging: boolean;
+}
+
 export interface HDVariableArrow {
   color: number;
   tone: number;
@@ -81,4 +99,6 @@ export interface HumanDesignCalculationResult {
   designDateUtc: string;
   personalityGates: HDGateActivation[];
   designGates: HDGateActivation[];
+  /** Ringkasan seluruh gate aktif/terbuka di BodyGraph (terurut berdasarkan nomor gate). */
+  activeGates: HDActiveGateSummary[];
 }

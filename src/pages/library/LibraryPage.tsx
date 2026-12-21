@@ -67,8 +67,7 @@ const SUB_TOPICS_BY_SYSTEM: Partial<Record<SystemId, SubTopicDef[]>> = {
     { id: 'guides', label: 'Guides' },
     { id: 'palaces', label: 'Palaces' },
     { id: 'bureaus', label: 'Bureaus' },
-    { id: 'major-stars', label: 'Major Stars' },
-    { id: 'minor-stars', label: 'Minor Stars' },
+    { id: 'stars', label: 'Stars' },
     { id: 'transformations', label: 'Transformations' },
     { id: 'formations', label: 'Formations' },
   ],
@@ -156,6 +155,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
         (effectiveTopic === 'positions' || effectiveTopic === 'numbers')) ||
       (selectedCategory === 'bazi' &&
         (effectiveTopic === 'interactions' || effectiveTopic === 'archetypes')) ||
+      (selectedCategory === 'zi-wei-dou-shu' && effectiveTopic === 'stars') ||
       (selectedCategory === 'tzolkin' && effectiveTopic === 'solar-seals');
 
     if (!hasMultiSubGroups) return [];

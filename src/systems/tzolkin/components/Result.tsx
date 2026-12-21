@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   OriasCard,
   OriasTzolkinNawalArtwork,
@@ -10,23 +10,33 @@ import {
 import { TzolkinCalculationResult, SolarSeal } from '../types';
 import { ResultLayout, SystemResultPageProps } from '../../shared/Result/Layout';
 
-type OracleRoleKey = 'destiny' | 'guide' | 'antipode' | 'analog' | 'occult';
+type OracleForceKey = 'guide' | 'analog' | 'antipode' | 'occult';
 
-const ROLE_META: Record<OracleRoleKey, { label: string; hint: string }> = {
-  destiny: { label: 'Destiny', hint: 'Inti energi utama kelahiran' },
-  guide: { label: 'Guide', hint: 'Arah & bimbingan perjalanan' },
-  analog: { label: 'Analog', hint: 'Energi pendukung yang selaras' },
-  antipode: { label: 'Antipode', hint: 'Tantangan yang memperkuat karakter' },
-  occult: { label: 'Occult', hint: 'Potensi tersembunyi & intuisi' },
-};
+const ORACLE_FORCE_META: ReadonlyArray<{
+  key: OracleForceKey;
+  label: string;
+  direction: string;
+  badgeClass: string;
+}> = [
+  { key: 'guide', label: 'Guide', direction: 'Utara', badgeClass: 'bg-[#EFEAFE] text-[#5227CC]' },
+  { key: 'analog', label: 'Analog', direction: 'Timur', badgeClass: 'bg-emerald-50 text-emerald-700' },
+  { key: 'antipode', label: 'Antipode', direction: 'Barat', badgeClass: 'bg-rose-50 text-rose-700' },
+  { key: 'occult', label: 'Occult', direction: 'Selatan', badgeClass: 'bg-sky-50 text-[#0A549E]' },
+];
 
-const CASTLE_RANGE: Record<OriasTzolkinCastleId, string> = {
-  'red-castle': 'Kin 1–52 · Timur',
-  'white-castle': 'Kin 53–104 · Utara',
-  'blue-castle': 'Kin 105–156 · Barat',
-  'yellow-castle': 'Kin 157–208 · Selatan',
-  'green-castle': 'Kin 209–260 · Pusat',
-};
+const CASTLE_STEPS: ReadonlyArray<{
+  id: OriasTzolkinCastleId;
+  short: string;
+  range: string;
+  dir: string;
+  dotClass: string;
+}> = [
+  { id: 'red-castle', short: 'Red', range: 'Kin 1–52', dir: 'Timur', dotClass: 'bg-rose-500' },
+  { id: 'white-castle', short: 'White', range: 'Kin 53–104', dir: 'Utara', dotClass: 'bg-slate-400' },
+  { id: 'blue-castle', short: 'Blue', range: 'Kin 105–156', dir: 'Barat', dotClass: 'bg-[#0A549E]' },
+  { id: 'yellow-castle', short: 'Yellow', range: 'Kin 157–208', dir: 'Selatan', dotClass: 'bg-amber-500' },
+  { id: 'green-castle', short: 'Green', range: 'Kin 209–260', dir: 'Pusat', dotClass: 'bg-emerald-600' },
+];
 
 function toOriasNawalId(seal: SolarSeal): OriasTzolkinNawalId {
   const color = seal.color.toLowerCase();
@@ -85,62 +95,10 @@ export const TzolkinResult: React.FC<SystemResultPageProps<TzolkinCalculationRes
   onNavigateToLibrary,
 }) => {
   const { data } = result;
-  const { destinyKin, oracle, wavespellSeal, wavespellDay, castle, colorDirection } = data;
-  const [selectedRole, setSelectedRole] = useState<OracleRoleKey>('destiny');
+  const { destinyKin, oracle, wavespellSeal, wavespellDay, castle } = data;
 
   const castleId = toOriasCastleId(castle);
-
-  const oracleByRole: Record<OracleRoleKey, SolarSeal> = {
-    destiny: destinyKin.seal,
-    guide: oracle.guide,
-    antipode: oracle.antipode,
-    analog: oracle.analog,
-    occult: oracle.occult,
-  };
-
-  const activeSeal = oracleByRole[selectedRole];
-  const activeRoleMeta = ROLE_META[selectedRole];
-
-  const renderMedallion = (role: OracleRoleKey, isCenter = false) => {
-    const seal = oracleByRole[role];
-    const isActive = selectedRole === role;
-
-    return (
-      <button
-        type="button"
-        onClick={() => setSelectedRole(role)}
-        aria-pressed={isActive}
-        className="group relative z-10 flex cursor-pointer flex-col items-center rounded-2xl px-1.5 py-1 transition-transform duration-200 hover:scale-[1.03] focus:outline-none"
-      >
-        <div
-          className={`relative flex items-center justify-center rounded-full transition-all duration-200 ${
-            isCenter ? 'h-24 w-24 sm:h-28 sm:w-28' : 'h-14 w-14 sm:h-17 sm:w-17'
-          } ${
-            isActive
-              ? 'ring-2 ring-[#5227CC]/55 ring-offset-2 ring-offset-white'
-              : 'opacity-90 group-hover:opacity-100'
-          }`}
-        >
-          <OriasTzolkinNawalArtwork
-            nawalId={toOriasNawalId(seal)}
-            showAura
-            animated={isCenter}
-          />
-        </div>
-
-        <span
-          className={`mt-1 text-[10px] font-bold tracking-wide ${
-            isActive ? 'text-[#5227CC]' : 'text-[#7A8196]'
-          }`}
-        >
-          {ROLE_META[role].label}
-        </span>
-        <span className="max-w-[92px] truncate text-[11px] font-semibold text-[#1A1429] sm:max-w-[112px] sm:text-xs">
-          {seal.name}
-        </span>
-      </button>
-    );
-  };
+  const activeCastleMeta = CASTLE_STEPS.find((c) => c.id === castleId) ?? CASTLE_STEPS[0];
 
   return (
     <ResultLayout
@@ -155,191 +113,212 @@ export const TzolkinResult: React.FC<SystemResultPageProps<TzolkinCalculationRes
       onCalculateOtherSystem={onCalculateOtherSystem}
       onNavigateToLibrary={onNavigateToLibrary}
     >
-      {/* Interactive Medallion Oracle Cross + Wavespell & Floating Citadel */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
-        <OriasCard selected className="p-3.5 sm:p-5 lg:col-span-7">
-          {/* Galactic Signature Header with Mayan Bar-and-Dot Tone */}
-          <div className="flex items-center justify-between gap-3 border-b border-[#EEF1F6] pb-3">
-            <div className="min-w-0">
-              <h2 className="font-display text-base font-bold text-[#1A1429] sm:text-lg">
-                {destinyKin.seal.color} {destinyKin.tone.name} {destinyKin.seal.name}{' '}
-                <span className="text-xs font-medium text-[#7A8196] sm:text-sm">
-                  ({destinyKin.seal.mayaName})
-                </span>
+      {/* Row 1: Kin Inti (Left) + Oracle 4 Arah (Right) */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch">
+        {/* Card 1: Kin Inti */}
+        <OriasCard selected className="flex flex-col justify-between p-4 sm:p-5 lg:col-span-6">
+          <div>
+            <div className="flex items-center justify-between gap-3 border-b border-[#EEF1F6] pb-3">
+              <h2 className="min-w-0 truncate font-display text-lg font-extrabold text-[#1A1429] sm:text-xl">
+                {destinyKin.seal.color} {destinyKin.tone.name} {destinyKin.seal.name}
               </h2>
-              <p className="mt-0.5 text-[11px] text-[#7A8196]">
-                Kin <strong className="tabular-nums text-[#5227CC]">{destinyKin.kinNumber}</strong>{' '}
-                · {colorDirection}
+
+              <div className="flex shrink-0 items-center gap-2 rounded-xl bg-[#F6F3FF] px-2.5 py-1.5">
+                <MayanToneGlyph tone={destinyKin.tone.number} />
+                <div className="text-left">
+                  <p className="font-mono text-[11px] font-bold tabular-nums text-[#5227CC]">
+                    Kin {destinyKin.kinNumber}
+                  </p>
+                  <p className="text-[10px] font-medium text-[#545A6E]">
+                    Tone {destinyKin.tone.number}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Central Single Destiny Artwork + Affirmation */}
+            <div className="mt-4 flex flex-col items-center gap-3 sm:flex-row sm:items-center sm:gap-5">
+              <div className="h-28 w-28 shrink-0 sm:h-32 sm:w-32">
+                <OriasTzolkinNawalArtwork
+                  nawalId={toOriasNawalId(destinyKin.seal)}
+                  showAura
+                  animated
+                />
+              </div>
+
+              <p className="min-w-0 flex-1 rounded-xl border border-[#EAE5FB] bg-[#FAF8FF] px-3.5 py-3 text-center text-xs font-medium italic leading-relaxed text-[#5227CC] sm:text-left">
+                &ldquo;{destinyKin.affirmation}&rdquo;
               </p>
             </div>
+          </div>
 
-            <div className="flex shrink-0 flex-col items-center gap-1 rounded-xl bg-[#F6F3FF] px-2.5 py-1.5">
-              <MayanToneGlyph tone={destinyKin.tone.number} />
-              <span className="font-mono text-[10px] font-semibold text-[#5227CC]">
-                Tone {destinyKin.tone.number}
-              </span>
+          <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-[#EEF1F6] pt-3 text-center">
+            <div className="rounded-xl bg-[#F8F9FC] px-2 py-2">
+              <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#7A8196]">
+                Action
+              </dt>
+              <dd className="mt-0.5 truncate text-xs font-bold text-[#1A1429]">
+                {destinyKin.seal.action}
+              </dd>
+            </div>
+            <div className="rounded-xl bg-[#F8F9FC] px-2 py-2">
+              <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#7A8196]">
+                Power
+              </dt>
+              <dd className="mt-0.5 truncate text-xs font-bold text-[#1A1429]">
+                {destinyKin.seal.power}
+              </dd>
+            </div>
+            <div className="rounded-xl bg-[#F8F9FC] px-2 py-2">
+              <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#7A8196]">
+                Essence
+              </dt>
+              <dd className="mt-0.5 truncate text-xs font-bold text-[#1A1429]">
+                {destinyKin.seal.essence}
+              </dd>
+            </div>
+          </dl>
+        </OriasCard>
+
+        {/* Card 2: Oracle (4 Arah) */}
+        <OriasCard className="flex flex-col justify-between p-4 sm:p-5 lg:col-span-6">
+          <div className="border-b border-[#EEF1F6] pb-3">
+            <h3 className="font-display text-base font-bold text-[#1A1429] sm:text-lg">
+              Oracle
+            </h3>
+          </div>
+
+          <div className="mt-3.5 grid flex-1 grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {ORACLE_FORCE_META.map((meta) => {
+              const seal = oracle[meta.key];
+              return (
+                <div
+                  key={meta.key}
+                  className="flex items-center gap-3 rounded-2xl border border-[#E8ECF4] bg-[#FBFCFE] p-3"
+                >
+                  <div className="h-14 w-14 shrink-0">
+                    <OriasTzolkinNawalArtwork
+                      nawalId={toOriasNawalId(seal)}
+                      showAura
+                      animated={false}
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${meta.badgeClass}`}
+                      >
+                        {meta.label}
+                      </span>
+                      <span className="text-[10px] text-[#7A8196]">{meta.direction}</span>
+                    </div>
+                    <p className="mt-1 truncate font-display text-xs font-bold text-[#1A1429] sm:text-sm">
+                      {seal.color} {seal.name}
+                    </p>
+                    <p className="truncate text-[11px] text-[#7A8196]">{seal.mayaName}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </OriasCard>
+      </div>
+
+      {/* Row 2: Wavespell + Castle */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch">
+        {/* Card 3: Wavespell */}
+        <OriasCard className="flex flex-col justify-between p-4 sm:p-5 lg:col-span-7">
+          <div className="flex items-center gap-3.5">
+            <div className="h-14 w-14 shrink-0 sm:h-16 sm:w-16">
+              <OriasTzolkinNawalArtwork
+                nawalId={toOriasNawalId(wavespellSeal)}
+                showAura
+                animated={false}
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h3 className="truncate font-display text-sm font-bold text-[#1A1429] sm:text-base">
+                {wavespellSeal.color} {wavespellSeal.name} Wavespell
+              </h3>
+              <p className="mt-0.5 text-xs text-[#545A6E]">
+                Hari ke-<strong className="tabular-nums text-[#5227CC]">{wavespellDay}</strong> dari 13
+              </p>
             </div>
           </div>
 
-          {/* 5-Way Borderless Celestial Medallion Cross */}
-          <div className="relative mx-auto my-3 grid max-w-[340px] grid-cols-3 items-center justify-items-center gap-y-2 py-2 sm:my-4 sm:max-w-[390px] sm:gap-y-3">
-            {/* Subtle Cardinal Axes */}
+          {/* 13-Day Wavespell Rhythm Strip */}
+          <div className="mt-4 border-t border-[#EEF1F6] pt-3">
             <div
-              aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-10 bottom-10 w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-[#D7CCF8] to-transparent"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-10 right-10 h-px -translate-y-1/2 bg-gradient-to-r from-transparent via-[#D7CCF8] to-transparent"
-            />
-
-            {/* North: Guide */}
-            <div className="col-start-2 row-start-1">{renderMedallion('guide')}</div>
-
-            {/* West: Antipode */}
-            <div className="col-start-1 row-start-2">{renderMedallion('antipode')}</div>
-
-            {/* Center: Destiny */}
-            <div className="col-start-2 row-start-2">{renderMedallion('destiny', true)}</div>
-
-            {/* East: Analog */}
-            <div className="col-start-3 row-start-2">{renderMedallion('analog')}</div>
-
-            {/* South: Occult */}
-            <div className="col-start-2 row-start-3">{renderMedallion('occult')}</div>
-          </div>
-
-          {/* Selected Seal Inspector / Destiny Affirmation */}
-          <div className="border-t border-[#EEF1F6] pt-3">
-            {selectedRole === 'destiny' ? (
-              <div className="text-center">
-                <p className="text-xs font-medium italic text-[#5227CC] sm:text-sm">
-                  &ldquo;{destinyKin.affirmation}&rdquo;
-                </p>
-                <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-[#545A6E] sm:text-xs">
-                  <span>
-                    Action: <strong className="text-[#1A1429]">{destinyKin.seal.action}</strong>
-                  </span>
-                  <span>·</span>
-                  <span>
-                    Power: <strong className="text-[#1A1429]">{destinyKin.seal.power}</strong>
-                  </span>
-                  <span>·</span>
-                  <span>
-                    Essence: <strong className="text-[#1A1429]">{destinyKin.seal.essence}</strong>
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <div className="flex flex-col gap-1.5 text-xs">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="font-display font-bold text-[#1A1429]">
-                    {activeRoleMeta.label}: {activeSeal.color} {activeSeal.name}{' '}
-                    <span className="font-normal text-[#7A8196]">({activeSeal.mayaName})</span>
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedRole('destiny')}
-                    className="shrink-0 text-[11px] font-semibold text-[#5227CC] hover:underline"
-                  >
-                    Ke Destiny
-                  </button>
-                </div>
-                <p className="text-[11px] text-[#7A8196]">{activeRoleMeta.hint}</p>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#545A6E]">
-                  <span>
-                    Action: <strong className="text-[#1A1429]">{activeSeal.action}</strong>
-                  </span>
-                  <span>·</span>
-                  <span>
-                    Power: <strong className="text-[#1A1429]">{activeSeal.power}</strong>
-                  </span>
-                  <span>·</span>
-                  <span>
-                    Essence: <strong className="text-[#1A1429]">{activeSeal.essence}</strong>
-                  </span>
-                </div>
-              </div>
-            )}
+              className="grid gap-1 sm:gap-1.5"
+              style={{ gridTemplateColumns: 'repeat(13, minmax(0, 1fr))' }}
+            >
+              {Array.from({ length: 13 }, (_, idx) => {
+                const day = idx + 1;
+                const isCurrent = day === wavespellDay;
+                const isPassed = day < wavespellDay;
+                return (
+                  <div key={day} className="flex flex-col items-center gap-1">
+                    <span
+                      className={`h-2 w-full rounded-full transition-colors ${
+                        isCurrent
+                          ? 'bg-[#5227CC]'
+                          : isPassed
+                            ? 'bg-[#C5B3FF]'
+                            : 'bg-[#ECEFF5]'
+                      }`}
+                    />
+                    <span
+                      className={`font-mono text-[9px] tabular-nums sm:text-[10px] ${
+                        isCurrent ? 'font-bold text-[#5227CC]' : 'text-[#9BA2B5]'
+                      }`}
+                    >
+                      {day}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </OriasCard>
 
-        {/* Right Column: Wavespell 13-Day Track & Floating Sky Citadel */}
-        <div className="flex flex-col gap-4 lg:col-span-5">
-          <OriasCard className="p-3.5 sm:p-5">
-            <div className="flex items-center gap-3.5">
-              <div className="h-14 w-14 shrink-0 sm:h-16 sm:w-16">
-                <OriasTzolkinNawalArtwork
-                  nawalId={toOriasNawalId(wavespellSeal)}
-                  showAura
-                  animated={false}
-                />
-              </div>
-              <div className="min-w-0 flex-1">
-                <h3 className="font-display text-sm font-bold text-[#1A1429] sm:text-base">
-                  {wavespellSeal.name} Wavespell
-                </h3>
-                <p className="mt-0.5 text-xs text-[#545A6E]">
-                  Hari ke-<strong className="tabular-nums text-[#5227CC]">{wavespellDay}</strong>{' '}
-                  dari 13 · {wavespellSeal.mayaName}
-                </p>
-              </div>
+        {/* Card 4: Castle */}
+        <OriasCard className="flex flex-col justify-between p-4 sm:p-5 lg:col-span-5">
+          <div className="flex items-center gap-3.5">
+            <div className="w-20 shrink-0 sm:w-24">
+              <OriasTzolkinCastleArtwork castleId={castleId} showAura animated />
             </div>
+            <div className="min-w-0 flex-1">
+              <h3 className="font-display text-sm font-bold leading-snug text-[#1A1429] sm:text-base">
+                {castle}
+              </h3>
+              <p className="mt-0.5 font-mono text-[11px] font-semibold text-[#5227CC]">
+                {activeCastleMeta.range} · {activeCastleMeta.dir}
+              </p>
+            </div>
+          </div>
 
-            {/* 13-Day Wavespell Rhythm Strip */}
-            <div className="mt-3.5 border-t border-[#EEF1F6] pt-3">
-              <div className="grid grid-cols-13 gap-1">
-                {Array.from({ length: 13 }, (_, idx) => {
-                  const day = idx + 1;
-                  const isCurrent = day === wavespellDay;
-                  const isPassed = day < wavespellDay;
-                  return (
-                    <div key={day} className="flex flex-col items-center gap-1">
-                      <span
-                        className={`h-2 w-full rounded-full transition-colors ${
-                          isCurrent
-                            ? 'bg-[#5227CC]'
-                            : isPassed
-                              ? 'bg-[#C5B3FF]'
-                              : 'bg-[#ECEFF5]'
-                        }`}
-                      />
-                      <span
-                        className={`font-mono text-[9px] tabular-nums ${
-                          isCurrent ? 'font-bold text-[#5227CC]' : 'text-[#9BA2B5]'
-                        }`}
-                      >
-                        {day}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </OriasCard>
-
-          <OriasCard className="p-3.5 sm:p-5">
-            <div className="flex items-center gap-3.5">
-              <div className="w-24 shrink-0 sm:w-28">
-                <OriasTzolkinCastleArtwork castleId={castleId} showAura animated />
-              </div>
-              <div className="min-w-0 flex-1">
-                <h3 className="font-display text-sm font-bold text-[#1A1429] sm:text-base">
-                  {castle}
-                </h3>
-                <p className="mt-0.5 font-mono text-[11px] font-semibold text-[#5227CC]">
-                  {CASTLE_RANGE[castleId]}
-                </p>
-                <p className="mt-1 text-xs text-[#545A6E]">
-                  Siklus 52 hari dalam putaran 260 Kin.
-                </p>
-              </div>
-            </div>
-          </OriasCard>
-        </div>
+          <div className="mt-3.5 grid grid-cols-5 gap-1.5 border-t border-[#EEF1F6] pt-3 text-center">
+            {CASTLE_STEPS.map((step) => {
+              const isActive = step.id === castleId;
+              return (
+                <div
+                  key={step.id}
+                  className={`rounded-lg px-1 py-1.5 text-[10px] transition-colors ${
+                    isActive
+                      ? 'bg-[#EFEAFE] font-bold text-[#5227CC]'
+                      : 'bg-[#F6F7FA] text-[#7A8196]'
+                  }`}
+                >
+                  <span className={`mx-auto mb-1 block h-1.5 w-1.5 rounded-full ${step.dotClass}`} />
+                  {step.short}
+                </div>
+              );
+            })}
+          </div>
+        </OriasCard>
       </div>
 
-      {/* Interpretations */}
+      {/* Row 3: Interpretations */}
       <OriasCard className="divide-y divide-[#EEF1F6] p-3.5 sm:p-5">
         {result.interpretations.map((sec, idx) => (
           <div key={idx} className={idx === 0 ? 'pb-3.5' : 'py-3.5 last:pb-0'}>
