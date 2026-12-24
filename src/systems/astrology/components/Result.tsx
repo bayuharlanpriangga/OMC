@@ -1,22 +1,37 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
+  OriasAstrologyAspectsBoard,
+  OriasAstrologyBigThreeCard,
+  OriasAstrologyCompositionCard,
+  OriasAstrologyHousesGrid,
+  OriasAstrologyPlanetsPanel,
+  OriasAstrologyProfileBanner,
+  OriasAstrologyWheelFrame,
+  OriasBanner,
   OriasBirthChart,
-  OriasAstrologyIcon,
-  OriasCard,
-  OriasTabs,
-  OriasTable,
-  OriasTableBadge,
   OriasButton,
+  OriasTabs,
+  type OriasAstrologyAspectKind,
+  type OriasAstrologyAspectRow,
+  type OriasAstrologyHouseRow,
   type OriasAstrologyPlanetId,
+  type OriasAstrologyPlanetRow,
   type OriasAstrologySignId,
   type OriasBirthChartAspect,
   type OriasBirthChartAspectType,
   type OriasBirthChartPlacement,
-  type OriasTableColumn,
 } from '@bayuharlanpriangga/orias-ui';
-import { AstrologyCalculationResult, ChartAspect, HouseCusp, PlanetPosition } from '../types';
+import { AstrologyCalculationResult } from '../types';
 import { downloadSvgAsPng, findPrimaryChartSvg } from '../../shared/export-chart-png';
+import { extractBannerProfile, ResultBannerActions } from '../../shared/Result/HeaderBanner';
 import { ResultLayout, SystemResultPageProps } from '../../shared/Result/Layout';
+import {
+  buildAscendantInterpretation,
+  buildAspectInterpretation,
+  buildBigThreeInterpretation,
+  buildHouseInterpretation,
+  buildPlanetInterpretation,
+} from '../interpretations';
 
 const VALID_PLANET_IDS: ReadonlySet<OriasAstrologyPlanetId> = new Set([
   'sun',
@@ -49,9 +64,39 @@ function normalizePlanetId(raw: string): OriasAstrologyPlanetId | null {
   return null;
 }
 
+function normalizeAspectBodyId(raw: string): OriasAstrologyPlanetId | 'ascendant' | 'midheaven' | null {
+  const slug = raw.toLowerCase().replace(/[\s_]+/g, '-');
+  if (slug === 'ascendant' || slug === 'asc') return 'ascendant';
+  if (slug === 'midheaven' || slug === 'mc') return 'midheaven';
+  return normalizePlanetId(raw);
+}
+
 function normalizeSignId(sign: string): OriasAstrologySignId {
   return sign.toLowerCase() as OriasAstrologySignId;
 }
+
+function capitalizeWords(raw: string): string {
+  return raw
+    .split(/[\s-]+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+const HOUSE_THEMES: Record<number, string> = {
+  1: 'Self & Identity',
+  2: 'Resources & Values',
+  3: 'Mind & Communication',
+  4: 'Home & Roots',
+  5: 'Creativity & Joy',
+  6: 'Service & Health',
+  7: 'Partnerships',
+  8: 'Transformation',
+  9: 'Philosophy & Horizon',
+  10: 'Career & Calling',
+  11: 'Community & Vision',
+  12: 'Spirit & Subconscious',
+};
 
 const ASPECT_VISUAL_META: Record<
   OriasBirthChartAspectType,
@@ -80,13 +125,6 @@ function formatReturnMoment(iso?: string, timeZone?: string): string | null {
   }
 }
 
-const ELEMENT_DOT_COLOR: Record<string, string> = {
-  Fire: 'text-rose-600',
-  Earth: 'text-emerald-600',
-  Air: 'text-[#0A549E]',
-  Water: 'text-[#5227CC]',
-};
-
 export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculationResult>> = ({
   result,
   onBackToHome,
@@ -101,6 +139,16 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
   const [selectedPlanetId, setSelectedPlanetId] = useState<OriasAstrologyPlanetId | null>(null);
   const wheelRef = useRef<HTMLDivElement>(null);
   const [downloading, setDownloading] = useState(false);
+
+  const profileMeta = useMemo(() => extractBannerProfile(result), [result]);
+
+  const systemSummaryNote = useMemo(() => {
+    const parts = [capitalizeWords(data.houseSystem), capitalizeWords(data.zodiacSystem)];
+    if (data.metadata.nodeType) {
+      parts.push(`${capitalizeWords(data.metadata.nodeType)} Node`);
+    }
+    return parts.join(' · ');
+  }, [data.houseSystem, data.metadata.nodeType, data.zodiacSystem]);
 
   const oriasPlacements = useMemo<OriasBirthChartPlacement[]>(() => {
     const out: OriasBirthChartPlacement[] = [];
@@ -155,6 +203,90 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
   const sun = planets.find((p) => p.name === 'Sun');
   const moon = planets.find((p) => p.name === 'Moon');
 
+  const planetRows = useMemo<OriasAstrologyPlanetRow[]>(() => {
+    const out: OriasAstrologyPlanetRow[] = [];
+    for (const p of planets) {
+      const planetId = normalizePlanetId(p.id);
+      if (!planetId) continue;
+      out.push({
+        id: p.id,
+        planetId,
+        name: p.name,
+        signId: normalizeSignId(p.sign),
+        signName: p.sign,
+        degree: `${p.degree}° ${String(p.minute).padStart(2, '0')}′`,
+        house: p.house,
+        element: p.element,
+        modality: p.modality,
+        retrograde: p.isRetrograde,
+        interpretation: buildPlanetInterpretation(p, planetId, data),
+      });
+    }
+    return out;
+  }, [data, planets]);
+
+  const houseRows = useMemo<OriasAstrologyHouseRow[]>(
+    () =>
+      houses.map((h) => {
+        const rulerId = normalizePlanetId(h.ruler) ?? 'sun';
+        return {
+          house: h.house,
+          signId: normalizeSignId(h.sign),
+          signName: h.sign,
+          degree: `${h.degree}° ${String(h.minute).padStart(2, '0')}′`,
+          rulerId,
+          rulerName: h.ruler,
+          theme: HOUSE_THEMES[h.house],
+          interpretation: buildHouseInterpretation(h, rulerId, data),
+        };
+      }),
+    [data, houses]
+  );
+
+  const aspectRows = useMemo<OriasAstrologyAspectRow[]>(() => {
+    const out: OriasAstrologyAspectRow[] = [];
+    aspects.forEach((a, idx) => {
+      const bodyA = normalizeAspectBodyId(a.planet1);
+      const bodyB = normalizeAspectBodyId(a.planet2);
+      if (!bodyA || !bodyB) return;
+      const aspect = a.aspectType.toLowerCase() as OriasAstrologyAspectKind;
+      if (!ASPECT_VISUAL_META[aspect]) return;
+      out.push({
+        id: `${bodyA}-${aspect}-${bodyB}-${idx}`,
+        bodyA,
+        bodyALabel: a.planet1,
+        bodyB,
+        bodyBLabel: a.planet2,
+        aspect,
+        angle: `${a.angle}°`,
+        orb: a.orb,
+        phase: a.isApplying ? 'Applying' : 'Separating',
+        interpretation: buildAspectInterpretation(a, bodyA, data),
+      });
+    });
+    return out;
+  }, [aspects, data]);
+
+  const sunInterpretation = useMemo(
+    () => buildBigThreeInterpretation('sun', sun, data),
+    [data, sun]
+  );
+
+  const moonInterpretation = useMemo(
+    () => buildBigThreeInterpretation('moon', moon, data),
+    [data, moon]
+  );
+
+  const ascendantInterpretation = useMemo(
+    () => buildAscendantInterpretation(data.ascendant, data),
+    [data]
+  );
+
+  const returnMomentFormatted = useMemo(() => {
+    if (data.chartType !== 'solar-return' && data.chartType !== 'lunar-return') return null;
+    return formatReturnMoment(data.metadata.utcTimestamp, result.profiles[0]?.timezone);
+  }, [data.chartType, data.metadata.utcTimestamp, result.profiles]);
+
   const handleDownloadChart = async () => {
     const svg = findPrimaryChartSvg(wheelRef.current);
     if (!svg || downloading) return;
@@ -184,189 +316,17 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
     [data.hasExactTime]
   );
 
-  const planetColumns: OriasTableColumn<PlanetPosition>[] = useMemo(
-    () => [
-      {
-        key: 'name',
-        header: 'Planet',
-        sortable: true,
-        sortValue: (p) => p.name,
-        render: (p) => {
-          const iconId = normalizePlanetId(p.id);
-          return (
-            <span className="inline-flex items-center gap-2 font-semibold text-[#1A1429]">
-              {iconId ? <OriasAstrologyIcon id={iconId} size={18} /> : <span>{p.glyph}</span>}
-              {p.name}
-            </span>
-          );
-        },
-      },
-      {
-        key: 'sign',
-        header: 'Zodiac Sign',
-        sortable: true,
-        sortValue: (p) => p.sign,
-        render: (p) => (
-          <span className="inline-flex items-center gap-2 text-[#1A1429]">
-            <OriasAstrologyIcon id={normalizeSignId(p.sign)} size={16} />
-            {p.sign}
-          </span>
-        ),
-      },
-      {
-        key: 'position',
-        header: 'Position',
-        numeric: true,
-        sortable: true,
-        sortValue: (p) => p.absoluteDegree,
-        render: (p) => (
-          <span className="font-mono text-xs font-semibold tabular-nums text-[#1A1429]">
-            {p.degree}° {String(p.minute).padStart(2, '0')}′
-          </span>
-        ),
-      },
-      {
-        key: 'house',
-        header: 'House',
-        numeric: true,
-        sortable: true,
-        sortValue: (p) => p.house,
-        render: (p) => (
-          <span className="text-xs font-medium text-[#545A6E]">
-            {p.house ? `House ${p.house}` : '—'}
-          </span>
-        ),
-      },
-      {
-        key: 'element',
-        header: 'Element / Modality',
-        hideOnMobile: true,
-        render: (p) => (
-          <span className="text-xs text-[#545A6E]">
-            {p.element} · {p.modality}
-          </span>
-        ),
-      },
-      {
-        key: 'motion',
-        header: 'Motion',
-        render: (p) =>
-          p.isRetrograde ? (
-            <OriasTableBadge tone="rose">Retrograde (Rx)</OriasTableBadge>
-          ) : (
-            <span className="text-xs text-[#545A6E]">Direct</span>
-          ),
-      },
-    ],
-    []
-  );
-
-  const houseColumns: OriasTableColumn<HouseCusp>[] = useMemo(
-    () => [
-      {
-        key: 'house',
-        header: 'House',
-        numeric: true,
-        render: (h) => <span className="font-semibold text-[#1A1429]">House {h.house}</span>,
-      },
-      {
-        key: 'sign',
-        header: 'Sign Cusp',
-        render: (h) => (
-          <span className="inline-flex items-center gap-2 text-[#1A1429]">
-            <OriasAstrologyIcon id={normalizeSignId(h.sign)} size={16} />
-            {h.sign}
-          </span>
-        ),
-      },
-      {
-        key: 'degree',
-        header: 'Exact Degree',
-        numeric: true,
-        render: (h) => (
-          <span className="font-mono text-xs font-semibold tabular-nums text-[#1A1429]">
-            {h.degree}° {String(h.minute).padStart(2, '0')}′
-          </span>
-        ),
-      },
-      {
-        key: 'ruler',
-        header: 'Ruling Planet',
-        render: (h) => <span className="font-semibold text-[#5227CC]">{h.ruler}</span>,
-      },
-    ],
-    []
-  );
-
-  const aspectColumns: OriasTableColumn<ChartAspect>[] = useMemo(
-    () => [
-      {
-        key: 'planet1',
-        header: 'Body 1',
-        sortable: true,
-        sortValue: (a) => a.planet1,
-        render: (a) => <span className="font-semibold text-[#1A1429]">{a.planet1}</span>,
-      },
-      {
-        key: 'aspectType',
-        header: 'Aspect',
-        sortable: true,
-        sortValue: (a) => a.aspectType,
-        render: (a) => {
-          const tone =
-            a.aspectType === 'Trine' || a.aspectType === 'Sextile'
-              ? 'ice'
-              : a.aspectType === 'Square' || a.aspectType === 'Opposition'
-                ? 'rose'
-                : 'amethyst';
-          return <OriasTableBadge tone={tone}>{a.aspectType}</OriasTableBadge>;
-        },
-      },
-      {
-        key: 'planet2',
-        header: 'Body 2',
-        sortable: true,
-        sortValue: (a) => a.planet2,
-        render: (a) => <span className="font-semibold text-[#1A1429]">{a.planet2}</span>,
-      },
-      {
-        key: 'angle',
-        header: 'Angle',
-        numeric: true,
-        sortable: true,
-        sortValue: (a) => a.angle,
-        render: (a) => (
-          <span className="font-mono text-xs tabular-nums text-[#1A1429]">{a.angle}°</span>
-        ),
-      },
-      {
-        key: 'orb',
-        header: 'Orb',
-        numeric: true,
-        sortable: true,
-        sortValue: (a) => a.orb,
-        render: (a) => (
-          <span className="font-mono text-xs tabular-nums text-[#545A6E]">{a.orb}°</span>
-        ),
-      },
-      {
-        key: 'motion',
-        header: 'Fase',
-        hideOnMobile: true,
-        sortable: true,
-        sortValue: (a) => (a.isApplying ? 0 : 1),
-        render: (a) => (
-          <span
-            className={`text-xs font-medium ${
-              a.isApplying ? 'text-[#5227CC]' : 'text-[#7A8196]'
-            }`}
-          >
-            {a.isApplying ? 'Applying' : 'Separating'}
-          </span>
-        ),
-      },
-    ],
-    []
+  const banner = (
+    <OriasAstrologyProfileBanner
+      title={result.systemName}
+      badgeLabel={result.chartTypeName || 'Natal Chart'}
+      name={profileMeta.name}
+      birthDate={profileMeta.birthDate}
+      birthTime={profileMeta.birthTime}
+      location={profileMeta.location}
+      chartSystem={systemSummaryNote}
+      action={<ResultBannerActions result={result} />}
+    />
   );
 
   return (
@@ -374,6 +334,7 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
       systemId="astrology"
       result={result}
       backdropSrc="/backgrounds/astrology-bg.webp"
+      banner={banner}
       libraryTitle="Library Astrologi"
       libraryDescription="Pelajari rumah, planet, tanda zodiak, dan aspek kosmik."
       libraryButtonLabel="Buka Library"
@@ -382,13 +343,29 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
       onCalculateOtherSystem={onCalculateOtherSystem}
       onNavigateToLibrary={onNavigateToLibrary}
     >
-      {/* Chart-First Opening: Natal Wheel + Big Three & Balance */}
+      {returnMomentFormatted && (
+        <OriasBanner
+          tone="info"
+          title="Momen Return Eksak"
+          message={`${returnMomentFormatted} (${result.profiles[0]?.timezone || 'UTC'})`}
+        />
+      )}
+
+      {data.metadata.polarFallback && (
+        <OriasBanner
+          tone="warning"
+          title="Fallback Lintang Kutub (>66.5°)"
+          message="Sistem rumah otomatis menggunakan Porphyry standar Swiss Ephemeris untuk koordinat lintang ekstrem."
+        />
+      )}
+
+      {/* Chart-First Opening: Natal Wheel Frame + Big Three & Composition */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
-        <OriasCard className="flex flex-col items-center p-3 sm:p-4 lg:col-span-7">
-          <div className="mb-1 flex w-full items-center justify-between gap-2 px-0.5">
-            <h2 className="font-display text-sm font-bold text-[#1A1429] sm:text-base">
-              Natal Wheel
-            </h2>
+        <OriasAstrologyWheelFrame
+          title="Natal Wheel"
+          badgeLabel={`${capitalizeWords(data.houseSystem)} · ${capitalizeWords(data.zodiacSystem)}`}
+          className="lg:col-span-7"
+          action={
             <OriasButton
               variant="outline"
               size="sm"
@@ -399,8 +376,18 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
             >
               {downloading ? 'Menyiapkan...' : 'PNG'}
             </OriasButton>
-          </div>
-
+          }
+          footer={
+            selectedPlanet ? (
+              <p className="text-center text-xs font-semibold tabular-nums text-[#5227CC]">
+                {selectedPlanet.name} · {selectedPlanet.sign} {selectedPlanet.degree}°
+                {String(selectedPlanet.minute).padStart(2, '0')}′
+                {selectedPlanet.house ? ` · H${selectedPlanet.house}` : ''}
+                {selectedPlanet.isRetrograde ? ' · Rx' : ''}
+              </p>
+            ) : undefined
+          }
+        >
           <div ref={wheelRef} className="-my-2 flex w-full justify-center">
             <OriasBirthChart
               placements={oriasPlacements}
@@ -418,136 +405,59 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
               className="w-full"
             />
           </div>
-
-          {selectedPlanet && (
-            <p className="mt-2 text-center text-xs font-semibold tabular-nums text-[#5227CC]">
-              {selectedPlanet.name} · {selectedPlanet.sign} {selectedPlanet.degree}°
-              {String(selectedPlanet.minute).padStart(2, '0')}′
-              {selectedPlanet.house ? ` · H${selectedPlanet.house}` : ''}
-              {selectedPlanet.isRetrograde ? ' · Rx' : ''}
-            </p>
-          )}
-        </OriasCard>
+        </OriasAstrologyWheelFrame>
 
         <div className="flex flex-col gap-4 lg:col-span-5">
-          {/* Big Three Ledger */}
-          <OriasCard className="p-3.5 sm:p-5">
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 className="font-display text-sm font-bold text-[#1A1429] sm:text-base">
-                Big Three
-              </h2>
-              <span className="text-[11px] capitalize text-[#7A8196]">
-                {data.houseSystem} · {data.zodiacSystem}
-                {data.metadata.nodeType ? ` · ${data.metadata.nodeType} node` : ''}
-              </span>
-            </div>
+          <OriasAstrologyBigThreeCard
+            title="Big Three"
+            systemNote={systemSummaryNote}
+            sun={{
+              signId: sun ? normalizeSignId(sun.sign) : 'aries',
+              degree: sun ? `${sun.degree}° ${String(sun.minute).padStart(2, '0')}′` : '—',
+              caption: sun?.house ? `House ${sun.house}` : undefined,
+              interpretation: sunInterpretation,
+            }}
+            moon={{
+              signId: moon ? normalizeSignId(moon.sign) : 'cancer',
+              degree: moon ? `${moon.degree}° ${String(moon.minute).padStart(2, '0')}′` : '—',
+              caption: moon?.house ? `House ${moon.house}` : undefined,
+              interpretation: moonInterpretation,
+            }}
+            ascendant={
+              data.ascendant
+                ? {
+                    signId: normalizeSignId(data.ascendant.sign),
+                    degree: `${data.ascendant.degree}° ${String(data.ascendant.minute).padStart(2, '0')}′`,
+                    caption: 'House 1 Cusp',
+                    interpretation: ascendantInterpretation,
+                  }
+                : {
+                    signId: '—' as OriasAstrologySignId,
+                    degree: '',
+                    caption: 'Jam lahir tidak diketahui',
+                    interpretation: ascendantInterpretation,
+                  }
+            }
+          />
 
-            {(data.chartType === 'solar-return' || data.chartType === 'lunar-return') &&
-              data.metadata.utcTimestamp && (
-                <p className="mt-2 rounded-xl border border-[#E4E8F0] bg-[#F7F8FB] px-3 py-1.5 text-[11px] text-[#545A6E]">
-                  Momen Return Eksak:{' '}
-                  <strong className="font-semibold tabular-nums text-[#1A1429]">
-                    {formatReturnMoment(data.metadata.utcTimestamp, result.profiles[0]?.timezone)}
-                  </strong>{' '}
-                  <span className="text-[#7A8196]">
-                    ({result.profiles[0]?.timezone || 'UTC'})
-                  </span>
-                </p>
-              )}
-
-            {data.metadata.polarFallback && (
-              <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-1.5 text-[11px] text-amber-800">
-                Lintang kutub (&gt;66.5°): House otomatis menggunakan fallback Porphyry standar Swiss Ephemeris.
-              </p>
-            )}
-
-            <dl className="mt-2.5 divide-y divide-[#EEF1F6] text-xs sm:text-sm">
-              <div className="flex items-center justify-between gap-3 py-2.5">
-                <dt className="flex items-center gap-2 text-[#545A6E]">
-                  <OriasAstrologyIcon id="sun" size={16} />
-                  <span>Sun</span>
-                </dt>
-                <dd className="flex items-center gap-1.5 font-display font-bold tabular-nums text-[#1A1429]">
-                  {sun && <OriasAstrologyIcon id={normalizeSignId(sun.sign)} size={16} />}
-                  <span>
-                    {sun ? `${sun.sign} ${sun.degree}°` : '—'}
-                  </span>
-                </dd>
-              </div>
-
-              <div className="flex items-center justify-between gap-3 py-2.5">
-                <dt className="flex items-center gap-2 text-[#545A6E]">
-                  <OriasAstrologyIcon id="moon" size={16} />
-                  <span>Moon</span>
-                </dt>
-                <dd className="flex items-center gap-1.5 font-display font-bold tabular-nums text-[#0A549E]">
-                  {moon && <OriasAstrologyIcon id={normalizeSignId(moon.sign)} size={16} />}
-                  <span>
-                    {moon ? `${moon.sign} ${moon.degree}°` : '—'}
-                  </span>
-                </dd>
-              </div>
-
-              <div className="flex items-center justify-between gap-3 pt-2.5">
-                <dt className="text-[#545A6E]">Ascendant</dt>
-                <dd
-                  className={`flex items-center gap-1.5 font-display font-bold tabular-nums ${
-                    data.ascendant ? 'text-[#5227CC]' : 'text-[#B45309]'
-                  }`}
-                >
-                  {data.ascendant && (
-                    <OriasAstrologyIcon id={normalizeSignId(data.ascendant.sign)} size={16} />
-                  )}
-                  <span>
-                    {data.ascendant
-                      ? `${data.ascendant.sign} ${data.ascendant.degree}°`
-                      : 'Jam tidak ada'}
-                  </span>
-                </dd>
-              </div>
-            </dl>
-          </OriasCard>
-
-          {/* Elements & Modalities Combined */}
-          <OriasCard className="p-3.5 sm:p-5">
-            <h2 className="font-display text-sm font-bold text-[#1A1429] sm:text-base">
-              Komposisi
-            </h2>
-
-            <div className="mt-3 grid grid-cols-4 divide-x divide-[#EEF1F6] text-center">
-              {Object.entries(elementBalance).map(([element, count]) => (
-                <div key={element} className="px-1">
-                  <span
-                    className={`block text-[11px] font-semibold ${
-                      ELEMENT_DOT_COLOR[element] || 'text-[#545A6E]'
-                    }`}
-                  >
-                    {element}
-                  </span>
-                  <span className="mt-0.5 block font-display text-lg font-extrabold tabular-nums text-[#1A1429] sm:text-xl">
-                    {count}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-3 grid grid-cols-3 divide-x divide-[#EEF1F6] border-t border-[#EEF1F6] pt-3 text-center">
-              {Object.entries(modalityBalance).map(([mod, count]) => (
-                <div key={mod} className="px-1">
-                  <span className="block truncate text-[11px] font-medium text-[#7A8196]">
-                    {mod}
-                  </span>
-                  <span className="mt-0.5 block font-display text-base font-bold tabular-nums text-[#1A1429] sm:text-lg">
-                    {count}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </OriasCard>
+          <OriasAstrologyCompositionCard
+            title="Komposisi"
+            elements={{
+              fire: elementBalance.Fire,
+              earth: elementBalance.Earth,
+              air: elementBalance.Air,
+              water: elementBalance.Water,
+            }}
+            modalities={{
+              cardinal: modalityBalance.Cardinal,
+              fixed: modalityBalance.Fixed,
+              mutable: modalityBalance.Mutable,
+            }}
+          />
         </div>
       </div>
 
-      {/* Slidable Tabs + Tables */}
+      {/* Slidable Tabs + Dedicated Astrology System Panels */}
       <div className="space-y-3">
         <div className="overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <OriasTabs
@@ -561,58 +471,29 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
         </div>
 
         {activeTab === 'planets' && (
-          <OriasTable
+          <OriasAstrologyPlanetsPanel
             title="Planetary Positions"
-            columns={planetColumns}
-            data={planets}
-            rowKey={(p) => p.id}
+            planets={planetRows}
             searchable
-            searchPlaceholder="Cari planet atau zodiak..."
-            searchFields={(p) => [p.name, p.sign, p.element, p.modality]}
-            onRowClick={(p) => {
-              const id = normalizePlanetId(p.id);
-              if (id) setSelectedPlanetId(id);
-            }}
+            filterable
           />
         )}
 
         {activeTab === 'houses' && data.hasExactTime && (
-          <OriasTable
+          <OriasAstrologyHousesGrid
             title="House Cusps (1–12)"
-            columns={houseColumns}
-            data={houses}
-            rowKey={(h) => String(h.house)}
+            houses={houseRows}
           />
         )}
 
         {activeTab === 'aspects' && (
-          <OriasTable
+          <OriasAstrologyAspectsBoard
             title="Major Aspects"
-            columns={aspectColumns}
-            data={aspects}
-            rowKey={(a, idx) => `${a.planet1}-${a.aspectType}-${a.planet2}-${idx}`}
-            searchable
-            searchPlaceholder="Cari planet atau aspek..."
-            searchFields={(a) => [a.planet1, a.planet2, a.aspectType]}
-            emptyTitle="Tidak Ada Aspek Mayor"
-            emptyDescription="Belum ditemukan aspek utama dalam rentang orb standar."
+            aspects={aspectRows}
+            filterable
           />
         )}
       </div>
-
-      {/* Interpretations */}
-      <OriasCard className="divide-y divide-[#EEF1F6] p-3.5 sm:p-5">
-        {result.interpretations.map((sec, idx) => (
-          <div key={idx} className={idx === 0 ? 'pb-3.5' : 'py-3.5 last:pb-0'}>
-            <h3 className="font-display text-sm font-bold text-[#1A1429] sm:text-base">
-              {sec.title}
-            </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#545A6E] sm:text-sm">
-              {sec.content}
-            </p>
-          </div>
-        ))}
-      </OriasCard>
     </ResultLayout>
   );
 };

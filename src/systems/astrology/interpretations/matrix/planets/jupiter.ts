@@ -1,0 +1,88 @@
+import { SignReadingMap } from '../types';
+
+export const JUPITER_SIGN_MATRIX: SignReadingMap = {
+  Aries: {
+    summary: 'Keberuntunganmu terbuka paling lebar saat kamu berani mengambil inisiatif sendiri, memulai proyek baru, dan percaya pada naluri perintismu.',
+    portrait: 'Jupiter di Aries membuat pertumbuhanmu datang dari keberanian melangkah tanpa menunggu keramaian. Semakin kamu percaya diri merintis jalan sendiri dan bertindak cepat pada peluang, semakin besar ekspansi yang kamu tarik.',
+    strength: 'Keberanian menangkap peluang pertama, optimisme yang menggerakkan, dan semangat wirausaha alami.',
+    shadow: 'Terlalu yakin hingga mengambil risiko besar tanpa menghitung persiapan teknis di belakangnya.',
+    advice: 'Gabungkan keberanianmu mengambil peluang awal dengan rencana cadangan sederhana agar ekspansimu aman.',
+  },
+  Taurus: {
+    summary: 'Pertumbuhan dan rezekimu mengalir paling kuat lewat kesabaran, kualitas nyata, pengelolaan finansial bijak, dan konsistensi jangka panjang.',
+    portrait: 'Jupiter di Taurus menarik kelimpahan saat kamu menghargai proses yang membumi. Kamu berkembang pesat di bidang yang mengutamakan nilai tahan lama, seni, kenyamanan, aset konkret, dan kepercayaan yang dibangun pelan-pelan.',
+    strength: 'Naluri membangun kemakmuran stabil, kemurahan hati yang membumi, dan daya tarik terhadap kualitas terbaik.',
+    shadow: 'Tergoda memanjakan diri berlebihan atau terlalu nyaman hingga melewatkan peluang pertumbuhan baru.',
+    advice: 'Gunakan rasa cukupmu sebagai pondasi untuk berinvestasi pada keterampilan dan aset yang terus bertumbuh.',
+  },
+  Gemini: {
+    summary: 'Peluang besarmu datang melalui koneksi, komunikasi, rasa ingin tahu lintas bidang, dan kemampuanmu belajar serta berbagi informasi dengan cepat.',
+    portrait: 'Jupiter di Gemini (Detriment) memperluas hidupmu lewat jejaring, tulisan, mengajar, perdagangan ide, dan keluwesan berpikir. Keberuntungan sering hadir secara tak terduga dari obrolan santai atau perkenalan baru.',
+    strength: 'Keluwesan menangkap tren, jaringan luas, dan kemampuan menjembatani berbagai kalangan serta disiplin ilmu.',
+    shadow: 'Terlalu banyak peluang menarik membuatmu sulit memilih satu jalur untuk ditekuni secara mendalam.',
+    advice: 'Saring peluang yang datang dan dalami bidang yang paling menyalakan rasa ingin tahumu agar hasilnya berlipat.',
+  },
+  Cancer: {
+    summary: 'Keberuntunganmu berlipat ganda lewat kepedulian, rasa aman, keluarga, intuisi tajam, dan karya yang membuat orang lain merasa dirawat serta diterima.',
+    portrait: 'Jupiter di Cancer (Exaltation) adalah salah satu posisi kelimpahan paling hangat. Kamu memiliki naluri protektif yang murah hati. Semakin tulus kamu membangun komunitas, rumah, atau layanan yang menyentuh hati orang, semakin luas dukungan yang datang kepadamu.',
+    strength: 'Kemurahan hati besar, intuisi bisnis/peluang yang tajam, dan kemampuan menarik dukungan dari orang-orang tulus.',
+    shadow: 'Terkadang terlalu memikul urusan emosional orang lain atau bersikap overprotektif karena ingin semua orang aman.',
+    advice: 'Percayai intuisimu saat membaca peluang dan jaga keseimbangan antara merawat sekitar dengan merawat dirimu sendiri.',
+  },
+  Leo: {
+    summary: 'Hidupmu mengembang paling pesat saat kamu berani tampil autentik, memimpin dengan hati hangat, dan membagikan karya kreatifmu secara percaya diri.',
+    portrait: 'Jupiter di Leo memberimu kemurahan hati yang besar dan daya tarik kepemimpinan alami. Kesempatan emas sering datang ketika kamu berhenti mengecilkan bakatmu sendiri dan berani berdiri di panggung yang layak bagimu.',
+    strength: 'Karisma inspiratif, keberanian bermimpi besar, dan kemampuan mengangkat kepercayaan diri orang lain.',
+    shadow: 'Tergoda membesarkan ego atau mengambil janji terlalu megah demi kesan mengagumkan.',
+    advice: 'Biarkan kemurahan hati dan kualitas karyamu yang berbicara. Ketulusan membuat pengaruh besarmu tahan lama.',
+  },
+  Virgo: {
+    summary: 'Pertumbuhanmu lahir dari penguasaan keahlian nyata, ketelitian sistem, pelayanan bermanfaat, dan kebiasaan kecil yang kamu tingkatkan terus-menerus.',
+    portrait: 'Jupiter di Virgo (Detriment) tidak mengandalkan keberuntungan kosong. Rezekimu justru mekar saat kamu merapikan proses, memecahkan masalah teknis orang lain, dan menjadi ahli yang sangat bisa diandalkan di bidangmu.',
+    strength: 'Kemampuan melihat peluang di balik detail kecil, integritas kerja, dan pertumbuhan yang sangat terukur.',
+    shadow: 'Terkadang terlalu fokus pada kekurangan hingga tidak menyadari betapa besar peluang yang sebenarnya sudah di depan mata.',
+    advice: 'Sesekali angkat pandangan dari detail teknis untuk melihat gambaran besar. Keahlianmu layak mendapat panggung lebih luas.',
+  },
+  Libra: {
+    summary: 'Pintu pertumbuhanmu paling sering terbuka lewat kolaborasi, kemitraan yang tepat, diplomasi, serta bidang yang memadukan estetika dan keadilan.',
+    portrait: 'Jupiter di Libra membuatmu jauh lebih berkembang saat berjalan bersama partner yang sefrekuensi daripada bekerja sendirian. Kemampuanmu menjaga hubungan baik dan melihat titik temu adil menjadi magnet peluang yang sangat kuat.',
+    strength: 'Keberuntungan dalam relasi/kerja sama, kecerdasan sosial, dan daya tarik di bidang seni, hukum, atau mediasi.',
+    shadow: 'Menunda langkah besar karena terlalu banyak menimbang atau terlalu berharap orang lain mengambil keputusan dulu.',
+    advice: 'Pilih partner yang punya integritas setara dan berani mengambil keputusan bersama secara tegas.',
+  },
+  Scorpio: {
+    summary: 'Keberuntunganmu muncul di tempat terdalam. Riset, transformasi krisis menjadi peluang, strategi di balik layar, dan kepercayaan penuh dalam sumber daya bersama.',
+    portrait: 'Jupiter di Scorpio memberimu ketajaman melihat potensi tersembunyi yang diabaikan orang lain. Kamu sering mengalami lompatan hidup besar justru setelah berani melewati perubahan radikal atau mendalami satu keahlian sampai tuntas.',
+    strength: 'Naluri strategis tajam, kemampuan membalikkan krisis menjadi pertumbuhan, dan daya tarik kepercayaan tinggi.',
+    shadow: 'Cenderung bersikap terlalu ekstrem atau menahan peluang karena terlalu curiga sebelum mencoba.',
+    advice: 'Gunakan ketajaman analisismu untuk membangun kolaborasi yang saling menguntungkan, bukan sekadar menjaga kendali.',
+  },
+  Sagittarius: {
+    summary: 'Kamu terlahir dengan cakrawala luas. Pertumbuhanmu melesat lewat perjalanan, belajar lintas disiplin, mengajar, dan keyakinan kuat pada makna hidup.',
+    portrait: 'Jupiter di Sagittarius (Domicile) memperkuat optimisme, kebijaksanaan, dan naluri petualanganmu. Kamu sering menemukan pintu terbuka di saat genting karena keyakinanmu yang tulus dan keberanianmu berpikir jauh melampaui batas lokal.',
+    strength: 'Visi luas, keberuntungan alami dalam pendidikan/perjalanan, dan jiwa yang menginspirasi banyak orang.',
+    shadow: 'Terlalu optimis hingga mengabaikan batas realistis, atau mudah berjanji lebih besar daripada waktu yang tersedia.',
+    advice: 'Jaga keyakinan besarmu tetap berpijak pada eksekusi yang jujur agar visimu selalu berbuah hasil nyata.',
+  },
+  Capricorn: {
+    summary: 'Kelimpahanmu dibangun seperti arsitektur kokoh. Semakin dewasa, disiplin, dan bertanggung jawab langkahmu, semakin besar reputasi serta hasil yang kamu tuai.',
+    portrait: 'Jupiter di Capricorn (Fall) membuat keberuntunganmu datang bukan dari jalan pintas, melainkan dari kredibilitas, ketekunan, dan struktur yang kamu bangun sendiri. Setiap usaha seriusmu hampir selalu terbayar berlipat dalam jangka panjang.',
+    strength: 'Pertumbuhan yang tahan banting, kebijaksanaan praktis, dan kepercayaan tinggi dari figur otoritas maupun klien.',
+    shadow: 'Kadang terlalu hemat bermimpi atau merasa skeptis terhadap peluang baik yang datang terlalu mudah.',
+    advice: 'Beri dirimu izin untuk bermimpi lebih besar. Kedisiplinanmu sudah cukup kuat untuk menopang visi yang lebih luas.',
+  },
+  Aquarius: {
+    summary: 'Keberuntunganmu mengalir lewat inovasi, komunitas progresif, teknologi, dan keberanian membawa gagasan segar yang bermanfaat bagi banyak orang.',
+    portrait: 'Jupiter di Aquarius memperluas hidupmu saat kamu terhubung dengan jejaring orang berpikiran terbuka dan berkarya untuk masa depan. Kamu paling berkembang ketika diberi kebebasan bereksperimen tanpa dibatasi tradisi lama.',
+    strength: 'Visi masa depan yang tajam, kekuatan jejaring komunitas, dan peluang besar di bidang modern/orisinal.',
+    shadow: 'Terlalu idealis pada konsep besar hingga lupa mengecek kesiapan praktis lingkungan sekitar.',
+    advice: 'Terjemahkan ide progresifmu menjadi manfaat nyata yang mudah dirasakan orang hari ini.',
+  },
+  Pisces: {
+    summary: 'Pintu rezeki dan pertumbuhanmu terbuka luas lewat empati, kreativitas, spiritualitas, dan kepercayaan mendalam pada aliran intuisi.',
+    portrait: 'Jupiter di Pisces (Domicile) memberimu keluasan hati dan imajinasi yang melimpah. Kamu sering menerima pertolongan tak terduga dan berkembang pesat saat karyamu menyentuh sisi kemanusiaan, seni, pemulihan, atau makna batin.',
+    strength: 'Welas asih luas, inspirasi kreatif yang kaya, dan keberuntungan halus yang datang saat niatmu tulus.',
+    shadow: 'Rentan terlalu mudah percaya tanpa cek realitas atau membiarkan peluang berlalu karena kurang struktur.',
+    advice: 'Padukan ketulusan dan intuisimu dengan batas praktis agar kemurahan hatimu terus berkelanjutan.',
+  },
+};

@@ -1,0 +1,88 @@
+import { SignReadingMap } from '../types';
+
+export const URANUS_SIGN_MATRIX: SignReadingMap = {
+  Aries: {
+    summary: 'Dorongan kebebasanmu sangat kuat dan berani. Kamu menolak dikekang aturan lama dan cepat mengambil langkah terobosan secara mandiri.',
+    portrait: 'Uranus di Aries memberi kamu semangat pionir yang tidak takut berbeda. Kamu paling segar saat merintis cara baru yang lebih cepat, langsung, dan orisinal tanpa menunggu izin tradisi.',
+    strength: 'Keberanian mendobrak kebuntuan, kemandirian tinggi, dan inovasi spontan.',
+    shadow: 'Cenderung memberontak terlalu cepat atau memutus sesuatu secara mendadak saat merasa dibatasi.',
+    advice: 'Arahkan semangat perubahanmu untuk membangun solusi baru, bukan sekadar melawan aturan yang ada.',
+  },
+  Taurus: {
+    summary: 'Kamu membawa pembaruan di bidang yang biasanya kaku. Cara pandangmu terhadap uang, gaya hidup, dan rasa aman jauh lebih adaptif serta modern.',
+    portrait: 'Uranus di Taurus (Fall) menciptakan ketegangan menarik antara kebutuhan kestabilan dan dorongan kebebasan. Kamu terdorong menemukan cara-cara kreatif dan mandiri dalam membangun kemakmuran yang sesuai nilai pribadimu.',
+    strength: 'Inovasi praktis di bidang finansial/karya nyata dan keteguhan mempertahankan keunikan diri.',
+    shadow: 'Bisa keras kepala sekaligus tidak terduga saat diminta berkompromi soal kenyamanan.',
+    advice: 'Jadikan perubahan bertahap sebagai alat memperkuat keamananmu, bukan ancaman terhadap ketenanganmu.',
+  },
+  Gemini: {
+    summary: 'Pikiranmu penuh loncatan ide tak terduga. Kamu cepat menangkap teknologi, pola komunikasi baru, dan sudut pandang cerdas di luar arus biasa.',
+    portrait: 'Uranus di Gemini menyalakan kreativitas intelektual yang lincah. Kamu senang menghubungkan topik-topik berbeda menjadi gagasan segar yang membuat orang melihat masalah dari sudut baru.',
+    strength: 'Kecepatan belajar, orisinalitas bahasa, dan kecerdasan melihat pola modern.',
+    shadow: 'Pikiran mudah gelisah oleh terlalu banyak stimulasi sehingga sulit bertahan pada rutinitas pelan.',
+    advice: 'Saring ide-ide kilatmu dan pilih satu yang paling berdampak untuk dikembangkan secara utuh.',
+  },
+  Cancer: {
+    summary: 'Cara kamu memaknai rumah, keluarga, dan rasa aman sangat unik. Kamu menciptakan "rumah" versi dirimu sendiri tanpa harus ikut cetakan tradisi lama.',
+    portrait: 'Uranus di Cancer memberi kepekaan intuitif yang tajam dan kebutuhan kebebasan di dalam kedekatan. Kamu menyayangi orang terdekat dengan tulus, tetapi tetap butuh ruang otonomi agar tidak merasa terkekang.',
+    strength: 'Intuisi kilat yang akurat dan keterbukaan membangun pola keluarga/komunitas yang lebih sehat.',
+    shadow: 'Suasana hati atau kebutuhan ruang pribadi bisa berubah cepat saat merasa terlalu diatur secara emosional.',
+    advice: 'Komunikasikan kebutuhan ruang pribadimu dengan hangat agar orang tersayang memahaminya sebagai cara kamu menjaga keseimbangan.',
+  },
+  Leo: {
+    summary: 'Ekspresi dirimu menolak menjadi salinan orang lain. Kamu hadir membawa gaya kreatif, kepemimpinan, dan pesona yang berani tampil beda.',
+    portrait: 'Uranus di Leo (Detriment) membuatmu sangat menghargai keaslian personal. Kamu paling hidup saat berkarya di luar pakem mainstream dan menginspirasi orang lain untuk berani tampil apa adanya.',
+    strength: 'Kreativitas nyentrik yang memikat dan keberanian memimpin dengan gaya orisinal.',
+    shadow: 'Bisa bersikeras mempertahankan keunikan ego meski kolaborasi sebenarnya menawarkan jalan lebih efektif.',
+    advice: 'Gunakan keunikanmu untuk menghidupkan inspirasi bersama, bukan sekadar memisahkan diri dari keramaian.',
+  },
+  Virgo: {
+    summary: 'Kamu punya bakat menemukan cara kerja yang lebih cerdas. Kamu suka membongkar sistem berantakan lalu merancangnya ulang agar jauh lebih efisien.',
+    portrait: 'Uranus di Virgo menyalurkan inovasi ke hal-hal praktis: alur kerja, teknologi, kesehatan, dan solusi teknis. Kamu cepat melihat metode baru yang menghemat waktu dan tenaga.',
+    strength: 'Kecerdasan optimasi sistem, inovasi teknis, dan ketajaman memperbaiki kebiasaan lama.',
+    shadow: 'Mudah frustrasi melihat sistem lamban atau terlalu sering mengubah metode sebelum sempat stabil.',
+    advice: 'Uji inovasi kerjamu lewat langkah kecil yang langsung terasa manfaatnya bagi tim maupun keseharianmu.',
+  },
+  Libra: {
+    summary: 'Kamu melihat relasi dan kerja sama secara modern. Bagimu hubungan sehat harus dibangun di atas kesetaraan, rasa saling menghormati ruang, dan kejujuran.',
+    portrait: 'Uranus di Libra membuatmu tidak cocok dengan dinamika relasi yang kaku atau berat sebelah. Kamu tertarik pada kemitraan segar yang mendorong kedua pihak tetap berkembang sebagai individu merdeka.',
+    strength: 'Cara pandang progresif soal keadilan/relasi dan kemampuan menciptakan kolaborasi kreatif.',
+    shadow: 'Mudah merasa sesak dalam komitmen yang terlalu menuntut keseragaman.',
+    advice: 'Sepakati ruang kebebasan yang sehat sejak awal agar kedekatanmu tetap terasa segar dan stabil.',
+  },
+  Scorpio: {
+    summary: 'Kamu memiliki keberanian luar biasa menghadapi perubahan radikal. Ketajaman intuisimu mampu menembus pola lama dan melahirkan pembaruan total.',
+    portrait: 'Uranus di Scorpio (Exaltation) memadukan kecerdasan inovatif dengan kedalaman psikologis. Kamu tidak takut membongkar akar persoalan yang tabu demi mencapai kejujuran dan transformasi nyata.',
+    strength: 'Ketajaman riset/strategi, daya bangkit ekstrem, dan wawasan mendalam yang jauh melampaui permukaan.',
+    shadow: 'Dorongan perubahan bisa terasa terlalu drastis bagi sekitar bila dilakukan tanpa memberi ruang transisi.',
+    advice: 'Salurkan daya dobrakmu untuk pembaruan yang membangun dan tetap jaga kesabaran pada proses orang lain.',
+  },
+  Sagittarius: {
+    summary: 'Kebebasan berpikir dan menjelajahi cakrawala baru adalah napasmu. Kamu menolak dogma sempit dan selalu mencari kebenaran lewat pengalaman langsung.',
+    portrait: 'Uranus di Sagittarius membuat wawasanmu sangat terbuka terhadap gagasan global, filosofi segar, dan cara belajar non-konvensional. Kamu sering memicu perspektif baru di lingkaranmu.',
+    strength: 'Keterbukaan wawasan, keberanian mengeksplorasi jalan hidup tak biasa, dan visi yang membebaskan.',
+    shadow: 'Cepat bosan pada aturan formal atau melompat dari satu keyakinan/proyek ke proyek lain terlalu cepat.',
+    advice: 'Biarkan kebebasan berpikirmu tetap punya arah nyata agar pengalaman luasmu membentuk kebijaksanaan utuh.',
+  },
+  Capricorn: {
+    summary: 'Kamu adalah pembaru struktur. Kamu tidak sekadar mengkritik sistem lama, melainkan merancang ulang aturan dan karier agar lebih relevan dengan zaman.',
+    portrait: 'Uranus di Capricorn memadukan ambisi realistis dengan inovasi. Kamu menghargai hasil nyata, tetapi selalu mencari metode yang lebih modern, mandiri, dan efisien dalam meraih puncak.',
+    strength: 'Inovasi strategis yang bisa dieksekusi, kepemimpinan visioner, dan ketahanan membangun sistem baru.',
+    shadow: 'Tarik-menarik batin antara ingin keamanan struktur dan ingin mendobrak batasan yang terasa kaku.',
+    advice: 'Gunakan kebijaksanaan struktur untuk menopang ide-ide baru sehingga perubahanmu bertahan lama.',
+  },
+  Aquarius: {
+    summary: 'Kamu membawa kepekaan masa depan yang sangat tajam. Orisinalitas, kesetaraan, teknologi, dan kolaborasi komunitas adalah ruang alami tempat idemu bersinar.',
+    portrait: 'Uranus di Aquarius (Domicile) memperkuat kemandirian berpikirmu dan kepekaan terhadap perubahan zaman. Kamu mudah menangkap pola besar dan sering lebih dulu melihat solusi yang baru akan populer beberapa tahun kemudian.',
+    strength: 'Kecerdasan visioner, kemandirian intelektual, dan daya cipta yang berdampak bagi banyak orang.',
+    shadow: 'Bisa terlalu mengandalkan logika jarak jauh hingga terkesan kurang peka pada kebutuhan emosional dekat.',
+    advice: 'Tetap jaga koneksi hangat dengan manusia di sekitarmu agar visi besarmu mudah diterima dan diwujudkan.',
+  },
+  Pisces: {
+    summary: 'Inovasimu datang dari imajinasi, seni, dan intuisi mendalam. Kamu mampu menerjemahkan inspirasi halus menjadi gagasan segar yang menyentuh banyak hati.',
+    portrait: 'Uranus di Pisces menghubungkan kilatan ide tak terduga dengan kepekaan batin yang luas. Kamu sering mendapat solusi kreatif secara tiba-tiba saat sedang hening, bermusik, atau berkarya bebas.',
+    strength: 'Kreativitas orisinal tanpa batas, intuisi tajam, dan kepekaan empatik yang membawa penyegaran.',
+    shadow: 'Inspirasi bisa terasa berhamburan bila tidak segera ditangkap ke dalam rencana nyata.',
+    advice: 'Simpan catatan kecil untuk menangkap ide-ide intuitifmu lalu wujudkan satu per satu dengan langkah membumi.',
+  },
+};

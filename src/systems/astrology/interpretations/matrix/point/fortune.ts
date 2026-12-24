@@ -1,0 +1,88 @@
+import { SignReadingMap } from '../types';
+
+export const FORTUNE_SIGN_MATRIX: SignReadingMap = {
+  Aries: {
+    summary: 'Aliran kemudahan dan rasa puasmu muncul saat kamu berani mengambil inisiatif pertama, bergerak aktif, dan memercayai naluri mandirimu.',
+    portrait: 'Part of Fortune di Aries menandai bahwa keberhasilanmu terasa paling ringan ketika kamu memimpin proyek sendiri dan langsung mengeksekusi ide tanpa terlalu lama menunggu persetujuan.',
+    strength: 'Keberuntungan yang datang lewat keberanian memulai dan gerak cepat.',
+    shadow: 'Rasa aliran melemah saat kamu terlalu pasif atau membiarkan orang lain menentukan arahmu.',
+    advice: 'Ambil langkah pertama hari ini. Momentum baikmu menyala begitu kamu mulai bergerak.',
+  },
+  Taurus: {
+    summary: 'Rasa cukup dan keberhasilanmu mengalir paling mulus saat kamu bekerja dengan ritme tenang, menjaga kualitas nyata, dan menghargai hal-hal sederhana yang indah.',
+    portrait: 'Part of Fortune di Taurus mendatangkan kepuasan saat kamu membangun sesuatu yang konkret, tahan lama, dan nyaman, baik dalam keuangan, karya tangan, maupun gaya hidup yang seimbang.',
+    strength: 'Kemudahan menarik kestabilan materi dan ketenangan lewat konsistensi.',
+    shadow: 'Aliran terhambat saat kamu memaksakan ritme terlalu tergesa-gesa atau penuh drama.',
+    advice: 'Percayai ritme pelan namun pasti. Kualitas yang kamu rawat sabar adalah magnet rezekimu.',
+  },
+  Gemini: {
+    summary: 'Keberuntunganmu mengalir lewat rasa ingin tahu, percakapan bermakna, tulisan, dan keterbukaanmu menghubungkan berbagai ide serta orang.',
+    portrait: 'Part of Fortune di Gemini membuat peluang sering hadir melalui obrolan ringan, belajar hal baru, berbagi pengetahuan, dan keluwesanmu beradaptasi dengan cepat.',
+    strength: 'Kemudahan membuka pintu rezeki lewat komunikasi, jejaring, dan kecerdasan ide.',
+    shadow: 'Rasa puas berkurang saat kamu terlalu kaku pada satu pola sempit tanpa variasi belajar.',
+    advice: 'Tetap aktif berdialog dan membagikan gagasanmu, di sanalah aliran peluangmu paling lancar.',
+  },
+  Cancer: {
+    summary: 'Kepuasan dan keberhasilanmu tumbuh subur saat kamu mengikuti intuisi, menciptakan rasa aman, dan berkarya dari kepedulian yang tulus.',
+    portrait: 'Part of Fortune di Cancer menunjukkan bahwa hal-hal yang terasa "pulang", hangat, dan bermakna secara emosional justru paling mudah membawa kelimpahan dan dukungan dalam hidupmu.',
+    strength: 'Aliran rezeki dan dukungan yang datang lewat ketulusan merawat serta ketajaman intuisi.',
+    shadow: 'Merasa kering secara energi saat memaksakan diri di lingkungan yang dingin dan tanpa hati.',
+    advice: 'Pilih lingkungan dan karya yang selaras dengan ketenangan batinmu, dari situ keberhasilanmu mengalir alami.',
+  },
+  Leo: {
+    summary: 'Aliran keberhasilanmu paling terang saat kamu berkarya sepenuh hati, tampil percaya diri, dan membagikan kegembiraan serta bakat unikmu.',
+    portrait: 'Part of Fortune di Leo membuat peluang mudah mendekat saat kamu berhenti bersembunyi dan berani menaruh sentuhan personal yang membanggakan dalam karyamu.',
+    strength: 'Daya tarik keberuntungan yang menyala lewat kreativitas, kehangatan, dan keberanian tampil.',
+    shadow: 'Energi terasa redup saat kamu terus menekan ekspresi diri demi menyatu dengan latar belakang.',
+    advice: 'Lakukan hal yang benar-benar membuat hatimu berbinar. Antusiasmemu adalah magnet terkuatmu.',
+  },
+  Virgo: {
+    summary: 'Kepuasan sejati dan kelancaranmu lahir dari keteraturan, keahlian nyata, dan kontribusi praktis yang langsung memudahkan hidup orang lain.',
+    portrait: 'Part of Fortune di Virgo membawa alur keberhasilan yang bersih ketika kamu merapikan proses, mengasah keterampilan detail, dan menjaga rutinitas harian yang sehat.',
+    strength: 'Kemudahan meraih kepercayaan dan hasil stabil lewat ketelitian serta manfaat konkret.',
+    shadow: 'Kehilangan rasa aliran saat lingkungan terlalu kacau atau kamu terjebak kritik diri berlebihan.',
+    advice: 'Nikmati kepuasan menyelesaikan tugas dengan rapi. Ketelitian tulusmu membuka banyak pintu baik.',
+  },
+  Libra: {
+    summary: 'Keberuntunganmu mengalir paling manis lewat kerja sama yang setara, diplomasi elegan, estetika, dan kemampuanmu menciptakan harmoni.',
+    portrait: 'Part of Fortune di Libra menunjukkan bahwa langkahmu jauh lebih ringan dan berhasil saat berkolaborasi dengan partner yang tepat dibanding memaksakan semua hal sendirian.',
+    strength: 'Aliran peluang yang lancar melalui kemitraan, keadilan, dan sentuhan keindahan.',
+    shadow: 'Rasa selaras terganggu saat berada di lingkungan penuh pertikaian kasar atau ketimpangan.',
+    advice: 'Bangun kolaborasi yang saling menguntungkan. Bersama orang yang tepat, hasilnya berlipat ganda.',
+  },
+  Scorpio: {
+    summary: 'Kelancaran hidupmu muncul ketika kamu berani menyelam dalam, fokus penuh pada satu tujuan, dan mengubah tantangan menjadi kekuatan baru.',
+    portrait: 'Part of Fortune di Scorpio membuatmu paling puas bukan pada hal dangkal, melainkan saat menuntaskan riset, strategi mendalam, atau pembaruan besar yang membawa dampak nyata.',
+    strength: 'Kemudahan menemukan harta karun peluang di tempat yang dilewatkan orang lain.',
+    shadow: 'Merasa hampa saat terjebak aktivitas permukaan yang tidak menantang kedalamanmu.',
+    advice: 'Berikan fokus penuhmu pada hal yang benar-benar bermakna. Kedalamanmu adalah sumber kelimpahanmu.',
+  },
+  Sagittarius: {
+    summary: 'Aliran keberhasilanmu terbuka luas saat kamu memperluas wawasan, menjaga optimisme jujur, dan berani melangkah keluar menuju pengalaman baru.',
+    portrait: 'Part of Fortune di Sagittarius mendatangkan rasa cukup dan keberuntungan lewat belajar, mengajar, perjalanan, serta keyakinan tulus pada visi besar yang kamu perjuangkan.',
+    strength: 'Kemudahan menarik peluang lintas batas lewat keterbukaan pikiran dan semangat optimis.',
+    shadow: 'Aliran terasa sempit bila kamu terkurung dalam rutinitas kaku tanpa ruang bertumbuh.',
+    advice: 'Ikuti hal yang meluaskan cara pandangmu. Setiap cakrawala baru membawa keberuntungan tersendiri.',
+  },
+  Capricorn: {
+    summary: 'Kepuasan dan keberhasilanmu mengalir paling kokoh saat kamu menata rencana jangka panjang, bekerja konsisten, dan melihat hasil nyata dari disiplinmu.',
+    portrait: 'Part of Fortune di Capricorn memberi rasa bangga dan kelimpahan yang terus menanjak seiring waktu ketika kamu membangun struktur, reputasi, dan karya yang bertanggung jawab.',
+    strength: 'Aliran kesuksesan stabil yang makin kuat dan dihormati seiring kematangan langkahmu.',
+    shadow: 'Merasa gelisah bila hidup tidak punya arah terukur atau terlalu banyak bergantung pada kebetulan.',
+    advice: 'Hargai setiap batu bata yang kamu susun hari ini. Ketekunanmu adalah jalur rezeki paling mantap.',
+  },
+  Aquarius: {
+    summary: 'Keberhasilanmu terasa paling ringan saat kamu menjadi dirimu yang orisinal, berpikir merdeka, dan berkarya bersama komunitas yang berpikiran maju.',
+    portrait: 'Part of Fortune di Aquarius mendatangkan peluang tak terduga lewat gagasan segar, teknologi, persahabatan setara, dan keberanian membawa solusi modern bagi banyak orang.',
+    strength: 'Aliran peluang kreatif melalui keunikan ide dan jejaring sosial yang suportif.',
+    shadow: 'Energi terasa mandek saat dipaksa mengikuti cara konvensional yang mematikan kebebasanmu.',
+    advice: 'Berbagi ide unikmu dengan komunitas sefrekuensi akan membuka jalan yang tidak pernah kamu duga.',
+  },
+  Pisces: {
+    summary: 'Aliran keberuntungan dan ketenanganmu hadir paling deras saat kamu percaya pada intuisi, berkarya kreatif, dan melangkah dengan ketulusan empati.',
+    portrait: 'Part of Fortune di Pisces sering menghadirkan kebetulan indah dan dukungan halus ketika kamu berhenti memaksa dengan cemas dan membiarkan kreativitas serta welas asihmu memimpin.',
+    strength: 'Kemudahan menarik bantuan tak terduga dan inspirasi kaya saat batinmu tenang.',
+    shadow: 'Rasa aliran memudar saat kamu terlalu kaku menghitung untung-rugi tanpa mendengarkan suara hati.',
+    advice: 'Beri waktu hening untuk mendengar intuisimu. Jalan yang terasa damai biasanya adalah jalan terbaikmu.',
+  },
+};

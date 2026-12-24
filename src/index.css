@@ -50,6 +50,21 @@ body {
   white-space: pre-line;
 }
 
+/* OriasMetaphysicsLibraryCard: keep flex-1 scroll body constrained inside CSS grid tracks */
+[data-testid="orias-metaphysics-library-card"] {
+  min-width: 0;
+  max-width: 100%;
+}
+
+[data-testid="orias-metaphysics-library-card"] > div:nth-child(2) {
+  min-width: 0;
+}
+
+[data-testid="orias-metaphysics-library-card"] > div:first-child,
+[data-testid="orias-metaphysics-library-card"] > div:last-child {
+  flex-shrink: 0;
+}
+
 /* OriasTable Toolbar: compact single-row header with search pinned top-right on mobile */
 .orias-table-toolbar {
   flex-direction: row !important;

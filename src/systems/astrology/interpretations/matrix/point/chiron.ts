@@ -1,0 +1,88 @@
+import { SignReadingMap } from '../types';
+
+export const CHIRON_SIGN_MATRIX: SignReadingMap = {
+  Aries: {
+    summary: 'Titik paling pekamu menyentuh rasa berhak untuk tampil dan memulai duluan. Semakin kamu berani mengakui keberadaanmu, semakin kuat kamu menginspirasi keberanian orang lain.',
+    portrait: 'Chiron di Aries sering menghadirkan keraguan halus tentang "apakah aku cukup kuat atau layak mengambil ruang ini?". Saat kamu berdamai dengan luka itu, kamu menjadi pembangkit semangat alami bagi orang yang ragu melangkah.',
+    strength: 'Kemampuan membangkitkan nyali dan kepercayaan diri orang lain lewat pengalamanmu sendiri.',
+    shadow: 'Bisa ragu menegaskan diri atau justru bereaksi terlalu keras untuk menutupi rasa tidak percaya diri.',
+    advice: 'Kamu tidak perlu membuktikan apa pun untuk berhak hadir. Ambil ruangmu dengan tenang.',
+  },
+  Taurus: {
+    summary: 'Kepekaan terdalammu berkaitan dengan rasa cukup, nilai diri, dan keamanan materi. Proses pulihmu membuatmu sangat bijak membantu orang lain menghargai dirinya sendiri.',
+    portrait: 'Chiron di Taurus mengajakmu menyembuhkan rasa takut kekurangan atau merasa nilaimu hanya diukur dari apa yang kamu miliki. Ketika kamu menghargai ketenangan dan tubuhmu sendiri, rasa cukup sejati tumbuh dari dalam.',
+    strength: 'Kebijaksanaan membumi yang membantu orang menemukan ketenangan dan harga diri nyata.',
+    shadow: 'Cemas pada ketidakstabilan atau mencari penghiburan materi untuk menenangkan rasa kurang.',
+    advice: 'Nilaimu jauh lebih besar daripada angka saldo atau kepemilikan. Rawat rasa cukupmu dari dalam.',
+  },
+  Gemini: {
+    summary: 'Luka pekamu menyentuh rasa didengar dan dipahami. Pengalaman itu justru melatihmu menjadi pendengar jernih dan komunikator yang menyembuhkan.',
+    portrait: 'Chiron di Gemini kadang memunculkan rasa khawatir apakah kata-katamu cukup cerdas atau benar-benar dimengerti orang lain. Justru karena kepekaan itu, kamu sangat mahir memilih kata yang menenangkan dan menjembatani kesalahpahaman.',
+    strength: 'Komunikasi empatik yang membuat orang lain merasa akhirnya benar-benar dimengerti.',
+    shadow: 'Overthinking setelah berbicara atau menahan pendapat karena takut terdengar keliru.',
+    advice: 'Suaramu berharga bukan karena terdengar sempurna, melainkan karena jujur dan tulus.',
+  },
+  Cancer: {
+    summary: 'Titik paling lembut di hatimu menyentuh rasa pulang, keluarga, dan rasa dicintai tanpa syarat. Kelak kamu menjadi ruang aman yang luar biasa hangat bagi banyak orang.',
+    portrait: 'Chiron di Cancer sering membuatmu sangat peka terhadap perasaan ditolak atau kurang terlindungi di masa lalu. Proses pemulihanmu adalah belajar merawat batinmu sendiri dengan kehangatan yang sama seperti yang kamu berikan pada sekitar.',
+    strength: 'Empati penyembuh yang membuat orang merasa diterima pulang saat bersamamu.',
+    shadow: 'Mudah merasa kesepian di tengah keramaian atau terlalu keras berusaha merawat semua orang agar tidak ditinggalkan.',
+    advice: 'Jadilah "rumah" yang lembut bagi dirimu sendiri lebih dulu sebelum merawat seluruh dunia.',
+  },
+  Leo: {
+    summary: 'Kepekaanmu menyentuh rasa malu untuk bersinar dan takut kreativitasmu ditolak. Saat pulih, kamu menjadi mentor yang menghidupkan percaya diri banyak orang.',
+    portrait: 'Chiron di Leo sering membuatmu menahan bakat sendiri karena pernah merasa tidak diapresiasi atau diremehkan. Begitu kamu berani berkarya untuk kegembiraan hatimu sendiri, ketulusanmu menyentuh banyak hati.',
+    strength: 'Keberanian menghargai keunikan orang lain dan membangkitkan sisi kreatif mereka.',
+    shadow: 'Sensitif terhadap kritik personal atau menyembunyikan bakat terbaik karena takut sorotan.',
+    advice: 'Ciptakan karya untuk membahagiakan dirimu sendiri lebih dulu. Cahayamu tidak butuh izin untuk menyala.',
+  },
+  Virgo: {
+    summary: 'Titik pekamu adalah rasa "belum cukup sempurna". Belajar memeluk ketidaksempurnaan manusiawi adalah kunci pemulihan sekaligus sumber kebijaksanaanmu.',
+    portrait: 'Chiron di Virgo membuatmu sangat peka terhadap kesalahan kecil dan sering menuntut dirimu bekerja dua kali lebih keras agar merasa layak. Ketika kamu melembutkan standar batinmu, kamu menjadi penyembuh praktis yang luar biasa.',
+    strength: 'Kemampuan membantu orang merapikan hidup dan memulihkan kesehatan mental/fisik secara nyata.',
+    shadow: 'Kritik diri tanpa ampun dan sulit beristirahat saat masih ada hal yang kurang rapi.',
+    advice: 'Kamu sudah cukup berharga bahkan di hari ketika pekerjaanmu tidak sempurna.',
+  },
+  Libra: {
+    summary: 'Kepekaan batinmu menyentuh keseimbangan dalam relasi dan rasa takut kesepian atau tidak diperlakukan adil, dari sinilah lahir kebijaksanaanmu membangun hubungan sehat.',
+    portrait: 'Chiron di Libra sering menguji cara kamu menjaga jati diri saat berpasangan. Setelah melewati pelajaran itu, kamu sangat peka melihat pola relasi yang sehat dan mampu mendamaikan konflik secara bijaksana.',
+    strength: 'Empati relasional yang membantu orang lain membangun kemitraan setara dan jujur.',
+    shadow: 'Terlalu cepat mengorbankan keinginan sendiri agar tidak kehilangan hubungan.',
+    advice: 'Hubungan yang tepat mencintaimu saat kamu utuh menjadi dirimu sendiri, bukan saat kamu mengecilkan diri.',
+  },
+  Scorpio: {
+    summary: 'Titik pekamu menyentuh rasa takut kehilangan dan kerentanan saat percaya penuh. Melewati ketakutan itu membentuk daya pulih psikologis yang amat kuat.',
+    portrait: 'Chiron di Scorpio membuatmu mengalami luka batin secara dalam namun juga memberimu kemampuan luar biasa mendampingi orang lain melewati krisis gelap. Kamu mengerti bahwa kerentanan yang jujur bukan kelemahan.',
+    strength: 'Kedalaman psikologis dan keberanian menuntun pemulihan dari trauma atau krisis berat.',
+    shadow: 'Menjaga jarak karena takut dikhianati atau memegang kendali terlalu erat.',
+    advice: 'Kepercayaan dibangun langkah demi langkah, berani membuka pintu kecil pada orang yang tepat sangat menyembuhkan.',
+  },
+  Sagittarius: {
+    summary: 'Kepekaanmu menyentuh pencarian makna hidup dan rasa takut dibatasi oleh keyakinan sempit. Pengalaman itu membentuk kebijaksanaan terbuka yang membebaskan.',
+    portrait: 'Chiron di Sagittarius sering menghadirkan fase mempertanyakan keyakinan lama hingga kamu menemukan kebenaran yang benar-benar hidup dari pengalamanmu sendiri. Kamu kelak menjadi penuntun yang meluaskan cara pandang orang lain.',
+    strength: 'Kebijaksanaan autentik yang menghargai kebebasan berpikir dan pencarian makna.',
+    shadow: 'Mudah gelisah mencari jawaban di luar diri atau sinis saat kecewa pada figur panutan.',
+    advice: 'Jawaban paling menenangkan tidak jauh di luar sana. Ia lahir dari pengalaman jujur yang kamu jalani hari ini.',
+  },
+  Capricorn: {
+    summary: 'Titik pekamu menyentuh rasa harus selalu berhasil agar diakui. Saat kamu berdamai dengan tekanan prestasi itu, kamu menjadi figur pembimbing yang bijak dan manusiawi.',
+    portrait: 'Chiron di Capricorn sering membuatmu merasa beban tanggung jawab sangat berat atau pencapaianmu belum pernah terasa cukup. Pemulihanmu dimulai saat kamu memisahkan harga dirimu dari jabatan atau angka kesuksesan.',
+    strength: 'Wibawa yang penuh empati dan kemampuan membimbing orang membangun fondasi hidup sehat.',
+    shadow: 'Workaholic atau merasa bersalah setiap kali mengambil jeda istirahat.',
+    advice: 'Keberhasilan sejati mencakup ketenangan batinmu. Hargai dirimu di luar segala gelar dan target.',
+  },
+  Aquarius: {
+    summary: 'Luka pekamu menyentuh rasa berbeda atau merasa tidak sepenuhnya cocok di kelompok umum. Keunikan itulah yang kelak membuatmu merangkul mereka yang merasa tersisih.',
+    portrait: 'Chiron di Aquarius sering membawa perasaan seperti "orang luar" sejak muda. Begitu kamu berhenti memaksakan diri menjadi sama seperti orang lain, keaslianmu justru menarik komunitas yang benar-benar sefrekuensi.',
+    strength: 'Penerimaan tulus terhadap keberagaman dan keberanian menciptakan ruang aman bagi pemikir unik.',
+    shadow: 'Menarik diri lebih dulu karena mengira orang lain tidak akan mengerti cara berpikirmu.',
+    advice: 'Keunikanmu bukan alasan untuk terpisah. Itu justru hadiah yang sedang dicari oleh lingkaran yang tepat.',
+  },
+  Pisces: {
+    summary: 'Kepekaanmu sangat halus terhadap rasa sakit dunia dan rasa kehilangan pegangan. Pemulihanmu adalah menyatukan welas asih luas dengan jangkar realitas yang tenang.',
+    portrait: 'Chiron di Pisces membuat hatimu mudah ikut terluka melihat penderitaan sekitar. Saat kamu belajar menjaga batas energi tanpa menutup hati, kelembutanmu menjadi sumber keteduhan luar biasa bagi banyak jiwa.',
+    strength: 'Welas asih murni, intuisi penyembuh, dan kreativitas yang menenangkan batin.',
+    shadow: 'Mudah merasa lelah secara batin atau tersesat dalam rasa sedih yang sulit dijelaskan.',
+    advice: 'Rawat tubuh dan rutinitas harianmu dengan penuh kasih. Itu adalah wadah aman bagi hatimu yang luas.',
+  },
+};

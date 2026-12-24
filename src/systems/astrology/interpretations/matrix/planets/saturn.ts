@@ -1,0 +1,88 @@
+import { SignReadingMap } from '../types';
+
+export const SATURN_SIGN_MATRIX: SignReadingMap = {
+  Aries: {
+    summary: 'Ujian kedewasaanmu adalah menyatukan nyali memulai dengan kesabaran. Kamu sering merasa ragu sebelum mengambil langkah pertama, tetapi ditempa menjadi pemimpin yang sangat mandiri.',
+    portrait: 'Saturn di Aries (Fall) membuatmu tidak sembarangan bertindak impulsif; kamu sering mempertanyakan apakah dirimu sudah cukup siap untuk memimpin. Namun justru lewat latihan keberanian yang terukur itu, kamu membangun otoritas pribadi yang tangguh dan tidak bergantung pada orang lain.',
+    strength: 'Keberanian yang matang dan penuh perhitungan, kemandirian sejati, serta disiplin dalam merintis sesuatu dari nol.',
+    shadow: 'Frustrasi saat merasa gerakmu terhambat, atau menahan inisiatif terlalu lama karena takut salah langkah.',
+    advice: 'Kamu tidak harus menunggu rasa takut hilang 100%. Kepercayaan dirimu justru tumbuh setiap kali kamu berani melangkah lebih dulu.',
+  },
+  Taurus: {
+    summary: 'Kamu memandang keamanan finansial dan kestabilan hidup secara sangat serius. Kamu ditempa membangun kemandirian materi dari pondasi yang benar-benar kokoh.',
+    portrait: 'Saturn di Taurus sering membawa pelajaran kesabaran soal uang, aset, dan nilai diri. Kamu tidak nyaman bergantung pada keberuntungan sesaat; bagimu ketenangan sejati datang dari hasil kerja keras nyata yang kamu kelola dengan disiplin.',
+    strength: 'Ketahanan finansial jangka panjang, kesabaran membangun kualitas tinggi, dan kesetiaan yang bisa diandalkan.',
+    shadow: 'Cemas berlebihan soal kekurangan materi, atau terlalu erat memegang kenyamanan lama karena takut kehilangan.',
+    advice: 'Percayai kapasitas dirimu membangun nilai baru. Keamanan sejati ada pada keahlianmu, bukan semata pada apa yang kamu genggam sekarang.',
+  },
+  Gemini: {
+    summary: 'Kamu sangat serius soal keakuratan kata dan pengetahuan. Kamu belajar menyaring informasi dangkal untuk membangun cara berpikir yang jernih, terstruktur, dan berwibawa.',
+    portrait: 'Saturn di Gemini membuatmu cenderung berhati-hati sebelum berbicara karena ingin setiap kalimatmu benar dan dapat dipertanggungjawabkan. Seiring waktu, ketelitian intelektual ini menjadikanmu komunikator, penulis, atau pemikir yang sangat dipercaya.',
+    strength: 'Disiplin mental, ketajaman logika, dan kredibilitas tinggi setiap kali kamu menyampaikan gagasan.',
+    shadow: 'Keraguan diri saat berbicara spontan atau kelelahan mental karena merasa harus mengetahui semua jawaban.',
+    advice: 'Izinkan dirimu bertanya dan berbicara tanpa harus terdengar seperti ensiklopedia. Kejernihan lebih penting daripada kesempurnaan.',
+  },
+  Cancer: {
+    summary: 'Kamu memikul rasa tanggung jawab emosional dan keluarga yang besar, sering merasa harus dewasa lebih cepat, sehingga belajar merasa aman secara batin menjadi perjalanan utamamu.',
+    portrait: 'Saturn di Cancer (Detriment) membuatmu sangat berhati-hati membuka sisi rentan. Di balik sikap tenang atau protektifmu, sering ada kebutuhan kuat untuk memastikan keluarga dan ruang pribadimu aman, bahkan kadang sampai kamu menomorduakan kebutuhan emosimu sendiri.',
+    strength: 'Ketangguhan batin luar biasa, kesetiaan penuh tanggung jawab pada keluarga/orang terdekat, dan kemampuan menjadi pelindung yang kokoh.',
+    shadow: 'Sulit benar-benar rileks secara emosional, menahan rasa sedih sendirian, atau merasa baru layak dicintai jika terus berkorban.',
+    advice: 'Kamu tidak harus memikul seluruh beban emosional orang di sekitarmu. Izinkan dirimu juga dirawat dan merasa aman tanpa syarat.',
+  },
+  Leo: {
+    summary: 'Kamu punya standar tinggi terhadap karya dan citra dirimu, sering kali agak kaku atau menahan diri di bawah sorotan sampai kamu yakin karyamu benar-benar bermutu.',
+    portrait: 'Saturn di Leo (Detriment) menempa kepercayaan dirimu bukan lewat pujian instan, melainkan lewat pembuktian nyata. Kamu mungkin pernah merasa canggung mengekspresikan sisi kreatif secara bebas, tetapi saat matang kamu menjadi pemimpin yang sangat berwibawa dan bertanggung jawab.',
+    strength: 'Kepemimpinan berintegritas, keseriusan mengasah kualitas karya, dan wibawa yang lahir dari prestasi nyata.',
+    shadow: 'Takut terlihat gagal di depan orang lain sehingga menahan kreativitas, atau terlalu keras menilai ekspresi dirimu sendiri.',
+    advice: 'Izinkan dirimu berkarya dan bermain tanpa selalu mengukurnya dengan standar tepuk tangan. Keautentikanmu justru paling mengesankan.',
+  },
+  Virgo: {
+    summary: 'Standar ketelitian dan etos kerjamu sangat tinggi. Kamu mampu menguasai keahlian teknis yang rumit, asal tidak membiarkan kritik batin melumpuhkanmu.',
+    portrait: 'Saturn di Virgo memberimu kesabaran membangun sistem rapi dan disiplin tinggi dalam pekerjaan maupun kesehatan. Orang mudah memercayakan tugas kritis kepadamu karena kamu memeriksa hal-hal yang sering terlewat.',
+    strength: 'Penguasaan teknis mendalam, keandalan luar biasa, dan disiplin harian yang menghasilkan karya bermutu tinggi.',
+    shadow: 'Perfeksionisme kronis, cemas pada kesalahan kecil, atau kelelahan karena sulit mendelegasikan tugas.',
+    advice: 'Akui pencapaianmu hari ini sebelum langsung mencari celah perbaikannya, disiplin yang sehat tetap memberi ruang istirahat.',
+  },
+  Libra: {
+    summary: 'Kamu memandang komitmen, keadilan, dan kemitraan secara sangat serius. Kamu tidak main-main dalam berjanji dan matang lewat dinamika relasi yang setara.',
+    portrait: 'Saturn di Libra (Exaltation) memberimu kebijaksanaan sosial dan rasa keadilan yang tajam. Kamu mungkin lebih selektif dan berhati-hati sebelum berkomitmen, tetapi begitu bersepakat, kamu membangun kemitraan yang kokoh, adil, dan tahan lama.',
+    strength: 'Integritas tinggi dalam kontrak/relasi, objektivitas matang, dan kemampuan membangun kemitraan jangka panjang yang sehat.',
+    shadow: 'Takut salah memilih pasangan/partner hingga terlalu lama menimbang, atau memikul beban terlalu berat demi menjaga keseimbangan.',
+    advice: 'Relasi yang kuat tumbuh dari batas yang jujur dan tanggung jawab berdua, bukan dari kesempurnaan satu pihak.',
+  },
+  Scorpio: {
+    summary: 'Ketahanan psikologismu luar biasa. Kamu ditempa menghadapi isu kepercayaan, kendali, dan transformasi mendalam hingga memiliki kekuatan batin yang sulit digoyahkan.',
+    portrait: 'Saturn di Scorpio membuatmu tidak mudah percaya sembarangan, tetapi sangat teguh dalam menjaga rahasia, komitmen, dan sumber daya strategis. Pengalaman berat dalam hidup tidak mematahkanmu, justru mempertajam ketenangan dan wibawamu.',
+    strength: 'Daya tahan krisis tingkat tinggi, kendali emosi yang kokoh, dan keberanian melakukan pembaruan total saat diperlukan.',
+    shadow: 'Memegang kendali terlalu erat karena takut kehilangan, atau sulit melepas luka dan kecurigaan masa lalu.',
+    advice: 'Kekuatan terbesarmu justru muncul saat kamu berani melepaskan hal yang sudah selesai dan mempercayai proses pemulihan.',
+  },
+  Sagittarius: {
+    summary: 'Kamu menguji setiap keyakinan dan visi besarmu dengan realitas. Bagimu, kebijaksanaan sejati harus terbukti lewat integritas hidup, bukan sekadar teori indah.',
+    portrait: 'Saturn di Sagittarius membuatmu serius dalam mencari makna, pendidikan, dan prinsip moral. Kamu butuh waktu untuk merumuskan filosofi hidupmu sendiri, tetapi sekali terbentuk, pandanganmu sangat matang dan layak menjadi pegangan orang lain.',
+    strength: 'Kebijaksanaan realistis, kedisiplinan dalam belajar/mengajar, dan kemampuan mewujudkan visi besar secara terstruktur.',
+    shadow: 'Kadang terlalu skeptis terhadap hal baru atau merasa kaku pada satu kebenaran hingga sulit menikmati spontanitas.',
+    advice: 'Pertahankan integritas prinsipmu sambil tetap membiarkan rasa ingin tahumu terbuka pada sudut pandang baru.',
+  },
+  Capricorn: {
+    summary: 'Kamu memiliki tulang punggung mental yang sangat kuat. Tanggung jawab besar, struktur jangka panjang, dan pencapaian puncak adalah medan alami tempat kamu bertumbuh.',
+    portrait: 'Saturn di Capricorn (Domicile) memberi kamu naluri arsitek kehidupan: sabar, realistis, dan sangat tahan terhadap tekanan waktu. Meski perjalanan awal terasa penuh tuntutan, otoritas dan keberhasilanmu cenderung menguat pesat seiring kematangan usia.',
+    strength: 'Disiplin baja, kepemimpinan strategis, dan kemampuan membangun warisan karier atau karya yang tahan puluhan tahun.',
+    shadow: 'Cenderung terlalu keras pada diri sendiri, sulit merasa "cukup", atau mengabaikan kebutuhan hangat pribadi demi target.',
+    advice: 'Keseimbangan antara ambisi dan ketenangan hati bukan penghambat sukses, justru bahan bakar agar pencapaianmu benar-benar bermakna.',
+  },
+  Aquarius: {
+    summary: 'Kamu memadukan pemikiran visioner dengan disiplin sistem. Kamu tidak sekadar bermimpi soal masa depan, tapi serius membangun struktur agar gagasan besar benar-benar berjalan.',
+    portrait: 'Saturn di Aquarius (Domicile) membuatmu selektif dalam memilih komunitas dan sangat menjunjung integritas prinsip. Kamu bertanggung jawab secara sosial, berpikir objektif, dan mampu menciptakan inovasi yang bertahan lama.',
+    strength: 'Arsitektur pemikiran sistematis, kesetiaan pada prinsip etis, dan kemampuan mewujudkan ide progresif menjadi kenyataan.',
+    shadow: 'Bisa terlalu keras kepala mempertahankan kerangka pikir sendiri atau merasa terasing dari orang yang berbeda cara pandang.',
+    advice: 'Bangun jembatan dialog dengan orang-orang di luar lingkaranmu agar sistem brilian yang kamu rancang berdampak lebih luas.',
+  },
+  Pisces: {
+    summary: 'Pelajaran utamamu adalah memberi bentuk nyata pada imajinasi dan batas sehat pada empati. Kamu ditempa menyatukan kedalaman batin dengan keteguhan di dunia nyata.',
+    portrait: 'Saturn di Pisces membuatmu peka terhadap kecemasan tak kasatmata sekaligus terdorong mencari makna spiritual yang autentik. Ketika kamu membangun disiplin harian yang lembut, kepekaan dan kreativitasmu berubah menjadi karya yang sangat menyentuh.',
+    strength: 'Empati yang dewasa dan bijaksana, disiplin dalam karya kreatif/batin, serta ketenangan menghadapi ketidakpastian.',
+    shadow: 'Mudah merasa kewalahan oleh rasa bersalah yang kabur atau keraguan diri tanpa alasan konkret.',
+    advice: 'Ubah rasa cemas samar menjadi satu langkah kecil yang konkret hari ini. Struktur sederhana adalah sahabat terbaik intuisimu.',
+  },
+};

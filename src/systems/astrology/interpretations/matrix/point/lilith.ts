@@ -1,0 +1,88 @@
+import { SignReadingMap } from '../types';
+
+export const LILITH_SIGN_MATRIX: SignReadingMap = {
+  Aries: {
+    summary: 'Sisi autentikmu menolak tunduk atau menunggu izin. Kamu punya kekuatan mandiri yang tajam dan jujur saat membela batas dirimu.',
+    portrait: 'Lilith di Aries menyalakan keberanian mentah untuk menjadi diri sendiri tanpa kompromi palsu. Kamu langsung bereaksi kuat bila seseorang mencoba mengatur hidupmu atau mengecilkan otonomimu.',
+    strength: 'Kemandirian tak tergoyahkan dan keberanian mengatakan kebenaran tanpa takut.',
+    shadow: 'Mudah tersulut defensif jika merasa kebebasanmu disentuh sedikit saja.',
+    advice: 'Gunakan ketegasan autentikmu untuk melindungi ruangmu dengan tenang tanpa perlu membakar jembatan.',
+  },
+  Taurus: {
+    summary: 'Kamu menuntut rasa nyaman, kebebasan menikmati hidup, dan kedaulatan atas tubuh serta sumber dayamu tanpa rasa bersalah.',
+    portrait: 'Lilith di Taurus menolak standar hidup serba terburu-buru atau menyangkal kenikmatan sehat. Kamu memiliki daya tarik sensual yang membumi dan tekad kuat untuk tidak bergantung secara materi pada siapa pun.',
+    strength: 'Kemandirian materi yang kokoh dan penerimaan diri yang membumi.',
+    shadow: 'Bisa sangat keras kepala mempertahankan apa yang kamu mau meski situasi butuh keluwesan.',
+    advice: 'Nikmati keindahan hidup dengan sadar sambil tetap menjaga hati terbuka pada pertumbuhan.',
+  },
+  Gemini: {
+    summary: 'Pikiran dan suaramu menolak dibungkam. Kamu berani menanyakan hal tabu dan menyuarakan sisi cerita yang sering disembunyikan orang.',
+    portrait: 'Lilith di Gemini memberi ketajaman verbal dan rasa ingin tahu yang bebas dari sensor kaku. Kamu sangat tidak nyaman bila harus berpura-pura sepakat pada hal yang menurut logikamu tidak masuk akal.',
+    strength: 'Kejujuran intelektual yang tajam dan kecerdasan membongkar ilusi lewat kata-kata.',
+    shadow: 'Ucapan bisa sangat menyengat saat kesal, atau pikiran gelisah menyimpan pertanyaan tajam.',
+    advice: 'Pakai ketajaman katamu untuk membuka pencerahan dengan empati, bukan sekadar memojokkan.',
+  },
+  Cancer: {
+    summary: 'Kamu menolak peran merawat yang menuntutmu mengorbankan diri sendiri. Bagimu, batas emosional yang jujur adalah kunci cinta yang sehat.',
+    portrait: 'Lilith di Cancer membangkitkan naluri protektif yang sangat kuat sekaligus kesadaran tajam terhadap manipulasi emosional. Kamu tidak mau lagi pura-pura baik-baik saja demi menjaga citra keluarga atau lingkungan.',
+    strength: 'Intuisi batin yang sangat jujur dan keberanian membangun batas emosional sehat.',
+    shadow: 'Tarik-menarik antara ingin kedekatan mendalam dan takut dikekang oleh tuntutan batin.',
+    advice: 'Rawat kebutuhan hatimu dengan kejujuran penuh. Memasang batas bukan berarti berhenti mencintai.',
+  },
+  Leo: {
+    summary: 'Kamu menolak mengecilkan cahayamu demi membuat orang lain nyaman. Kreativitas dan kebanggaan autentikmu menuntut ruang ekspresi yang jujur.',
+    portrait: 'Lilith di Leo memberi daya tarik magnetis dan keberanian tampil apa adanya tanpa mengikuti standar kepantasan yang kaku. Kamu cepat merasakan mana pujian tulus dan mana sikap yang mencoba meredupkanmu.',
+    strength: 'Karisma bebas dan keberanian mencipta dari kejujuran hati.',
+    shadow: 'Mudah tersinggung bila merasa diremehkan atau menahan diri karena takut dianggap terlalu menonjol.',
+    advice: 'Tampil utuh dengan ketulusanmu sendiri. Cahaya autentik selalu mengundang rasa hormat sejati.',
+  },
+  Virgo: {
+    summary: 'Kamu menolak dicap lewat standar perfeksionisme luar. Kamu memiliki cara sendiri yang tajam dan jujur dalam memaknai kerapian, kerja, dan kesehatan.',
+    portrait: 'Lilith di Virgo peka melihat kemunafikan di balik aturan yang kaku. Kamu sangat kompeten, namun enggan dijadikan alat kerja tanpa penghargaan yang setara.',
+    strength: 'Ketajaman analisis yang jujur dan keberanian menghargai nilai kerja serta tubuh sendiri.',
+    shadow: 'Terkadang terjebak antara kritik diri yang sangat keras dan dorongan melepas semua aturan sekaligus.',
+    advice: 'Buat standar sehat versi dirimu sendiri yang menghormati batas fisik dan mentalmu.',
+  },
+  Libra: {
+    summary: 'Kamu menolak harmoni palsu dalam relasi. Bagimu, kemitraan sejati harus jujur, setara, dan tidak memaksa salah satu pihak kehilangan suaranya.',
+    portrait: 'Lilith di Libra membongkar dinamika pura-pura sopan yang menindas salah satu sisi. Kamu memiliki daya tarik elegan namun tegas menolak relasi yang timpang atau manipulatif.',
+    strength: 'Keberanian memperjuangkan keadilan relasional dan pesona autentik tanpa kepalsuan.',
+    shadow: 'Dilema antara keinginan disukai dan dorongan tegas membongkar ketidakadilan.',
+    advice: 'Kejujuran yang lugas justru menyaring relasi menuju kemitraan yang benar-benar setara.',
+  },
+  Scorpio: {
+    summary: 'Kekuatan batinmu sangat dalam, intens, dan tidak takut menyentuh kebenaran gelap yang dihindari kebanyakan orang.',
+    portrait: 'Lilith di Scorpio membawa daya magnetis dan kejujuran emosional tanpa topeng. Kamu cepat mencium motif tersembunyi dan menolak hubungan atau kehidupan yang sekadar dangkal.',
+    strength: 'Ketangguhan psikologis mentah dan ketajaman membaca kebenaran terdalam.',
+    shadow: 'Cenderung menguji kesetiaan secara ekstrem atau sulit melepas rasa curiga.',
+    advice: 'Arahkan kekuatan intensmu untuk pemulihan dan kejujuran diri, bukan permainan kendali.',
+  },
+  Sagittarius: {
+    summary: 'Jiwamu menolak dogma sempit dan kebenaran yang dipaksakan. Kamu menuntut kebebasan penuh untuk mencari makna hidup dengan caramu sendiri.',
+    portrait: 'Lilith di Sagittarius memberimu keberanian mempertanyakan aturan tradisi yang tidak masuk akal. Kamu berbicara jujur apa adanya dan paling hidup saat pikiran serta langkahmu merdeka.',
+    strength: 'Kejujuran filosofis yang membebaskan dan keberanian menempuh jalan autentik.',
+    shadow: 'Bisa terlalu sinis pada otoritas atau enggan terikat komitmen karena takut dikekang.',
+    advice: 'Jadikan kebebasanmu kompas untuk hidup jujur dan bermakna, bukan sekadar lari dari ikatan.',
+  },
+  Capricorn: {
+    summary: 'Kamu menolak tunduk pada otoritas yang tidak berintegritas. Kamu terdorong membangun wibawa, karier, dan aturan suksesmu sendiri.',
+    portrait: 'Lilith di Capricorn memberi ambisi mandiri yang sangat kuat. Kamu tidak suka diremehkan dalam bidang profesional dan lebih memilih membangun pencapaian sendiri daripada bergantung pada restu hierarki lama.',
+    strength: 'Kemandirian karier yang tangguh dan keberanian memegang otoritas pribadi.',
+    shadow: 'Terkadang terlalu keras menahan sisi lembut demi membuktikan diri tidak tergoyahkan.',
+    advice: 'Bangun puncakmu dengan caramu sendiri tanpa harus mengorbankan ketenangan batinmu.',
+  },
+  Aquarius: {
+    summary: 'Keunikanmu tidak bisa ditawar. Kamu menolak diseragamkan dan membawa keberanian berpikir jauh melampaui batas norma sosial.',
+    portrait: 'Lilith di Aquarius memberi kamu kesetiaan besar pada kebebasan individu dan kebenaran objektif. Kamu sering menjadi suara jujur yang menyuarakan hal yang orang lain takut katakan.',
+    strength: 'Orisinalitas murni dan keberanian berdiri tegak meski berbeda dari mayoritas.',
+    shadow: 'Bisa menjaga jarak terlalu dingin atau menolak keterlibatan sosial demi merasa bebas.',
+    advice: 'Keaslianmu adalah kekuatan untuk menginspirasi perubahan. Tetaplah terhubung dengan orang yang tulus menghargaimu.',
+  },
+  Pisces: {
+    summary: 'Imajinasi, spiritualitas, dan kepekaan batinmu menolak dikurung logika sempit. Kamu memiliki daya intuisi liar yang sangat jujur dan kreatif.',
+    portrait: 'Lilith di Pisces membuatmu peka merasakan hal-hal tak terucap sekaligus menolak rasa bersalah karena menjadi pribadi yang lembut atau imajinatif. Kamu butuh ruang kreatif bebas untuk bernapas.',
+    strength: 'Intuisi mendalam dan kreativitas autentik yang menyentuh sisi terdalam jiwa.',
+    shadow: 'Mudah merasa tidak dipahami dunia praktis atau menarik diri ke dunia batin saat kecewa.',
+    advice: 'Hormati intuisimu sebagai kekuatan nyata sambil tetap menjaga batas sehat di kehidupan sehari-hari.',
+  },
+};

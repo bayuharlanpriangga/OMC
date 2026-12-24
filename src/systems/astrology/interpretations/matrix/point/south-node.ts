@@ -1,0 +1,88 @@
+import { SignReadingMap } from '../types';
+
+export const SOUTH_NODE_SIGN_MATRIX: SignReadingMap = {
+  Aries: {
+    summary: 'Zona nyaman lamamu adalah kemandirian serba cepat dan mengandalkan diri sendiri. Bakat luar biasa, asal tidak membuatmu menutup diri dari kerja sama.',
+    portrait: 'South Node di Aries membuatmu otomatis bergerak sendiri saat tertekan. Keberanian dan ketegasan adalah modal bawaanmu, namun kini kamu diajak memadukannya dengan seni mendengar dan berbagi peran.',
+    strength: 'Keberanian spontan dan inisiatif pribadi yang sudah terasah alami.',
+    shadow: 'Terlalu cepat bertindak sepihak atau merasa hanya caramu sendiri yang paling efisien.',
+    advice: 'Gunakan keberanian bawaanmu untuk melindungi kepentingan bersama, bukan berjalan sendirian terus-menerus.',
+  },
+  Taurus: {
+    summary: 'Bakat bawaanmu adalah ketenangan, kesabaran, dan membangun kestabilan nyata. Tantangannya adalah tidak terjebak terlalu nyaman hingga menolak perubahan penting.',
+    portrait: 'South Node di Taurus memberi kamu pijakan kuat dan naluri menjaga kenyamanan. Namun saat situasi menuntut transformasi mendalam, kamu perlu berani melepaskan hal lama yang sudah selesai.',
+    strength: 'Ketekunan stabil dan kemampuan menjaga kualitas nyata.',
+    shadow: 'Keras kepala mempertahankan rutinitas lama meski tidak lagi membuatmu bertumbuh.',
+    advice: 'Jadikan kestabilanmu sebagai landasan untuk berani melompat ke babak pembaruan yang lebih dalam.',
+  },
+  Gemini: {
+    summary: 'Kamu sudah sangat lincah mengumpulkan informasi, berbicara, dan melihat banyak opsi. Kini saatnya menyaring keramaian itu menjadi satu arah hidup yang bermakna.',
+    portrait: 'South Node di Gemini membuat otakmu refleks mencari data dan opini sebanyak mungkin saat bingung. Kecerdasan komunikasimu adalah aset hebat, asal kamu berani mengambil sikap atas keyakinan besarmu sendiri.',
+    strength: 'Kelincahan berpikir dan kemampuan beradaptasi dalam berbagai percakapan.',
+    shadow: 'Terjebak keraguan karena terlalu banyak opsi tanpa memilih satu visi utama.',
+    advice: 'Gunakan keluwesan katamu untuk menyuarakan kebenaran besar yang benar-benar kamu yakini.',
+  },
+  Cancer: {
+    summary: 'Naluri merawat, peka emosi, dan menjaga kenyamanan keluarga adalah bakat alamimu. Kini kamu diajak tidak bersembunyi di zona nyaman, melainkan melangkah keluar membangun karya nyata.',
+    portrait: 'South Node di Cancer membuatmu cepat mencari rasa aman emosional saat menghadapi tuntutan dunia luar. Kepekaanmu adalah kekuatan indah bila dipakai untuk memimpin dengan empati di dunia publik.',
+    strength: 'Kedalaman empati dan naluri membangun ikatan hangat.',
+    shadow: 'Mudah mengalah pada rasa nyaman privat atau menghindari tanggung jawab besar karena takut terluka.',
+    advice: 'Bawa kehangatan hatimu ke panggung karier dan tujuan dewasa. Kamu mampu memimpin tanpa kehilangan kelembutan.',
+  },
+  Leo: {
+    summary: 'Kamu punya naluri alami untuk berkarya, tampil percaya diri, dan memimpin. Pelajarannya adalah tidak terjebak mencari validasi pribadi melainkan berkarya demi dampak bersama.',
+    portrait: 'South Node di Leo memberimu pesona kreatif bawaan. Saat tekanan muncul, refleks lamamu mungkin ingin memegang kendali penuh atau merasa kurang dihargai; ketenanganmu justru tumbuh lewat kolaborasi setara.',
+    strength: 'Karisma kreatif dan keberanian berekspresi yang sudah melekat.',
+    shadow: 'Sensitif pada pujian/status atau terlalu membawa urusan tim secara personal.',
+    advice: 'Bagikan panggung dengan komunitas. Sinarmu makin kuat saat membesarkan banyak orang sekaligus.',
+  },
+  Virgo: {
+    summary: 'Ketelitian, kemampuan menganalisis, dan keandalan kerja adalah bakat alamimu. Tantangannya adalah berhenti mengkritik diri sendiri berlebihan dan belajar mempercayai alur hidup.',
+    portrait: 'South Node di Virgo membuatmu refleks mencari apa yang salah dan harus diperbaiki setiap kali cemas. Keahlian teknismu sangat berharga, tetapi kedamaianmu datang saat kamu tahu kapan harus berhenti mengontrol.',
+    strength: 'Disiplin praktis dan ketajaman detail yang sangat dapat diandalkan.',
+    shadow: 'Overthinking, perfeksionisme, dan sulit benar-benar rileks.',
+    advice: 'Gunakan ketelitianmu untuk melayani dengan hati ringan, bukan untuk menghakimi kekurangan kecil.',
+  },
+  Libra: {
+    summary: 'Diplomasi, keanggunan sosial, dan kemampuan memahami orang lain sudah sangat alami bagimu. Tantangannya adalah tidak mengorbankan pendirian sendiri demi menyenangkan sekitar.',
+    portrait: 'South Node di Libra membuatmu refleks mencari kompromi dan menunggu persetujuan orang sebelum bertindak. Kelembutan sosialmu hebat, namun kini kamu perlu berani berdiri tegas bagi kebutuhanmu sendiri.',
+    strength: 'Kecerdasan sosial dan kemampuan menciptakan suasana ramah.',
+    shadow: 'Ragu-ragu mengambil sikap mandiri karena takut memicu ketidaknyamanan.',
+    advice: 'Bawa kesantunanmu sambil tetap berani berkata tegas tentang apa yang benar-benar kamu inginkan.',
+  },
+  Scorpio: {
+    summary: 'Kamu sudah terbiasa menghadapi intensitas, bertahan dalam krisis, dan membaca situasi secara strategis. Kini kamu diajak belajar menikmati hidup yang lebih tenang dan sederhana.',
+    portrait: 'South Node di Scorpio membuat naluri bertahan hidupmu sangat tajam, kadang bahkan saat situasi sebenarnya sudah aman. Ketangguhan batinmu luar biasa, tetapi kamu berhak merasakan damai tanpa drama terus-menerus.',
+    strength: 'Daya tahan psikologis tinggi dan ketajaman membaca kebenaran.',
+    shadow: 'Waspada berlebihan, sulit percaya, atau tanpa sadar menciptakan ketegangan.',
+    advice: 'Latih menikmati kesederhanaan dan ketenangan, aman tidak berarti lengah.',
+  },
+  Sagittarius: {
+    summary: 'Kamu secara alami melihat gambaran besar, mencintai kebebasan, dan yakin pada prinsipmu. Kini kamu diajak melengkapinya dengan mendengar detail dan sudut pandang orang sekitar.',
+    portrait: 'South Node di Sagittarius memberimu wawasan luas dan jiwa merdeka. Namun saat terlalu yakin pada pandangan sendiri, kamu bisa melewatkan fakta praktis yang penting dalam keseharian.',
+    strength: 'Visi luas dan kepercayaan diri filosofis yang kuat.',
+    shadow: 'Kurang telaten pada detail kecil atau terlalu cepat merasa sudah memahami keseluruhan cerita.',
+    advice: 'Padukan wawasan besarmu dengan rasa ingin tahu mendengar perspektif baru di dekatmu.',
+  },
+  Capricorn: {
+    summary: 'Disiplin, rasa tanggung jawab, dan ketahanan menghadapi beban sudah mendarah daging dalam dirimu. Kini kamu diajak memberi ruang juga bagi hati, istirahat, dan kehangatan dekat.',
+    portrait: 'South Node di Capricorn membuatmu refleks langsung bekerja keras dan menahan emosi setiap kali ada masalah. Etos kerjamu mengagumkan, tetapi hidupmu jauh lebih utuh saat kamu juga merawat batin dan rumahmu.',
+    strength: 'Ketangguhan struktural dan kemampuan memikul tanggung jawab berat.',
+    shadow: 'Terlalu keras pada diri sendiri dan menyembunyikan kebutuhan emosional.',
+    advice: 'Gunakan kekuatan dewasamu untuk melindungi ruang hangat dan istirahat bagi dirimu sendiri.',
+  },
+  Aquarius: {
+    summary: 'Kemandirian berpikir dan objektivitas yang tenang adalah zona nyamanmu. Pelajarannya adalah tidak selalu menjaga jarak emosional, melainkan berani hadir hangat dari hati.',
+    portrait: 'South Node di Aquarius membuatmu cepat menganalisis situasi dari jarak jauh agar aman. Kejernihan pikirmu hebat, namun kebahagiaanmu mekar saat kamu berani terlibat secara personal dan kreatif.',
+    strength: 'Objektivitas jernih dan kemandirian intelektual.',
+    shadow: 'Menarik diri ke dalam logika dingin saat situasi menuntut kehangatan hati.',
+    advice: 'Gunakan keunikanmu untuk berkarya dengan penuh gairah dan menunjukkan kasih secara nyata.',
+  },
+  Pisces: {
+    summary: 'Empati, imajinasi, dan kelenturan batin adalah anugerah bawaanmu. Kini kamu diajak membumikannya lewat rutinitas sehat, batas jelas, dan aksi nyata sehari-hari.',
+    portrait: 'South Node di Pisces membuatmu mudah hanyut dalam rasa atau menghindar saat realitas terasa berat. Kepekaan jiwamu sangat indah bila ditopang kebiasaan praktis yang rapi.',
+    strength: 'Kepekaan intuitif dan kelapangan hati yang tulus.',
+    shadow: 'Mudah bingung menentukan langkah praktis atau menyerap kelelahan sekitar.',
+    advice: 'Terjemahkan empati dan inspirasimu menjadi satu kontribusi konkret yang tertata hari ini.',
+  },
+};

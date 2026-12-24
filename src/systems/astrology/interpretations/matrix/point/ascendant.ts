@@ -1,0 +1,88 @@
+import { SignReadingMap } from '../types';
+
+export const ASCENDANT_SIGN_MATRIX: SignReadingMap = {
+  Aries: {
+    summary: 'Orang pertama kali menangkap aura tegas, sigap, dan penuh energi darimu. Kamu tampak seperti seseorang yang siap melangkah tanpa banyak ragu.',
+    portrait: 'Dengan Aries Rising, bahasa tubuh dan pembawaanmu cenderung langsung, cepat, dan apa adanya. Saat memasuki lingkungan asing, insting pertamamu adalah mengambil inisiatif daripada menunggu orang lain membuka jalan.',
+    strength: 'Kesan percaya diri yang segar, keberanian alami, dan daya tarik orang yang mandiri.',
+    shadow: 'Kadang terkesan terlalu terburu-buru atau defensif sebelum benar-benar mendengar keseluruhan konteks.',
+    advice: 'Padukan kecepatan langkahmu dengan sedikit kesabaran mendengar agar kehadiranmu terasa kuat sekaligus merangkul.',
+  },
+  Taurus: {
+    summary: 'Kehadiranmu langsung memancarkan ketenangan, kesabaran, dan kesan dapat diandalkan. Orang merasa nyaman dan tidak tergesa-gesa saat bersamamu.',
+    portrait: 'Taurus Rising membuatmu menyapa hidup dengan ritme stabil dan selera estetika yang natural. Kamu tidak mudah panik di situasi baru; kamu lebih suka mengamati dengan tenang, memastikan pijakanmu aman, lalu melangkah pasti.',
+    strength: 'Aura menenangkan, konsistensi pembawaan, dan daya tarik hangat yang elegan tanpa dibuat-buat.',
+    shadow: 'Bisa terlihat terlalu lambat membuka diri atau enggan keluar dari kebiasaan yang sudah terasa aman.',
+    advice: 'Tetap jaga ketenanganmu yang menjadi ciri khas, sambil sesekali menyambut kejutan baru dengan lebih ringan.',
+  },
+  Gemini: {
+    summary: 'Kamu langsung terkesan ramah, cerdas, ekspresif, dan mudah nyambung diajak mengobrol tentang berbagai topik sejak pertemuan pertama.',
+    portrait: 'Gemini Rising membuat matamu cepat menangkap detail sekitar dan cara bicaramu hidup. Di lingkungan baru, kamu beradaptasi lewat rasa ingin tahu, humor ringan, dan kemampuan membaca suasana dengan tangkas.',
+    strength: 'Mudah mencairkan suasana, awet muda dalam pembawaan, dan cepat terhubung dengan beragam karakter orang.',
+    shadow: 'Terkadang terkesan mudah terdistraksi atau terlalu cepat berpindah topik sebelum kedalaman terbangun.',
+    advice: 'Hadir penuh saat lawan bicara sedang berbagi cerita penting. Fokusmu membuat karisma komunikasimu jauh lebih berkesan.',
+  },
+  Cancer: {
+    summary: 'Kesan pertamamu hangat, lembut, dan peka, namun kamu juga punya insting pelindung yang hati-hati sebelum benar-benar membuka ruang pribadimu.',
+    portrait: 'Dengan Cancer Rising, orang sering merasa kamu mudah didekati dan mau mendengarkan tanpa menghakimi. Di balik kehangatan itu, kamu selalu membaca suhu ruangan terlebih dahulu untuk memastikan lingkungan tersebut aman bagi hatimu.',
+    strength: 'Aura empatik yang meneduhkan, ketajaman membaca karakter orang sejak awal, dan kehangatan yang tulus.',
+    shadow: 'Mudah terlihat defensif atau menarik diri secara tiba-tiba jika merasa suasana sekitar tidak ramah.',
+    advice: 'Kamu tetap bisa menjaga batas pribadimu dengan tenang tanpa harus langsung menutup pintu saat pertama merasa tidak cocok.',
+  },
+  Leo: {
+    summary: 'Kamu memiliki kehadiran yang langsung mencuri perhatian, hangat, ekspresif, percaya diri, dan membawa aura yang menghidupkan ruangan.',
+    portrait: 'Leo Rising membuatmu berjalan dengan pembawaan tegak dan gaya personal yang khas. Tanpa perlu memaksakan diri, orang sering menganggapmu figur yang kuat, murah hati, dan mampu memimpin saat situasi butuh arah.',
+    strength: 'Karisma alami, keramahan yang tulus, dan kemampuan membuat orang lain merasa dihargai.',
+    shadow: 'Kadang merasa terbebani untuk selalu tampil prima atau terlalu memikirkan bagaimana orang menilai penampilanmu.',
+    advice: 'Ketulusan dan rasa santaimu justru jauh lebih memikat daripada usaha keras menjaga citra sempurna.',
+  },
+  Virgo: {
+    summary: 'Orang menangkap kesan rapi, teliti, sopan, dan kompeten darimu. Kamu tampak seperti seseorang yang peka mengamati hal-hal yang terlewat orang lain.',
+    portrait: 'Virgo Rising membuatmu menyapa situasi baru dengan pengamatan cermat dan sikap siap membantu. Kamu tidak suka tampil berlebihan; kekuatan pembawaanmu ada pada kesederhanaan yang terukur dan kesigapan menyelesaikan persoalan.',
+    strength: 'Kesan profesional, perhatian tulus pada detail, dan pembawaan yang dapat dipercaya sejak awal.',
+    shadow: 'Cenderung terlihat terlalu tegang atau rendah diri berlebihan karena sibuk mengoreksi kekurangan sendiri.',
+    advice: 'Kendurkan bahumu saat bertemu orang baru. Kamu sudah tampak jauh lebih siap dan meyakinkan daripada yang kamu kira.',
+  },
+  Libra: {
+    summary: 'Kesan pertamamu menawan, santun, dan menyejukkan. Kamu secara alami pandai membuat orang lain merasa diterima dan nyaman berbicara.',
+    portrait: 'Libra Rising memberimu kepekaan estetika dalam penampilan dan kehalusan dalam cara bersikap. Di lingkungan asing, kamu cepat membaca dinamika sosial dan berperan seperti jembatan yang meredakan kecanggungan.',
+    strength: 'Pesona sosial alami, tutur kata yang terukur, dan kemampuan membangun kesan profesional sekaligus hangat.',
+    shadow: 'Sering terlalu sibuk menjaga kenyamanan orang lain sampai menyembunyikan pendapatmu sendiri di awal perkenalan.',
+    advice: 'Menampilkan karakter dan pendirian aslimu sejak awal tidak mengurangi pesonamu, justru menarik orang yang benar-benar cocok.',
+  },
+  Scorpio: {
+    summary: 'Pembawaanmu tenang namun sangat magnetis. Orang langsung merasakan fokus tajam dan kedalaman yang membuatmu tidak mudah ditebak begitu saja.',
+    portrait: 'Dengan Scorpio Rising, kamu cenderung mengamati lebih dulu daripada langsung bercerita panjang lebar. Tatapan dan ketenanganmu memberi kesan bahwa kamu punya kekuatan batin besar dan tidak mudah goyah oleh basa-basi.',
+    strength: 'Wibawa alami, daya tarik misterius yang kuat, dan kemampuan membaca situasi di balik layar dengan cepat.',
+    shadow: 'Sebagian orang bisa merasa segan atau mengira kamu terlalu tertutup sebelum sempat mengenal sisi hangatmu.',
+    advice: 'Tunjukkan sedikit senyum atau keterbukaan kecil di awal untuk membantu orang yang tepat merasa aman mendekat.',
+  },
+  Sagittarius: {
+    summary: 'Kamu hadir dengan aura terbuka, optimis, dan penuh semangat. Orang mudah merasa terinspirasi dan lega berada di dekat energimu.',
+    portrait: 'Sagittarius Rising membuat pembawaanmu terasa lepas, jujur, dan antusias terhadap hal baru. Kamu menyapa dunia seperti ruang petualangan luas, sehingga orang melihatmu sebagai pribadi berwawasan dan menyegarkan.',
+    strength: 'Kehangatan yang tulus, selera humor terbuka, dan aura kebebasan yang membuat suasana cepat cair.',
+    shadow: 'Kadang terkesan terlalu spontan dalam ucapan atau terlihat kurang sabar pada aturan formal yang kaku.',
+    advice: 'Gunakan ketulusanmu sebagai jembatan, sambil tetap menimbang timing agar kejujuranmu selalu diterima dengan hangat.',
+  },
+  Capricorn: {
+    summary: 'Kesan pertamamu dewasa, tenang, dan berwibawa. Orang cenderung langsung memercayakan tanggung jawab kepadamu karena kamu tampak sangat mampu.',
+    portrait: 'Capricorn Rising membuatmu melangkah ke situasi baru dengan perhitungan matang dan kendali diri tinggi. Kamu mungkin terkesan serius di awal, namun seiring waktu orang akan menemukan sisi humor kering dan kesetiaanmu yang sangat kuat.',
+    strength: 'Aura kredibel, ketenangan menghadapi masalah, dan pembawaan yang makin matang seiring bertambahnya usia.',
+    shadow: 'Terkadang terasa terlalu kaku atau memikul ekspektasi berat seolah tidak boleh menunjukkan sisi santai.',
+    advice: 'Tidak apa-apa melembutkan ekspresi dan menunjukkan sisi hangatmu lebih awal. Wibawamu tetap terjaga meski kamu santai.',
+  },
+  Aquarius: {
+    summary: 'Kamu langsung terasa unik, berpikiran terbuka, dan punya gaya sendiri yang tidak mudah dimasukkan ke dalam kotak stereotip.',
+    portrait: 'Aquarius Rising memberimu pembawaan yang ramah pada siapa saja namun tetap menjaga ruang otonomi yang jelas. Kamu mengamati lingkungan dengan rasa ingin tahu objektif dan sering mencetuskan sudut pandang yang menyegarkan.',
+    strength: 'Kesan orisinal, keterbukaan terhadap keberagaman, dan pembawaan cerdas yang mudah berbaur lintas kalangan.',
+    shadow: 'Kadang terlihat terlalu menjaga jarak atau sulit dibaca secara emosional oleh orang yang baru mengenalmu.',
+    advice: 'Biarkan rasa ingin tahumu juga menyentuh sisi personal lawan bicara. Kehangatan kecil membuka koneksi yang jauh lebih dalam.',
+  },
+  Pisces: {
+    summary: 'Kehadiranmu lembut, ramah, dan penuh daya imajinasi. Orang sering merasa tenang dan bebas menjadi diri sendiri saat berada di dekatmu.',
+    portrait: 'Pisces Rising membuat pembawaanmu lentur mengikuti suasana sekitar. Kamu menangkap nuansa ruangan lewat intuisi sebelum kata-kata terucap, dan memancarkan kesan artistik serta welas asih yang mudah membuat orang curhat kepadamu.',
+    strength: 'Aura menenangkan, kreativitas ekspresif, dan kepekaan tinggi yang membuat orang merasa benar-benar dimengerti.',
+    shadow: 'Batas dirimu di lingkungan baru mudah kabur sehingga kamu cepat lelah jika berada di tempat yang terlalu bising atau penuh tekanan.',
+    advice: 'Bangun kebiasaan membumi sebelum memasuki ruang ramai agar kamu tetap memegang kendali atas energimu sendiri.',
+  },
+};

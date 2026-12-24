@@ -1,0 +1,88 @@
+import { SignReadingMap } from '../types';
+
+export const VENUS_SIGN_MATRIX: SignReadingMap = {
+  Aries: {
+    summary: 'Dalam cinta, kamu menyukai kejujuran langsung, percikan antusiasme, dan pasangan yang berani menjadi dirinya sendiri tanpa kode berbelit.',
+    portrait: 'Venus di Aries (Detriment) membuatmu mencintai dengan semangat tinggi dan tidak suka permainan tarik-ulur yang lambat. Kamu tertarik pada energi segar, keberanian, dan hubungan yang tetap memberi ruang kemandirian bagi masing-masing pihak.',
+    strength: 'Ketulusan dalam menyatakan perasaan, gairah yang menghidupkan relasi, dan keberanian memperjuangkan orang yang kamu pilih.',
+    shadow: 'Cepat berapi-api di awal tetapi mudah bosan jika hubungan terasa terlalu datar atau kehilangan tantangan sehat.',
+    advice: 'Rawat kesabaran dan kelembutan di fase tenang hubungan. Cinta yang dalam tumbuh melampaui sensasi awal.',
+  },
+  Taurus: {
+    summary: 'Kamu mencintai secara hangat, setia, dan nyata. Kasih sayang bagimu paling terasa lewat kehadiran fisik, kenyamanan, dan konsistensi jangka panjang.',
+    portrait: 'Venus di Taurus (Domicile) memberimu selera estetika yang halus dan kesetiaan yang dalam. Kamu tidak mudah jatuh hati secara gegabah, tetapi sekali kamu memilih seseorang, kamu membangun rasa aman dan kenyamanan yang sangat tulus.',
+    strength: 'Kesetiaan kokoh, kelembutan sensual, dan kemampuan menghargai keindahan serta kestabilan materi.',
+    shadow: 'Bisa terlalu posesif saat merasa tidak aman, atau enggan melepas relasi/kebiasaan lama yang sebenarnya sudah tidak sehat.',
+    advice: 'Berikan rasa aman tanpa mengekang. Kepercayaan yang lapang membuat ikatanmu jauh lebih awet.',
+  },
+  Gemini: {
+    summary: 'Hatimu terpikat pertama kali lewat pikiran. Obrolan cerdas, humor yang nyambung, dan rasa ingin tahu bersama adalah bahasa cintamu yang paling kuat.',
+    portrait: 'Dengan Venus di Gemini, kamu jatuh cinta pada orang yang bisa menjadi sahabat berdiskusi sekaligus teman bertualang ide. Kamu menunjukkan perhatian lewat kata-kata, pesan hangat, dan keragaman pengalaman bersama.',
+    strength: 'Komunikasi romantis yang menyenangkan, keterbukaan pikiran, dan kemampuan menjaga relasi tetap segar.',
+    shadow: 'Mudah merasa gelisah saat hubungan masuk ke rutinitas kaku, atau ragu menentukan komitmen saat pilihan terasa terlalu banyak.',
+    advice: 'Jangan hanya berhenti di obrolan seru. Izinkan dirimu hadir juga saat hubungan membutuhkan kedalaman emosional yang tenang.',
+  },
+  Cancer: {
+    summary: 'Kamu mencintai dengan penuh pengabdian dan naluri melindungi, bagi hatimu, cinta sejati berarti menciptakan ruang pulang yang aman dan hangat.',
+    portrait: 'Venus di Cancer membuatmu sangat peka terhadap kebutuhan kecil orang yang kamu sayangi. Kamu cenderung selektif membuka hati di awal, tetapi saat sudah percaya, kamu mencintai dengan kesetiaan, perhatian, dan kehangatan seperti keluarga.',
+    strength: 'Kasih sayang yang merawat, ketulusan emosional, dan ingatan tajam terhadap hal-hal kecil yang membahagiakan pasangan.',
+    shadow: 'Mudah tersakiti oleh sikap dingin dan cenderung mundur diam-diam tanpa menjelaskan apa yang membuatmu kecewa.',
+    advice: 'Bicarakan harapanmu dengan jujur alih-alih menguji apakah pasanganmu peka menebak isi hatimu.',
+  },
+  Leo: {
+    summary: 'Kamu mencintai dengan sepenuh hati, hangat, dan penuh kebanggaan. Kamu suka membuat orang tersayang merasa istimewa dan menginginkan kesetiaan yang setara.',
+    portrait: 'Dengan Venus di Leo, ekspresi cintamu terasa murah hati, romantis, dan terbuka. Kamu tidak tertarik pada hubungan setengah hati yang dingin; kamu ingin relasi yang saling mengagumi, saling mendukung, dan merayakan keunikan satu sama lain.',
+    strength: 'Kemurahan hati dalam mencintai, kesetiaan besar, dan aura romantis yang hangat serta percaya diri.',
+    shadow: 'Sensitif bila kurang diapresiasi, atau mudah merasa harga dirimu terluka ketika perhatian pasangan sedang terbagi.',
+    advice: 'Tetap saling menghargai dalam hal-hal sederhana sehari-hari, bukan hanya di momen besar dan dramatis.',
+  },
+  Virgo: {
+    summary: 'Bahasa cintamu adalah tindakan nyata. Kamu menunjukkan sayang lewat perhatian pada detail kecil, kesediaan membantu, dan kesetiaan yang tulus.',
+    portrait: 'Venus di Virgo (Fall) jarang mengumbar gombalan berlebihan, tetapi diam-diam mengingat kebiasaan, kesehatan, dan kebutuhan orang yang kamu cintai. Standarmu dalam memilih pasangan dan estetika cukup tinggi karena kamu menghargai ketulusan dan kualitas.',
+    strength: 'Kesetiaan praktis, kepekaan tinggi merawat detail relasi, dan ketulusan tanpa kepura-puraan.',
+    shadow: 'Terkadang terlalu cepat melihat kekurangan pasangan atau mengkritik diri sendiri hingga sulit merasa santai menerima cinta.',
+    advice: 'Izinkan dirimu dan pasangan menjadi manusia biasa yang tidak sempurna. Kehangatan tumbuh dari penerimaan, bukan evaluasi terus-menerus.',
+  },
+  Libra: {
+    summary: 'Kamu mendambakan hubungan yang setara, romantis, dan penuh keindahan. Kamu secara alami tahu cara membuat pasangan merasa dihormati dan dimengerti.',
+    portrait: 'Venus di Libra (Domicile) berada di kekuatan alaminya. Kamu punya cita rasa estetika yang halus, sopan santun yang memikat, serta kemampuan besar membangun kemitraan harmonis yang saling melengkapi.',
+    strength: 'Pesona sosial yang anggun, rasa keadilan dalam relasi, dan kemampuan merawat keharmonisan jangka panjang.',
+    shadow: 'Mudah mengalah demi menghindari pertengkaran, atau terlalu bergantung pada persetujuan pasangan untuk merasa tenang.',
+    advice: 'Hubungan paling indah terjadi saat kedua pihak sama-sama jujur. Suarakan keinginanmu sendiri dengan sama hangatnya.',
+  },
+  Scorpio: {
+    summary: 'Bagimu cinta bukan permainan permukaan. Kamu menginginkan kedekatan jiwa yang intens, kejujuran total, dan kesetiaan yang tak tergoyahkan.',
+    portrait: 'Venus di Scorpio (Detriment) mencintai dengan seluruh kedalaman hati. Kamu sangat selektif sebelum menyerahkan kepercayaan, namun begitu terikat, kamu bersedia setia melewati badai apa pun dan berharap komitmen sedalam itu pula.',
+    strength: 'Daya tarik magnetis yang dalam, kesetiaan total, dan keberanian mencintai secara transformatif tanpa kepalsuan.',
+    shadow: 'Cemburu, takut dikhianati, atau naluri ingin mengontrol relasi saat hatimu merasa tidak aman.',
+    advice: 'Keintiman sejati lahir dari rasa percaya, bukan pengawasan. Beri ruang bernapas agar cintamu yang dalam terasa menenangkan.',
+  },
+  Sagittarius: {
+    summary: 'Dalam cinta kamu mencari teman seperjalanan. Hubungan yang jujur, penuh tawa, menghormati kebebasan, dan terus mengajak satu sama lain bertumbuh.',
+    portrait: 'Venus di Sagittarius cepat tertarik pada orang yang berwawasan luas, ceria, dan punya semangat hidup. Kamu merasa paling dicintai saat pasanganmu percaya padamu, tidak mengekang, dan siap menjelajahi pengalaman baru bersama.',
+    strength: 'Kejujuran segar, optimisme dalam relasi, dan cinta yang memberi ruang tumbuh tanpa drama posesif.',
+    shadow: 'Bisa terasa kurang telaten mengurus kebutuhan emosional rutin atau cepat gelisah bila hubungan terasa terlalu membatasi.',
+    advice: 'Komitmen yang sehat bukan sangkar, justru menjadi pangkalan aman untuk petualangan yang lebih bermakna bersama.',
+  },
+  Capricorn: {
+    summary: 'Kamu memandang cinta secara serius dan dewasa. Kamu tidak mudah tergoda janji manis, melainkan menghargai kesetiaan nyata yang teruji waktu.',
+    portrait: 'Venus di Capricorn mencintai dengan cara yang stabil, protektif, dan berorientasi masa depan. Meski mungkin terkesan tenang atau berhati-hati di awal, cintamu justru makin hangat dan dalam seiring komitmen yang bertumbuh bersama.',
+    strength: 'Kesetiaan jangka panjang, kedewasaan dalam relasi, dan selera klasik yang berkelas serta tahan waktu.',
+    shadow: 'Cenderung menahan ekspresi romantis karena takut terlihat rapuh, atau terlalu sibuk membangun karier hingga lupa meluangkan waktu hangat.',
+    advice: 'Tunjukkan sisi lembut dan apresiasimu lewat kata-kata juga. Orang tersayang tetap senang mendengarnya langsung darimu.',
+  },
+  Aquarius: {
+    summary: 'Kamu mencintai lewat persahabatan sejati dan saling menghargai keunikan. Hubungan ideal bagimu adalah ruang bebas tempat kalian bisa menjadi diri sendiri sepenuhnya.',
+    portrait: 'Dengan Venus di Aquarius, kamu tertarik pada kecerdasan, orisinalitas, dan ketulusan tanpa aturan kaku. Kamu tidak menyukai drama cemburu berlebihan; kesetiaanmu tulus justru ketika kamu diberi kebebasan bernapas.',
+    strength: 'Penerimaan tanpa menghakimi, kesetiaan persahabatan dalam cinta, dan cara pandang segar terhadap relasi.',
+    shadow: 'Kadang terlihat terlalu santai atau berjarak ketika pasangan sedang membutuhkan kehangatan emosional yang lebih dekat.',
+    advice: 'Keseimbangan antara kebebasan dan kehadiran emosional yang hangat membuat cintamu terasa aman sekaligus membebaskan.',
+  },
+  Pisces: {
+    summary: 'Cintamu lembut, romantis, dan nyaris tanpa syarat. Kamu mampu melihat sisi terindah dalam diri seseorang dan mencintai dengan empati yang sangat dalam.',
+    portrait: 'Venus di Pisces (Exaltation) membawa kepekaan romantis dan keindahan artistik yang luar biasa. Kamu mudah tersentuh oleh ketulusan hati, seni, dan kedekatan batin yang terasa melampaui kata-kata.',
+    strength: 'Kelembutan luar biasa, welas asih tulus, dan kemampuan mencintai secara penuh imajinasi serta pengorbanan.',
+    shadow: 'Rentan mengidealkan pasangan terlalu tinggi di awal atau terlalu banyak berkorban hingga mengabaikan batas sehat dirimu.',
+    advice: 'Cintai dengan hati yang luas sekaligus mata yang jernih. Kamu berhak atas relasi yang sama tulusnya merawatmu kembali.',
+  },
+};

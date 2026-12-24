@@ -1,0 +1,88 @@
+import { SignReadingMap } from '../types';
+
+export const NEPTUNE_SIGN_MATRIX: SignReadingMap = {
+  Aries: {
+    summary: 'Idealismemu menyala lewat keberanian. Kamu terinspirasi oleh perjuangan autentik dan mimpi besar yang menuntut nyali untuk diwujudkan.',
+    portrait: 'Neptune di Aries memadukan imajinasi dengan semangat perintis. Kamu mudah tergerak oleh visi heroik yang memberi makna personal dan mendorongmu bertindak atas dasar keyakinan batin.',
+    strength: 'Keberanian mengejar mimpi besar dan inspirasi kreatif yang penuh daya gerak.',
+    shadow: 'Terkadang bertindak mengikuti gambaran ideal sebelum mengecek kenyataan di lapangan.',
+    advice: 'Uji visi besarmu lewat langkah awal yang terukur agar semangatmu mendarat menjadi hasil nyata.',
+  },
+  Taurus: {
+    summary: 'Kepekaan estetika dan ketenanganmu sangat membumi. Kamu menemukan keindahan spiritual lewat alam, seni rupa, musik, dan hal-hal nyata yang menenangkan.',
+    portrait: 'Neptune di Taurus mengajakmu mewujudkan mimpi menjadi bentuk konkret yang bisa disentuh dan dinikmati. Kamu menghargai ketulusan sederhana dan kedamaian yang hadir di kehidupan sehari-hari.',
+    strength: 'Selera estetika halus, kreativitas membumi, dan kemampuan menghadirkan keteduhan nyata.',
+    shadow: 'Tergoda mencari pelarian batin lewat kenyamanan berlebihan saat realitas terasa berat.',
+    advice: 'Gunakan kepekaanmu terhadap keindahan untuk berkarya, bukan sekadar menunda keputusan penting.',
+  },
+  Gemini: {
+    summary: 'Imajinasimu hidup dalam kata-kata, cerita, dan gagasan. Kamu peka menangkap makna tersirat di balik bahasa maupun percakapan.',
+    portrait: 'Neptune di Gemini membuatmu mudah terinspirasi oleh literatur, simbol, dan obrolan kreatif. Kamu mampu menjelaskan perasaan rumit lewat metafora yang indah dan mudah menyentuh imajinasi orang.',
+    strength: 'Kreativitas verbal, intuisi dalam berkomunikasi, dan imajinasi yang kaya perspektif.',
+    shadow: 'Pikiran mudah melayang atau mencampuradukkan asumsi dengan fakta saat informasi belum lengkap.',
+    advice: 'Cek ulang fakta penting secara jernih sambil tetap merawat daya cerita kreatifmu.',
+  },
+  Cancer: {
+    summary: 'Empatimu begitu lembut dan mendalam. Kamu merasakan ikatan batin yang kuat terhadap rasa pulang, kenangan, dan ketulusan menjaga sesama.',
+    portrait: 'Neptune di Cancer (Exaltation) mempertajam kepekaan intuisimu terhadap suasana hati orang-orang terdekat. Kamu punya kemampuan alami merawat luka batin dan menciptakan kehangatan yang terasa meneduhkan.',
+    strength: 'Welas asih yang mendalam, intuisi keluarga/relasi yang akurat, dan kepekaan seni yang menyentuh hati.',
+    shadow: 'Mudah menyerap kesedihan lingkungan atau menanggung beban rasa bersalah yang bukan milikmu.',
+    advice: 'Jaga batas emosimu dengan penuh kasih agar ketulusanmu tetap menyehatkan dirimu sendiri.',
+  },
+  Leo: {
+    summary: 'Daya imajinasimu bersinar lewat seni, panggung ekspresi, dan idealisme hati. Kamu ingin menghadirkan karya yang memancarkan keindahan dan harapan.',
+    portrait: 'Neptune di Leo membuatmu sangat romantis terhadap mimpi besar dan ekspresi kreatif. Kamu paling terinspirasi saat bisa menyalurkan kepekaan batin menjadi karya personal yang menggerakkan emosi banyak orang.',
+    strength: 'Kreativitas dramatis yang memikat, idealisme hangat, dan kemurahan hati dalam menginspirasi.',
+    shadow: 'Rentan mengejar gambaran ideal tentang pengakuan atau mudah kecewa saat realitas kurang megah.',
+    advice: 'Jadikan ketulusan berkarya sebagai kompas utama. Keindahan paling kuat lahir dari kejujuran hati.',
+  },
+  Virgo: {
+    summary: 'Kamu ingin idealismemu benar-benar berguna. Kepekaanmu tersalur paling sehat lewat pelayanan tulus, pemulihan, dan penyempurnaan hal-hal nyata.',
+    portrait: 'Neptune di Virgo (Detriment) mempertemukan mimpi halus dengan tuntutan realistis. Kamu sering merasakan dorongan kuat untuk memperbaiki dunia lewat aksi konkret, meski terkadang bingung saat realitas terasa tidak serapi harapanmu.',
+    strength: 'Empati yang berwujud tindakan nyata, kepekaan terhadap kesehatan holistik, dan ketulusan membantu.',
+    shadow: 'Mudah cemas atau kecewa saat hal kecil tidak sesuai gambaran ideal di kepalamu.',
+    advice: 'Terima bahwa ketidaksempurnaan adalah bagian alami dari hidup. Kontribusi kecilmu sudah sangat berarti.',
+  },
+  Libra: {
+    summary: 'Kamu mendambakan harmoni, keindahan, dan cinta yang terasa seperti puisi. Kepekaanmu pada estetika dan kedamaian relasi sangat halus.',
+    portrait: 'Neptune di Libra membuatmu cepat menangkap keindahan dalam seni maupun potensi terbaik dalam diri orang lain. Kamu sangat menghargai kelembutan dan hubungan yang saling mengangkat secara batin.',
+    strength: 'Kepekaan estetika tinggi, hati yang pemaaf, dan kemampuan membawa keteduhan dalam relasi.',
+    shadow: 'Rentan mengidealkan orang terlalu tinggi di awal atau mengabaikan tanda peringatan demi menjaga damai.',
+    advice: 'Lihat orang sebagaimana adanya hari ini, bukan semata dari potensi indahnya di kepalamu.',
+  },
+  Scorpio: {
+    summary: 'Intuisimu menembus lapisan psikologis terdalam. Kamu tertarik pada misteri batin, pemulihan jiwa, dan kebenaran yang tidak terlihat mata biasa.',
+    portrait: 'Neptune di Scorpio memberi kamu kepekaan tajam terhadap emosi tersembunyi dan ketertarikan kuat pada hal-hal spiritual atau psikologi dalam. Kamu mampu memahami sisi gelap manusia tanpa mudah menghakimi.',
+    strength: 'Kedalaman intuisi luar biasa, daya sembuh emosional, dan kreativitas yang sangat kuat secara batin.',
+    shadow: 'Mudah tenggelam dalam intensitas perasaan yang kabur atau sulit membedakan intuisi murni dari rasa takut.',
+    advice: 'Verifikasi firasatmu dengan ketenangan batin. Intuisi sejati selalu terasa jernih, bukan panik.',
+  },
+  Sagittarius: {
+    summary: 'Imajinasimu mencari makna besar, kebijaksanaan lintas budaya, dan keyakinan yang membebaskan jiwa melampaui batas sehari-hari.',
+    portrait: 'Neptune di Sagittarius membuatmu mudah terinspirasi oleh perjalanan, filosofi, spiritualitas terbuka, dan visi kemanusiaan luas. Kamu merasa hidup paling bermakna saat memiliki keyakinan yang menggerakkan hati.',
+    strength: 'Visi spiritual yang lapang, optimisme lembut, dan imajinasi yang memperkaya perspektif hidup.',
+    shadow: 'Rentan terbawa janji idealis yang belum tentu realistis atau mengabaikan langkah praktis.',
+    advice: 'Wujudkan kebijaksanaan yang kamu yakini dalam sikap sehari-hari yang sederhana dan membumi.',
+  },
+  Capricorn: {
+    summary: 'Kamu memiliki naluri menerjemahkan visi dan imajinasi menjadi bentuk yang konkret, terukur, dan bertahan lama di dunia nyata.',
+    portrait: 'Neptune di Capricorn (Fall) mengajakmu membangun jembatan antara mimpi dan realitas. Kamu mungkin skeptis pada janji kosong, tetapi ketika menyalurkan kreativitas ke dalam struktur kerja yang jelas, hasilnya sangat mengesankan.',
+    strength: 'Kemampuan mewujudkan visi kreatif menjadi karya/sistem nyata dan idealisme yang dewasa.',
+    shadow: 'Terkadang terlalu menekan sisi imajinatif karena merasa harus selalu realistis dan produktif.',
+    advice: 'Beri ruang bagi seni, hening, dan imajinasi dalam rutinitasmu agar jiwamu tetap segar di tengah kesibukan.',
+  },
+  Aquarius: {
+    summary: 'Idealismemu tertuju pada masa depan bersama. Kamu memimpikan dunia yang lebih setara, kreatif, dan terhubung lewat empati maupun gagasan modern.',
+    portrait: 'Neptune di Aquarius memadukan kepekaan batin dengan visi kolektif. Kamu mudah tersentuh oleh isu kemanusiaan, seni digital/modern, dan persahabatan yang melampaui sekat-sekat konvensional.',
+    strength: 'Welas asih universal, imajinasi futuristik, dan kemampuan menginspirasi perubahan sosial yang halus.',
+    shadow: 'Terkadang lebih mudah mencintai gagasan kemanusiaan secara luas daripada menghadapi kerumitan relasi dekat.',
+    advice: 'Mulai wujudkan visi kemanusiaanmu dari kebaikan kecil yang nyata bagi orang-orang tepat di sekitarmu.',
+  },
+  Pisces: {
+    summary: 'Kepekaan batin, imajinasi, dan empatimu berada di tingkat paling murni. Kamu mudah terhubung dengan seni, musik, intuisi, dan keteduhan spiritual.',
+    portrait: 'Neptune di Pisces (Domicile) membuka gerbang inspirasi yang sangat luas. Kamu menangkap nuansa halus yang luput dari kebanyakan orang dan memiliki welas asih yang mampu menyentuh serta menyembuhkan suasana.',
+    strength: 'Intuisi sangat tajam, daya cipta artistik melimpah, dan kedalaman empati yang tulus.',
+    shadow: 'Batas antara realitas dan khayalan mudah kabur, atau cepat lelah karena terlalu terbuka pada energi sekitar.',
+    advice: 'Miliki jangkar rutinitas yang jelas agar keluasan batinmu mengalir menjadi karya indah, bukan rasa melayang.',
+  },
+};

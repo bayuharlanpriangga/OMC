@@ -1,0 +1,88 @@
+import { SignReadingMap } from '../types';
+
+export const MOON_SIGN_MATRIX: SignReadingMap = {
+  Aries: {
+    summary: 'Perasaanmu bergerak cepat, jujur, dan spontan. Kamu tidak suka memendam lama dan paling lega saat bisa langsung bertindak atau meluapkannya.',
+    portrait: 'Moon di Aries membuat insting emosionalmu sangat responsif. Saat ada hal yang tidak adil atau menyakitkan, reaksimu langsung menyala, tetapi amarahmu juga cepat reda begitu kamu merasa didengar atau diberi ruang gerak.',
+    strength: 'Kejujuran emosi tanpa drama berkepanjangan dan keberanian cepat bangkit dari kekecewaan.',
+    shadow: 'Mudah tersulut secara impulsif atau mengucapkan sesuatu yang terlalu tajam sebelum sempat menarik napas.',
+    advice: 'Salurkan ketegangan emosi lewat aktivitas fisik atau jeda singkat sebelum merespons orang terdekat.',
+  },
+  Taurus: {
+    summary: 'Hatimu mendambakan ketenangan, kestabilan, dan rasa aman yang nyata. Kamu butuh ritme yang tidak terburu-buru untuk merasa benar-benar pulang.',
+    portrait: 'Moon di Taurus (Exaltation) memberimu keteduhan batin yang kokoh. Kamu tidak mudah goyah oleh drama sesaat; kenyamanan fisik, suasana rumah yang tenteram, makanan enak, dan kesetiaan yang konsisten adalah sumber pemulihan emosimu.',
+    strength: 'Ketenangan emosional yang menular, kesetiaan mendalam, dan daya tahan batin yang stabil.',
+    shadow: 'Cenderung menahan perubahan yang sebenarnya diperlukan karena takut kehilangan rasa nyaman yang sudah pasti.',
+    advice: 'Rawat rutinitas yang menenangkanmu, tapi beri izin pada dirimu untuk beradaptasi pelan-pelan saat hidup mengajak tumbuh.',
+  },
+  Gemini: {
+    summary: 'Kamu mencerna emosi lewat pikiran dan percakapan. Hatimu terasa jauh lebih ringan begitu perasaanmu berhasil diberi nama dan diajak berdiskusi.',
+    portrait: 'Dengan Moon di Gemini, rasa amanmu sangat terkait dengan rasa ingin tahu dan keterbukaan komunikasi. Saat batinmu penuh, kamu cenderung mencari informasi, menulis, atau mengobrol agar tidak merasa terjebak dalam kebuntuan.',
+    strength: 'Cepat melihat sudut pandang segar, humor yang mencairkan ketegangan, dan tidak mudah tenggelam terlalu lama dalam kesedihan.',
+    shadow: 'Sering merasionalisasi perasaan alih-alih benar-benar merasakannya, atau pikiran gelisah terus berputar di malam hari.',
+    advice: 'Luangkan waktu hening tanpa layar atau obrolan sejenak agar kamu bisa mendengar apa yang sebenarnya sedang dirasakan hatimu.',
+  },
+  Cancer: {
+    summary: 'Kepekaan emosimu sangat dalam dan protektif. Kamu mudah menangkap perasaan yang tak terucap dan paling pulih di tengah ruang privat yang hangat.',
+    portrait: 'Moon di Cancer (Domicile) membuat naluri batinmu sangat tajam. Ingatan emosionalmu kuat, kepedulianmu pada orang yang kamu anggap "rumah" sangat tulus, dan kamu merasakan kebutuhan besar untuk menjaga rasa aman bagi dirimu maupun orang tercinta.',
+    strength: 'Empati autentik, ketajaman intuisi, dan kemampuan merawat orang lain dengan kehangatan yang sulit dilupakan.',
+    shadow: 'Suasana hati sangat dipengaruhi energi sekitar, mudah menyimpan luka lama, atau menarik diri diam-diam saat merasa tidak dipahami.',
+    advice: 'Sampaikan apa yang kamu butuhkan secara terbuka dan sadari bahwa kamu tidak wajib menanggung seluruh beban emosi orang lain.',
+  },
+  Leo: {
+    summary: 'Hatimu hangat, royal dalam memberi kasih, dan sangat membutuhkan rasa dihargai secara tulus oleh orang-orang yang penting bagimu.',
+    portrait: 'Moon di Leo membuatmu mengekspresikan perhatian secara penuh dan dramatis dalam arti hangat. Kamu suka membuat orang tersayang merasa istimewa. Di dalam diri, kamu merasa paling aman ketika cintamu disambut dengan kehangatan dan kesetiaan yang setara.',
+    strength: 'Kesetiaan hati yang besar, kehangatan yang menyinari suasana, dan keberanian mencintai sepenuh hati.',
+    shadow: 'Mudah merasa terluka secara harga diri jika diabaikan, atau menyembunyikan rasa rapuh di balik sikap sok kuat.',
+    advice: 'Izinkan orang terdekat melihat sisi lembutmu saat kamu lelah. Kamu tetap dicintai bahkan ketika tidak sedang menghibur atau memimpin.',
+  },
+  Virgo: {
+    summary: 'Ketenangan batinmu datang dari keteraturan. Kamu mengekspresikan kepedulian lewat tindakan nyata dan merasa lega saat persoalan punya solusi praktis.',
+    portrait: 'Dengan Moon di Virgo, insting pertamamu saat menghadapi kekacauan emosi adalah merapikan, menganalisis, dan mencari cara memperbaikinya. Kamu menunjukkan cinta bukan lewat kata manis berlebihan, melainkan lewat perhatian pada hal-hal kecil yang membantu hidup orang lain.',
+    strength: 'Kesetiaan praktis, kepekaan tinggi terhadap kebutuhan sekitar, dan ketenangan berpikir saat krisis.',
+    shadow: 'Cenderung mencemaskan detail kecil, terlalu keras menyalahkan diri sendiri, atau sulit santai jika masih ada yang terasa belum beres.',
+    advice: 'Perasaan tidak selalu perlu "diperbaiki", terkadang hatimu hanya butuh diterima apa adanya tanpa daftar evaluasi.',
+  },
+  Libra: {
+    summary: 'Hatimu mencari keteduhan dan keseimbangan. Suasana yang saling menghargai dan hubungan yang harmonis adalah sumber rasa aman terbesarmu.',
+    portrait: 'Moon di Libra membuatmu sangat peka terhadap nada bicara, ketegangan ruangan, dan rasa adil dalam relasi. Kamu paling tenang ketika ada teman berbagi yang setara, dan sangat tidak nyaman dengan konflik yang kasar atau timpang.',
+    strength: 'Kecerdasan emosional dalam menjaga suasana, kelembutan sikap, dan kemampuan memahami sudut pandang pasangan.',
+    shadow: 'Sering menekan rasa kesal sendiri demi menjaga damai, sampai akhirnya kelelahan karena merasa terlalu banyak mengalah.',
+    advice: 'Konflik yang jujur dan santun jauh lebih menyehatkan daripada ketenangan semu yang membuat hatimu terpendam.',
+  },
+  Scorpio: {
+    summary: 'Emosimu dalam, intens, dan penuh kesetiaan. Kamu tidak cocok dengan kedekatan dangkal dan hanya membuka isi hatimu pada orang yang benar-benar teruji.',
+    portrait: 'Moon di Scorpio (Fall) membuat perasaanmu bekerja jauh di bawah permukaan. Kamu jarang menunjukkan seluruh isi hati di awal karena naluri perlindungan dirimu sangat kuat; namun sekali kamu percaya, ikatan dan ketangguhan batinmu luar biasa.',
+    strength: 'Kejujuran batin, daya tahan psikologis dalam badai hidup, dan intuisi tajam membaca ketulusan seseorang.',
+    shadow: 'Sulit melupakan pengkhianatan, mudah curiga, atau menahan emosi terlalu dalam hingga berubah menjadi beban berat.',
+    advice: 'Belajarlah melepas hal yang tidak bisa kamu kontrol dan pilih satu ruang aman untuk menyuarakan perasaanmu tanpa takut terlihat lemah.',
+  },
+  Sagittarius: {
+    summary: 'Hatimu butuh ruang lapang dan harapan. Kamu merasa paling sehat secara emosional saat bebas bergerak, jujur apa adanya, dan punya sesuatu yang membuatmu antusias.',
+    portrait: 'Moon di Sagittarius membuatmu cepat sesak oleh drama yang mengekang atau rutinitas tanpa makna. Saat sedang sedih, cara pemulihan terbaikmu adalah mengganti suasana, mencari perspektif lebih luas, dan menemukan hikmah di balik pengalaman tersebut.',
+    strength: 'Ketahanan optimis, kelapangan hati, dan kemampuan bangkit cepat tanpa berlarut dalam dendam.',
+    shadow: 'Cenderung lari dari pembicaraan emosional yang terlalu berat atau tidak sengaja mengecilkan luka sendiri demi terlihat ceria.',
+    advice: 'Beri ruang bagi perasaan sedih atau kecewa untuk hadir sebentar sebelum kamu melompat ke petualangan berikutnya.',
+  },
+  Capricorn: {
+    summary: 'Kamu mengelola emosi dengan tenang, dewasa, dan penuh kendali. Rasa amanmu tumbuh ketika hidupmu terstruktur dan kamu bisa berdiri di atas kaki sendiri.',
+    portrait: 'Moon di Capricorn (Detriment) sering membuatmu merasa harus kuat dan dapat diandalkan sejak dini. Kamu cenderung memproses perasaan secara privat dan mengekspresikan cinta melalui tanggung jawab, perlindungan nyata, serta komitmen jangka panjang.',
+    strength: 'Ketenangan luar biasa di bawah tekanan, kesetiaan yang terbukti lewat tindakan, dan kematangan batin.',
+    shadow: 'Sulit meminta tolong saat rapuh, memendam lelah emosional, atau merasa baru berhak bahagia setelah sukses.',
+    advice: 'Kelembutan dan istirahat bukan tanda kelemahan. Izinkan orang yang mencintaimu ikut menopangmu sesekali.',
+  },
+  Aquarius: {
+    summary: 'Hatimu butuh kebebasan bernapas dan kejernihan pikiran. Kamu memproses perasaan dengan sedikit jarak agar tetap objektif dan tidak larut dalam drama.',
+    portrait: 'Dengan Moon di Aquarius, kamu peduli secara tulus pada banyak orang, tetapi sangat menjaga kemandirian ruang batinmu. Ketika emosi sedang tinggi, kamu butuh waktu sendiri untuk menenangkan kepala sebelum bisa membicarakannya dengan jernih.',
+    strength: 'Kejernihan batin, keterbukaan menerima keunikan orang lain, dan kesetiaan persahabatan yang tidak posesif.',
+    shadow: 'Kadang terlihat dingin atau sulit ditebak secara emosional saat pasangan sebenarnya hanya ingin dipeluk dan didengar.',
+    advice: 'Tunjukkan rasa pedulimu lewat kehadiran hangat yang sederhana, bukan hanya lewat solusi logis.',
+  },
+  Pisces: {
+    summary: 'Hatimu sangat luas, lembut, dan mudah tersentuh. Kamu merasakan keindahan sekaligus kepedihan dunia dengan kepekaan yang luar biasa dalam.',
+    portrait: 'Moon di Pisces membuat batas emosimu sangat lentur: kamu bisa langsung merasakan apakah seseorang sedang pura-pura kuat atau benar-benar bahagia. Musik, seni, doa, atau waktu hening dekat alam sangat ampuh memulihkan batinmu.',
+    strength: 'Welas asih yang tulus, intuisi nyaris telepatis, dan imajinasi yang menghidupkan karya serta empati.',
+    shadow: 'Sangat mudah menyerap kecemasan lingkungan sampai bingung mana perasaanmu sendiri dan mana milik orang lain.',
+    advice: 'Jadwalkan waktu tenang untuk membersihkan energimu dan biasakan berkata "tidak" ketika kapasitas batinmu sedang penuh.',
+  },
+};

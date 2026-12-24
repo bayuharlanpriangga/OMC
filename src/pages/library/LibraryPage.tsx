@@ -96,6 +96,20 @@ const CATEGORIES: ReadonlyArray<{ id: SystemId; label: string }> = [
   { id: 'tzolkin', label: 'Tzolkin' },
 ];
 
+const BOOKMARKS_STORAGE_KEY = 'orias-library-bookmarks';
+
+function readStoredBookmarks(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(BOOKMARKS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
 export const LibraryPage: React.FC<LibraryPageProps> = ({
   initialCategory = 'astrology',
   onStartCalculationForSystem,
@@ -109,7 +123,22 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
   const [selectedSubGroup, setSelectedSubGroup] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
   const [readingArticle, setReadingArticle] = useState<LibraryArticle | null>(null);
+  const [bookmarkedIds, setBookmarkedIds] = useState<string[]>(readStoredBookmarks);
   const readerRef = useRef<HTMLDivElement | null>(null);
+
+  const handleToggleBookmark = (articleId: string, next: boolean) => {
+    setBookmarkedIds((prev) => {
+      const updated = next
+        ? Array.from(new Set([...prev, articleId]))
+        : prev.filter((id) => id !== articleId);
+      try {
+        window.localStorage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify(updated));
+      } catch {
+        // Ignore storage errors (private browsing / quota)
+      }
+      return updated;
+    });
+  };
 
   useEffect(() => {
     if (initialCategory) {
@@ -462,13 +491,15 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
               onAction={handleResetFilters}
             />
           ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
               {filteredArticles.map((article) => (
                 <ArticleCard
                   key={article.id}
                   article={article}
                   isActive={false}
                   onSelect={handleSelectArticle}
+                  bookmarked={bookmarkedIds.includes(article.id)}
+                  onBookmarkToggle={handleToggleBookmark}
                 />
               ))}
             </div>

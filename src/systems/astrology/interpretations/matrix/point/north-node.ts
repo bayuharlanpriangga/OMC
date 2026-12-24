@@ -1,0 +1,88 @@
+import { SignReadingMap } from '../types';
+
+export const NORTH_NODE_SIGN_MATRIX: SignReadingMap = {
+  Aries: {
+    summary: 'Arah pertumbuhan jiwamu mengajakmu berani berdiri di atas kaki sendiri, mengambil keputusan tegas, dan tidak lagi menunda langkah demi menyenangkan semua orang.',
+    portrait: 'Dengan North Node di Aries, kamu sedang belajar menumbuhkan keberanian mandiri. Zona nyaman lamamu mungkin terlalu sibuk menjaga harmoni orang lain; kepuasan hidupmu justru melesat saat kamu percaya pada insting pribadimu sendiri.',
+    strength: 'Potensi besar menjadi perintis mandiri yang jujur pada keinginan sendiri.',
+    shadow: 'Masih sering ragu melangkah sendirian atau menunggu persetujuan pasangan/lingkungan lebih dulu.',
+    advice: 'Latih mengambil satu keputusan penting hari ini murni berdasarkan suara hatimu sendiri.',
+  },
+  Taurus: {
+    summary: 'Pelajaran hidupmu mengarah pada ketenangan, kesederhanaan nyata, dan membangun rasa aman yang stabil daripada terus terjebak drama atau krisis intens.',
+    portrait: 'North Node di Taurus mengajakmu menikmati hidup yang membumi, menghargai nilai dirimu sendiri, dan membangun kemandirian finansial maupun batin pelan-pelan secara konsisten.',
+    strength: 'Kemampuan menciptakan kedamaian hidup dan kelimpahan nyata dari ketekunan sendiri.',
+    shadow: 'Sering secara tidak sadar tertarik pada situasi penuh tekanan tinggi atau terlalu sibuk mengurus dinamika orang lain.',
+    advice: 'Pilih langkah yang tenang, konkret, dan merawat rasa cukupmu, tidak semua hal harus penuh badai agar bermakna.',
+  },
+  Gemini: {
+    summary: 'Arah evolusimu mengajakmu tetap rendah hati untuk bertanya, mendengar, berdialog, dan menikmati keindahan detail sehari-hari di dekatmu.',
+    portrait: 'North Node di Gemini mendorongmu menukar sikap merasa paling tahu dengan rasa ingin tahu yang segar. Pertumbuhanmu terbuka luas lewat menulis, berkomunikasi jernih, dan membuka telinga pada sudut pandang baru.',
+    strength: 'Potensi besar sebagai komunikator luwes, pembelajar seumur hidup, dan penghubung ide.',
+    shadow: 'Cenderung terburu-buru menyimpulkan berdasarkan keyakinan lama tanpa mengecek fakta lokal.',
+    advice: 'Ajukan lebih banyak pertanyaan terbuka. Jawaban terbaikmu sering datang dari percakapan sederhana hari ini.',
+  },
+  Cancer: {
+    summary: 'Panggilan pertumbuhanmu adalah melembutkan kendali keras, memberi ruang bagi perasaan jujur, dan membangun kehangatan rumah serta kedekatan batin yang tulus.',
+    portrait: 'Dengan North Node di Cancer, hidupmu terasa jauh lebih penuh saat kamu berhenti mengukur nilaimu hanya dari prestasi luar. Keberanian menunjukkan sisi lembut dan merawat orang tersayang adalah kunci kebahagiaanmu.',
+    strength: 'Kapasitas empati mendalam dan kemampuan membangun rasa pulang yang hangat.',
+    shadow: 'Terbiasa terlalu kuat, sibuk bekerja, dan menahan perasaan agar selalu tampak profesional.',
+    advice: 'Izinkan dirimu beristirahat dan mengakui perasaanmu. Kelembutan adalah bentuk kekuatan tertinggi bagimu.',
+  },
+  Leo: {
+    summary: 'Arah pertumbuhanmu memanggilmu keluar dari balik layar untuk berani tampil, berkarya dengan hati penuh, dan merayakan keunikan dirimu tanpa rasa canggung.',
+    portrait: 'North Node di Leo mengajakmu melangkah dari sekadar pengamat objektif menjadi pencipta yang hadir sepenuh hati. Saat kamu berani mengambil panggung dan memimpin dengan kehangatan personal, hidupmu terasa jauh lebih bergairah.',
+    strength: 'Daya kreatif memikat dan kepemimpinan hangat yang menginspirasi sekitar.',
+    shadow: 'Sering bersembunyi di balik kelompok atau menunda tampil karena takut dinilai egois.',
+    advice: 'Tunjukkan karyamu ke dunia dengan bangga, bersinar terang justru memberi izin orang lain ikut bersinar.',
+  },
+  Virgo: {
+    summary: 'Pelajaran hidupmu adalah menerjemahkan imajinasi dan empatimu menjadi langkah praktis, sistem harian yang rapi, dan manfaat nyata yang bisa dirasakan.',
+    portrait: 'North Node di Virgo mendorongmu turun dari awan keraguan menuju kejelasan tindakan. Ketika kamu merapikan rutinitas, menjaga kesehatan tubuh, dan menyelesaikan tugas konkret, ketenangan batinmu ikut tumbuh pesat.',
+    strength: 'Bakat menyatukan kepekaan hati dengan ketelitian kerja yang benar-benar berdampak.',
+    shadow: 'Mudah larut dalam rasa bingung, menunda hal teknis, atau terlalu pasrah mengikuti arus.',
+    advice: 'Mulai dari satu kebiasaan kecil yang teratur hari ini. Keteraturan membebaskan pikiranmu.',
+  },
+  Libra: {
+    summary: 'Arah evolusimu mengajakmu belajar seni bekerja sama, mendengarkan secara setara, dan mempercayai kekuatan kemitraan alih-alih memikul semuanya sendirian.',
+    portrait: 'North Node di Libra mengundangmu melunakkan naluri serba mandiri. Hidupmu berkembang jauh lebih indah saat kamu berbagi peran, mempertimbangkan kebutuhan partner, dan menang bersama-sama.',
+    strength: 'Potensi besar dalam diplomasi, kemitraan harmonis, dan kepemimpinan kolaboratif.',
+    shadow: 'Cenderung langsung mengambil alih sendiri karena merasa lebih cepat daripada berkoordinasi.',
+    advice: 'Beri ruang bagi orang lain untuk berkontribusi. Kemenangan yang dibagi bersama jauh lebih bermakna.',
+  },
+  Scorpio: {
+    summary: 'Pertumbuhan jiwamu mengajakmu berani keluar dari kenyamanan aman yang kaku, menyelami kedalaman emosi, dan mempercayai kekuatan transformasi bersama orang lain.',
+    portrait: 'North Node di Scorpio melatihmu melepas ketergantungan pada kepastian materi semata. Kamu berkembang paling pesat saat berani jujur secara emosional, berbagi kepercayaan, dan menyambut pembaruan besar.',
+    strength: 'Ketangguhan batin mendalam dan kemampuan bangkit membawa kebijaksanaan tinggi.',
+    shadow: 'Terlalu keras memegang rutinitas atau aset lama karena takut kehilangan rasa aman.',
+    advice: 'Berani melepas sesuatu yang sudah tidak bertumbuh akan membuka babak hidup yang jauh lebih kaya.',
+  },
+  Sagittarius: {
+    summary: 'Arah hidupmu mengajakmu mengangkat pandangan dari detail kecil menuju visi besar, kebenaran jujur, petualangan luas, dan kepercayaan pada intuisi.',
+    portrait: 'North Node di Sagittarius mendorongmu berhenti tenggelam dalam terlalu banyak informasi atau pendapat sekitar. Kamu tumbuh pesat saat berani memilih prinsip hidupmu sendiri dan menjelajahi cakrawala baru.',
+    strength: 'Potensi besar sebagai pemikir visioner, pengajar, dan petualang makna hidup.',
+    shadow: 'Mudah terjebak keraguan karena terlalu banyak menganalisis opini kecil dari kanan-kiri.',
+    advice: 'Percayai kompas batinmu dan ambil langkah menuju visi yang benar-benar menggetarkan semangatmu.',
+  },
+  Capricorn: {
+    summary: 'Panggilan hidupmu adalah mengambil tanggung jawab dewasa, melangkah keluar ke dunia publik, dan membangun pencapaian nyata dengan disiplinmu sendiri.',
+    portrait: 'North Node di Capricorn mengajakmu tidak terus berlindung di balik kenyamanan zona privat atau ketergantungan emosional. Kepuasan terbesarmu lahir saat kamu menetapkan target besar dan membuktikan kapasitasmu di dunia nyata.',
+    strength: 'Potensi kepemimpinan matang, integritas tinggi, dan pencapaian jangka panjang yang kokoh.',
+    shadow: 'Mudah mundur ke zona nyaman emosional saat tekanan luar terasa berat.',
+    advice: 'Ambil peran tanggung jawab itu dengan kepala tegak. Kamu jauh lebih siap dan mampu daripada yang kamu rasakan.',
+  },
+  Aquarius: {
+    summary: 'Arah evolusimu mengajakmu melihat lebih luas dari sekadar sorotan pribadi, berkolaborasi setara, berpikir objektif, dan berkontribusi untuk komunitas serta masa depan.',
+    portrait: 'North Node di Aquarius memanggilmu menjadi inovator yang merangkul keberagaman. Hidupmu terasa paling bermakna saat bakat unikmu dipakai untuk membantu banyak orang maju bersama.',
+    strength: 'Visi kemanusiaan progresif, orisinalitas ide, dan jejaring persahabatan yang kuat.',
+    shadow: 'Terkadang masih terbebani kebutuhan validasi personal atau drama ego yang menyita energi.',
+    advice: 'Tanyakan "bagaimana ini bermanfaat bagi banyak orang?", di situlah alur keberhasilanmu terbuka lebar.',
+  },
+  Pisces: {
+    summary: 'Pelajaran jiwamu adalah melonggarkan kendali perfeksionis, mempercayai intuisi, dan memberi ruang bagi empati, kreativitas, serta ketenangan batin.',
+    portrait: 'North Node di Pisces mengajakmu berhenti merasa harus mengatur dan mengoreksi segalanya seorang diri. Saat kamu belajar berserah dengan bijak dan mendengarkan suara halus batinmu, hidup terasa jauh lebih mengalir.',
+    strength: 'Keleluasaan empati, daya imajinasi menyembuhkan, dan keteduhan spiritual yang dalam.',
+    shadow: 'Cenderung cemas dan mengkritik detail kecil setiap kali keadaan tidak sesuai rencana.',
+    advice: 'Lakukan bagian terbaikmu lalu lepaskan sisanya, tidak semua hal perlu dikendalikan agar berjalan indah.',
+  },
+};

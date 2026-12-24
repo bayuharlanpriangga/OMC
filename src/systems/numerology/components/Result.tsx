@@ -1,18 +1,32 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
-  OriasCard,
+  OriasEmptyState,
+  OriasNumerologyCoreBoard,
+  OriasNumerologyCyclesTimeline,
+  OriasNumerologyHybridCard,
+  OriasNumerologyNameBlueprint,
+  OriasNumerologyPlanesCard,
+  OriasNumerologyProfileBanner,
+  OriasNumerologyResonanceGrid,
   OriasTabs,
-  OriasBadge,
-  OriasProgress,
-  OriasNumerologyArtwork,
+  type OriasNumerologyBirthCoreStat,
+  type OriasNumerologyCoreItem,
+  type OriasNumerologyHybridEntry,
   type OriasNumerologyId,
+  type OriasNumerologyLifeCycle,
+  type OriasNumerologyNamePair,
+  type OriasNumerologyNameSigil,
+  type OriasNumerologyPinnacleChallengePair,
+  type OriasNumerologyPlaneEntry,
+  type OriasNumerologyResonanceEntry,
 } from '@bayuharlanpriangga/orias-ui';
 import {
   NumerologyCalculationResult,
   NumerologyNumber,
   NumerologyPeriod,
 } from '../types';
-import { ResultLayout, SystemResultPageProps } from '../../shared/Result/Layout';
+import { extractBannerProfile, ResultBannerActions } from '../../shared/Result/HeaderBanner';
+import { ResultInterpretations, ResultLayout, SystemResultPageProps } from '../../shared/Result/Layout';
 
 const VALID_NUMEROLOGY_IDS = new Set<string>([
   '1',
@@ -29,37 +43,39 @@ const VALID_NUMEROLOGY_IDS = new Set<string>([
   '33',
 ]);
 
-function toNumerologyArtworkId(num: NumerologyNumber): OriasNumerologyId | null {
+function toNumerologyArtworkId(num: NumerologyNumber): OriasNumerologyId | undefined {
   const key = String(num.value);
-  return VALID_NUMEROLOGY_IDS.has(key) ? (key as OriasNumerologyId) : null;
+  return VALID_NUMEROLOGY_IDS.has(key) ? (key as OriasNumerologyId) : undefined;
 }
 
-const ReportRow: React.FC<{
-  label: string;
-  value: React.ReactNode;
-  caption?: string;
-  highlight?: boolean;
-}> = ({ label, value, caption, highlight }) => (
-  <div className="flex items-baseline justify-between gap-4 border-b border-[#E9ECF2] py-3 last:border-b-0">
-    <div className="min-w-0">
-      <div className="flex items-center gap-2">
-        <span className="text-sm font-semibold text-[#1A1429]">{label}</span>
-        {highlight && (
-          <OriasBadge tone="citrine" size="sm">
-            Now
-          </OriasBadge>
-        )}
-      </div>
-      {caption && <p className="mt-0.5 text-xs text-[#545A6E]">{caption}</p>}
-    </div>
-    <span className="shrink-0 text-right font-display text-lg font-bold tabular-nums text-[#5227CC]">
-      {value}
-    </span>
-  </div>
-);
+function toCoreItem(
+  id: string,
+  role: string,
+  num: NumerologyNumber | null,
+  includeMotto = false
+): OriasNumerologyCoreItem {
+  if (!num) {
+    return {
+      id,
+      role,
+      notation: '—',
+      archetype: 'Membutuhkan nama A–Z',
+      keywords: [],
+    };
+  }
+  return {
+    id,
+    role,
+    notation: num.display,
+    artworkNumber: toNumerologyArtworkId(num),
+    archetype: num.name,
+    motto: includeMotto ? num.tagline : undefined,
+    keywords: num.keywords,
+  };
+}
 
 const ageRange = (p: NumerologyPeriod) =>
-  p.endAge === null ? `Age ${p.startAge}+` : `Age ${p.startAge}-${p.endAge}`;
+  p.endAge === null ? `Age ${p.startAge}+` : `Age ${p.startAge}–${p.endAge}`;
 
 const isCurrentPeriod = (p: NumerologyPeriod, age: number) =>
   age >= p.startAge && (p.endAge === null || age <= p.endAge);
@@ -90,24 +106,257 @@ export const NumerologyResult: React.FC<SystemResultPageProps<NumerologyCalculat
     birthdayNumber,
     maturityNumber,
   } = data;
+
   const [reportTab, setReportTab] = useState<ReportTabId>('birth');
+  const profileMeta = useMemo(() => extractBannerProfile(result), [result]);
 
-  const lifePathArtId = toNumerologyArtworkId(lifePathNumber);
+  const lifePathItem = useMemo(
+    () => toCoreItem('life-path', 'Life Path', lifePathNumber, true),
+    [lifePathNumber]
+  );
 
-  // Supporting core numbers only — Life Path is the centerpiece on the left
-  const supportingCards = [
-    { title: 'Expression', num: destinyNumber },
-    { title: 'Soul Urge', num: soulUrgeNumber },
-    { title: 'Personality', num: personalityNumber },
-    { title: 'Birthday', num: birthdayNumber },
-    { title: 'Maturity', num: maturityNumber },
-  ].filter((c): c is { title: string; num: NumerologyNumber } => c.num !== null);
+  const nameTriad = useMemo<
+    readonly [OriasNumerologyCoreItem, OriasNumerologyCoreItem, OriasNumerologyCoreItem]
+  >(
+    () => [
+      toCoreItem('expression', 'Expression', destinyNumber),
+      toCoreItem('soul-urge', 'Soul Urge', soulUrgeNumber),
+      toCoreItem('personality', 'Personality', personalityNumber),
+    ],
+    [destinyNumber, personalityNumber, soulUrgeNumber]
+  );
+
+  const birthAnchors = useMemo<
+    readonly [OriasNumerologyCoreItem, OriasNumerologyCoreItem]
+  >(
+    () => [
+      toCoreItem('birthday', 'Birthday', birthdayNumber),
+      toCoreItem('maturity', 'Maturity', maturityNumber),
+    ],
+    [birthdayNumber, maturityNumber]
+  );
+
+  const birthCoreStats = useMemo<OriasNumerologyBirthCoreStat[]>(
+    () => [
+      { id: 'birth-lp', label: 'Life Path', value: data.birth.lifePath.display },
+      { id: 'birth-day', label: 'Birth Day', value: data.birth.birthDay.display },
+      {
+        id: 'birth-karmic',
+        label: 'Karmic Debt',
+        value: data.birth.karmicDebts.length === 0 ? '0' : data.birth.karmicDebts.join(', '),
+      },
+      {
+        id: 'birth-py',
+        label: 'Personal Year',
+        value: data.personalYearNumber,
+        caption: String(data.currentYear),
+      },
+    ],
+    [data.birth.birthDay.display, data.birth.karmicDebts, data.birth.lifePath.display, data.currentYear, data.personalYearNumber]
+  );
+
+  const lifeCycles = useMemo<OriasNumerologyLifeCycle[]>(
+    () =>
+      data.birth.cycles.map((p, i) => ({
+        id: `cycle-${i}`,
+        label: `${['First', 'Second', 'Third'][i] || `Cycle ${i + 1}`} Cycle`,
+        ageRange: ageRange(p),
+        number: p.value,
+        isCurrent: isCurrentPeriod(p, data.currentAge),
+      })),
+    [data.birth.cycles, data.currentAge]
+  );
+
+  const pinnacleChallenges = useMemo<OriasNumerologyPinnacleChallengePair[]>(
+    () =>
+      data.birth.pinnacles.map((p, i) => {
+        const challenge = data.birth.challenges?.[i];
+        return {
+          id: `stage-${i}`,
+          stageLabel: `${['First', 'Second', 'Third', 'Fourth'][i] || `Stage ${i + 1}`} Stage`,
+          ageRange: ageRange(p),
+          pinnacle: p.value,
+          challenge: challenge ? challenge.value : '—',
+          isCurrent: isCurrentPeriod(p, data.currentAge),
+        };
+      }),
+    [data.birth.challenges, data.birth.pinnacles, data.currentAge]
+  );
+
+  const namePairs = useMemo<OriasNumerologyNamePair[]>(() => {
+    if (!data.name) return [];
+    return [
+      {
+        id: 'pair-expression',
+        primaryLabel: 'Expression',
+        primaryValue: data.name.expression.display,
+        secondaryLabel: 'Minor Expression',
+        secondaryValue: data.name.minorExpression.display,
+        note: 'Bakat bawaan nama lengkap vs nama panggilan',
+      },
+      {
+        id: 'pair-hearts-desire',
+        primaryLabel: "Heart's Desire",
+        primaryValue: data.name.heartsDesire.display,
+        secondaryLabel: "Minor Heart's Desire",
+        secondaryValue: data.name.minorHeartsDesire.display,
+        note: 'Motivasi batin dari huruf vokal',
+      },
+      {
+        id: 'pair-personality',
+        primaryLabel: 'Personality',
+        primaryValue: data.name.personality.display,
+        secondaryLabel: 'Heart / Personality Bridge',
+        secondaryValue: data.name.heartPersonalityBridge,
+        note: 'Jembatan keselarasan batin & citra luar',
+      },
+    ];
+  }, [data.name]);
+
+  const nameSigils = useMemo<OriasNumerologyNameSigil[]>(() => {
+    if (!data.name) return [];
+    return [
+      {
+        id: 'sigil-balance',
+        label: 'Balance',
+        value: data.name.balance.display,
+        kind: 'number',
+        caption: 'Stabilisator saat menghadapi tekanan',
+      },
+      {
+        id: 'sigil-cornerstone',
+        label: 'Cornerstone',
+        value: data.name.cornerstone,
+        kind: 'letter',
+        caption: 'Huruf pembuka cara menghadapi tantangan',
+      },
+      {
+        id: 'sigil-subconscious',
+        label: 'Subconscious Self',
+        value: data.name.subconsciousSelf,
+        kind: 'number',
+        caption: 'Kepercayaan diri & ketangguhan refleks',
+      },
+      {
+        id: 'sigil-karmic-lessons',
+        label: 'Karmic Lessons',
+        value:
+          data.name.karmicLessons.length === 0
+            ? 'Lengkap'
+            : data.name.karmicLessons.join(', '),
+        kind: 'chips',
+        chips: data.name.karmicLessons,
+        caption:
+          data.name.karmicLessons.length === 0
+            ? 'Semua angka 1–9 hadir dalam nama'
+            : 'Angka yang absen untuk dilatih',
+      },
+    ];
+  }, [data.name]);
+
+  const nameKarmicDebtNote = useMemo(() => {
+    if (!data.name || data.name.nameKarmicDebts.length === 0) return undefined;
+    return data.name.nameKarmicDebts.map((k) => `${k.source} ${k.display}`).join(' · ');
+  }, [data.name]);
+
+  const planeEntries = useMemo<OriasNumerologyPlaneEntry[]>(() => {
+    if (!data.planesOfExpression) return [];
+    return [
+      {
+        plane: 'physical',
+        label: 'Physical',
+        notation: data.planesOfExpression.physical.figure.display,
+        letters: data.planesOfExpression.physical.letters,
+      },
+      {
+        plane: 'mental',
+        label: 'Mental',
+        notation: data.planesOfExpression.mental.figure.display,
+        letters: data.planesOfExpression.mental.letters,
+      },
+      {
+        plane: 'emotional',
+        label: 'Emotional',
+        notation: data.planesOfExpression.emotional.figure.display,
+        letters: data.planesOfExpression.emotional.letters,
+      },
+      {
+        plane: 'intuitive',
+        label: 'Intuitive',
+        notation: data.planesOfExpression.intuitive.figure.display,
+        letters: data.planesOfExpression.intuitive.letters,
+      },
+    ];
+  }, [data.planesOfExpression]);
+
+  const hybridItems = useMemo<OriasNumerologyHybridEntry[]>(() => {
+    if (!data.hybrid) return [];
+    return [
+      {
+        id: 'hybrid-maturity',
+        title: 'Maturity',
+        notation: data.hybrid.maturity.display,
+        formula: 'Life Path + Expression',
+        description:
+          'Arah kematangan sejati yang mulai menguat pada paruh kedua kehidupan.',
+      },
+      {
+        id: 'hybrid-bridge',
+        title: 'Life Path / Expression Bridge',
+        notation: String(data.hybrid.lifePathExpressionBridge),
+        formula: '|Life Path − Expression|',
+        description:
+          'Kunci penghubung agar bakat alami selaras penuh dengan panggilan takdir.',
+      },
+      {
+        id: 'hybrid-rational',
+        title: 'Rational Thought',
+        notation: data.hybrid.rationalThought.display,
+        formula: 'First Name + Birth Day',
+        description:
+          'Pola logika, struktur berpikir, dan cara memproses keputusan penting.',
+      },
+    ];
+  }, [data.hybrid]);
+
+  const resonanceEntries = useMemo<OriasNumerologyResonanceEntry[]>(
+    () =>
+      data.numberDistribution
+        .filter((e) => e.number >= 1 && e.number <= 9)
+        .map((e) => ({
+          number: String(e.number) as OriasNumerologyResonanceEntry['number'],
+          percentage: e.percent,
+          count: e.count,
+        })),
+    [data.numberDistribution]
+  );
+
+  const dominantNumberId = useMemo<OriasNumerologyId | undefined>(() => {
+    const first = data.dominantNumbers[0];
+    if (!first) return undefined;
+    const key = String(first);
+    return VALID_NUMEROLOGY_IDS.has(key) ? (key as OriasNumerologyId) : undefined;
+  }, [data.dominantNumbers]);
+
+  const banner = (
+    <OriasNumerologyProfileBanner
+      title={result.systemName}
+      badgeLabel={`Life Path ${lifePathNumber.display}`}
+      name={profileMeta.name}
+      birthDate={profileMeta.birthDate}
+      birthTime={profileMeta.birthTime}
+      location={profileMeta.location}
+      systemNote={`${data.calculationMethod} · Year ${data.personalYearNumber}`}
+      action={<ResultBannerActions result={result} />}
+    />
+  );
 
   return (
     <ResultLayout
       systemId="numerology"
       result={result}
       backdropSrc="/backgrounds/numerology-bg.webp"
+      banner={banner}
       libraryTitle="Library Numerologi"
       libraryDescription="Pelajari Life Path, Master Number 11/22/33, dan siklus angka."
       libraryButtonLabel="Buka Library"
@@ -116,88 +365,19 @@ export const NumerologyResult: React.FC<SystemResultPageProps<NumerologyCalculat
       onCalculateOtherSystem={onCalculateOtherSystem}
       onNavigateToLibrary={onNavigateToLibrary}
     >
-      {/* Core Numeral Hierarchy: Life Path Centerpiece + Supporting Core Numbers */}
-      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12 lg:items-stretch">
-        <OriasCard selected className="flex flex-col justify-between p-4 sm:p-5 lg:col-span-5">
-          <div className="flex items-center gap-4">
-            <div className="h-18 w-18 shrink-0 sm:h-22 sm:w-22">
-              {lifePathArtId ? (
-                <OriasNumerologyArtwork
-                  number={lifePathArtId}
-                  showAura
-                  showSparkles
-                  animated
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center font-display text-3xl font-extrabold tabular-nums text-[#5227CC]">
-                  {lifePathNumber.display}
-                </div>
-              )}
-            </div>
+      {/* Dedicated 3-Tier Pythagorean Core Board */}
+      <OriasNumerologyCoreBoard
+        lifePath={lifePathItem}
+        personalYear={{
+          year: data.currentYear,
+          number: data.personalYearNumber,
+          label: `Personal Year ${data.personalYearNumber}`,
+        }}
+        nameTriad={nameTriad}
+        birthAnchors={birthAnchors}
+      />
 
-            <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-semibold text-[#5227CC]">
-                Life Path {lifePathNumber.display}
-                {lifePathNumber.isMasterNumber ? ' · Master' : ''}
-              </p>
-              <h2 className="mt-0.5 font-display text-lg font-bold text-[#1A1429] sm:text-xl">
-                {lifePathNumber.name}
-              </h2>
-              <p className="mt-1 text-xs italic text-[#545A6E]">
-                &ldquo;{lifePathNumber.tagline}&rdquo;
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF1F6] pt-3 text-[11px] text-[#7A8196]">
-            <span>{lifePathNumber.keywords.join(' · ')}</span>
-            <span className="font-semibold tabular-nums text-[#1A1429]">
-              Personal Year {data.personalYearNumber} ({data.currentYear})
-            </span>
-          </div>
-        </OriasCard>
-
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:col-span-7">
-          {supportingCards.map((item) => {
-            const artId = toNumerologyArtworkId(item.num);
-            return (
-              <OriasCard key={item.title} className="flex items-center gap-2.5 p-3 sm:gap-3 sm:p-3.5">
-                <div className="h-10 w-10 shrink-0 sm:h-11 sm:w-11">
-                  {artId ? (
-                    <OriasNumerologyArtwork
-                      number={artId}
-                      showAura
-                      showSparkles={false}
-                      animated={false}
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center font-display text-lg font-extrabold tabular-nums text-[#5227CC]">
-                      {item.num.display}
-                    </div>
-                  )}
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[11px] font-medium text-[#7A8196]">
-                    {item.title}{' '}
-                    <span className="font-mono font-semibold text-[#5227CC]">
-                      {item.num.display}
-                    </span>
-                  </p>
-                  <h3 className="truncate font-display text-xs font-bold text-[#1A1429] sm:text-sm">
-                    {item.num.name}
-                  </h3>
-                  <p className="truncate text-[11px] text-[#7A8196]">
-                    {item.num.keywords.slice(0, 2).join(' · ')}
-                  </p>
-                </div>
-              </OriasCard>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Full Report — Horizontally Slidable Tabs */}
+      {/* Full Report — Horizontally Slidable Tabs with Dedicated Numerology Components */}
       <section aria-label="Laporan Numerologi" className="space-y-3">
         <div className="overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <OriasTabs
@@ -210,190 +390,70 @@ export const NumerologyResult: React.FC<SystemResultPageProps<NumerologyCalculat
           />
         </div>
 
-        <OriasCard className="p-3.5 sm:p-5">
-
         {reportTab === 'birth' && (
-          <div className="grid grid-cols-1 gap-x-8 md:grid-cols-2">
-            <div>
-              <ReportRow label="Life Path" value={data.birth.lifePath.display} />
-              <ReportRow label="Birth Day" value={data.birth.birthDay.display} />
-              <ReportRow
-                label="Karmic Debt"
-                value={
-                  data.birth.karmicDebts.length === 0 ? '0' : data.birth.karmicDebts.join(', ')
-                }
-              />
-              <ReportRow
-                label="Personal Year"
-                value={data.personalYearNumber}
-                caption={`${data.currentYear}`}
-              />
-              {data.birth.cycles.map((p, i) => (
-                <ReportRow
-                  key={`cyc-${i}`}
-                  label={`${['First', 'Second', 'Third'][i]} Cycle`}
-                  value={p.value}
-                  caption={ageRange(p)}
-                  highlight={isCurrentPeriod(p, data.currentAge)}
-                />
-              ))}
-            </div>
-            <div>
-              {data.birth.pinnacles.map((p, i) => (
-                <ReportRow
-                  key={`pin-${i}`}
-                  label={`${['First', 'Second', 'Third', 'Fourth'][i]} Pinnacle`}
-                  value={p.value}
-                  caption={ageRange(p)}
-                  highlight={isCurrentPeriod(p, data.currentAge)}
-                />
-              ))}
-              {data.birth.challenges?.map((c, i) => (
-                <ReportRow
-                  key={`chl-${i}`}
-                  label={`${['First', 'Second', 'Third', 'Fourth'][i]} Challenge`}
-                  value={c.value}
-                  caption={ageRange(c)}
-                  highlight={isCurrentPeriod(c, data.currentAge)}
-                />
-              ))}
-            </div>
-          </div>
+          <OriasNumerologyCyclesTimeline
+            title="Date of Birth · Cycles, Pinnacles & Challenges"
+            coreStats={birthCoreStats}
+            lifeCycles={lifeCycles}
+            pinnacleChallenges={pinnacleChallenges}
+          />
         )}
 
         {reportTab === 'name' &&
           (data.name ? (
-            <div>
-              <div className="grid grid-cols-1 gap-x-8 md:grid-cols-2">
-                <div>
-                  <ReportRow label="Expression" value={data.name.expression.display} />
-                  <ReportRow label="Minor Expression" value={data.name.minorExpression.display} />
-                  <ReportRow label="Heart's Desire" value={data.name.heartsDesire.display} />
-                  <ReportRow
-                    label="Minor Heart's Desire"
-                    value={data.name.minorHeartsDesire.display}
-                  />
-                  <ReportRow label="Personality" value={data.name.personality.display} />
-                </div>
-                <div>
-                  <ReportRow
-                    label="Heart's Desire / Personality Bridge"
-                    value={data.name.heartPersonalityBridge}
-                  />
-                  <ReportRow label="Balance" value={data.name.balance.display} />
-                  <ReportRow label="Cornerstone" value={data.name.cornerstone} />
-                  <ReportRow label="Subconscious Self" value={data.name.subconsciousSelf} />
-                  <ReportRow
-                    label="Karmic Lessons"
-                    value={
-                      data.name.karmicLessons.length === 0
-                        ? '-'
-                        : data.name.karmicLessons.join(', ')
-                    }
-                  />
-                </div>
-              </div>
-              {data.name.nameKarmicDebts.length > 0 && (
-                <p className="mt-3 text-xs font-medium text-[#545A6E]">
-                  Karmic Debt:{' '}
-                  {data.name.nameKarmicDebts.map((k) => `${k.source} ${k.display}`).join(', ')}
-                </p>
-              )}
-            </div>
+            <OriasNumerologyNameBlueprint
+              title="Name Alchemy Blueprint"
+              pairs={namePairs}
+              sigils={nameSigils}
+              karmicDebtNote={nameKarmicDebtNote}
+            />
           ) : (
-            <p className="py-4 text-xs text-[#7A8196]">
-              Nama tidak mengandung huruf A–Z.
-            </p>
+            <OriasEmptyState
+              illustration="search"
+              title="Data Nama Tidak Tersedia"
+              description="Nama profil tidak mengandung huruf alfabet A–Z."
+            />
           ))}
 
         {reportTab === 'planes' &&
-          (data.planesOfExpression ? (
-            <div className="max-w-2xl">
-              <ReportRow
-                label="Physical"
-                value={data.planesOfExpression.physical.figure.display}
-                caption={`${data.planesOfExpression.physical.count} huruf${data.planesOfExpression.physical.letters.length ? ` (${data.planesOfExpression.physical.letters.join(', ')})` : ''}`}
-              />
-              <ReportRow
-                label="Mental"
-                value={data.planesOfExpression.mental.figure.display}
-                caption={`${data.planesOfExpression.mental.count} huruf${data.planesOfExpression.mental.letters.length ? ` (${data.planesOfExpression.mental.letters.join(', ')})` : ''}`}
-              />
-              <ReportRow
-                label="Emotional"
-                value={data.planesOfExpression.emotional.figure.display}
-                caption={`${data.planesOfExpression.emotional.count} huruf${data.planesOfExpression.emotional.letters.length ? ` (${data.planesOfExpression.emotional.letters.join(', ')})` : ''}`}
-              />
-              <ReportRow
-                label="Intuitive"
-                value={data.planesOfExpression.intuitive.figure.display}
-                caption={`${data.planesOfExpression.intuitive.count} huruf${data.planesOfExpression.intuitive.letters.length ? ` (${data.planesOfExpression.intuitive.letters.join(', ')})` : ''}`}
-              />
-            </div>
+          (planeEntries.length > 0 ? (
+            <OriasNumerologyPlanesCard
+              title="Planes of Expression"
+              planes={planeEntries}
+            />
           ) : (
-            <p className="py-4 text-xs text-[#7A8196]">
-              Nama tidak mengandung huruf A–Z.
-            </p>
+            <OriasEmptyState
+              illustration="search"
+              title="Planes of Expression Tidak Tersedia"
+              description="Nama profil tidak mengandung huruf alfabet A–Z."
+            />
           ))}
 
         {reportTab === 'hybrid' &&
-          (data.hybrid ? (
-            <div className="max-w-xl">
-              <ReportRow label="Maturity" value={data.hybrid.maturity.display} />
-              <ReportRow
-                label="Life Path / Expression Bridge"
-                value={data.hybrid.lifePathExpressionBridge}
-              />
-              <ReportRow label="Rational Thought" value={data.hybrid.rationalThought.display} />
-            </div>
+          (hybridItems.length > 0 ? (
+            <OriasNumerologyHybridCard
+              title="Alchemical Synthesis (Hybrid)"
+              items={hybridItems}
+            />
           ) : (
-            <p className="py-4 text-xs text-[#7A8196]">
-              Nama tidak mengandung huruf A–Z.
-            </p>
+            <OriasEmptyState
+              illustration="search"
+              title="Analisis Hybrid Tidak Tersedia"
+              description="Nama profil tidak mengandung huruf alfabet A–Z."
+            />
           ))}
 
         {reportTab === 'dominant' && (
-          <div className="max-w-2xl space-y-3">
-            <p className="text-xs font-semibold text-[#1A1429] sm:text-sm">
-              Dominan:{' '}
-              <span className="font-display font-bold text-[#5227CC]">
-                {data.dominantNumbers.join(', ') || '-'}
-              </span>
-            </p>
-
-            <div className="space-y-2.5">
-              {[...data.numberDistribution].reverse().map((e) => {
-                const dominant = data.dominantNumbers.includes(e.number);
-                return (
-                  <OriasProgress
-                    key={e.number}
-                    value={e.percent}
-                    label={`Angka ${e.number}`}
-                    statusText={`${e.percent}% · ${e.count}x`}
-                    tone={dominant ? 'prism' : 'ice'}
-                    size="sm"
-                  />
-                );
-              })}
-            </div>
-          </div>
+          <OriasNumerologyResonanceGrid
+            title="Number Resonance Matrix (1–9)"
+            entries={resonanceEntries}
+            dominantNumber={dominantNumberId}
+          />
         )}
-        </OriasCard>
       </section>
 
       {/* Interpretations */}
-      <OriasCard className="divide-y divide-[#EEF1F6] p-3.5 sm:p-5">
-        {result.interpretations.map((sec, idx) => (
-          <div key={idx} className={idx === 0 ? 'pb-3.5' : 'py-3.5 last:pb-0'}>
-            <h3 className="font-display text-sm font-bold text-[#1A1429] sm:text-base">
-              {sec.title}
-            </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#545A6E] sm:text-sm">
-              {sec.content}
-            </p>
-          </div>
-        ))}
-      </OriasCard>
+      <ResultInterpretations interpretations={result.interpretations} idPrefix="numerology" />
     </ResultLayout>
   );
 };

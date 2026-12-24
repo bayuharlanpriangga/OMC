@@ -1,0 +1,88 @@
+import { SignReadingMap } from '../types';
+
+export const SUN_SIGN_MATRIX: SignReadingMap = {
+  Aries: {
+    summary: 'Inti dirimu adalah seorang perintis. Kamu merasa paling hidup saat berani memulai duluan, mengambil kendali, dan menaklukkan tantangan secara langsung.',
+    portrait: 'Dengan Sun di Aries (Exaltation), semangat dan kepercayaan dirimu menyala terang saat kamu punya ruang untuk bergerak mandiri. Kamu tidak suka menunggu izin atau terjebak proses yang bertele-tele; identitasmu terbentuk lewat tindakan nyata dan keberanian mengambil risiko pertama.',
+    strength: 'Inisiatif tinggi, kejujuran lugas, dan daya juang yang cepat memulihkan semangatmu maupun orang di sekitarmu.',
+    shadow: 'Mudah terpancing ketidaksabaran, cepat bosan pada fase rutin, atau mengambil keputusan besar terlalu impulsif.',
+    advice: 'Gunakan keberanianmu untuk membuka pintu, lalu bangun kebiasaan menuntaskan detail akhir dengan tenang.',
+  },
+  Taurus: {
+    summary: 'Kamu adalah pribadi yang kokoh dan menghargai kualitas sejati. Rasa banggamu tumbuh dari hal-hal nyata yang kamu bangun pelan tapi tahan lama.',
+    portrait: 'Sun di Taurus membuat pusat dirimu berjangkar pada ketenangan, konsistensi, dan kemandirian materi. Kamu tidak mudah terombang-ambing tren sesaat; ketika sudah memilih satu komitmen atau karya, kamu merawatnya dengan kesabaran yang jarang dimiliki orang lain.',
+    strength: 'Ketekunan luar biasa, keandalan tinggi, dan selera tajam terhadap kenyamanan serta nilai nyata.',
+    shadow: 'Bisa terlalu keras kepala mempertahankan cara lama atau menunda perubahan penting demi rasa aman.',
+    advice: 'Pertahankan keteguhan prinsipmu, sambil tetap memberi ruang bagi pembaruan sebelum keadaan memaksamu bergeser.',
+  },
+  Gemini: {
+    summary: 'Rasa ingin tahu adalah bahan bakar hidupmu. Kamu paling bersinar saat berpikir cepat, bertukar gagasan, dan menjembatani banyak dunia sekaligus.',
+    portrait: 'Dengan Sun di Gemini, jati dirimu terus berkembang melalui pertanyaan, obrolan bermakna, dan pengalaman yang beragam. Kamu mudah jenuh jika dikurung dalam satu peran sempit karena kecerdasanmu hidup dari variasi dan kebebasan eksplorasi.',
+    strength: 'Keluwesan mental, kepiawaian merangkai kata, dan kemampuan cepat menangkap sudut pandang baru.',
+    shadow: 'Fokus mudah terpecah ke terlalu banyak proyek sekaligus sehingga sebagian ide potensial tertinggal setengah jalan.',
+    advice: 'Pilih satu atau dua gagasan terbaikmu untuk digarap sampai dalam agar kecerdasanmu menghasilkan jejak yang kokoh.',
+  },
+  Cancer: {
+    summary: 'Hatimu adalah kompas utama. Kamu menemukan makna hidup lewat kedekatan tulus, rasa memiliki, dan upaya melindungi hal-hal yang paling kamu cintai.',
+    portrait: 'Sun di Cancer memberi dirimu kepekaan batin yang dalam sekaligus ketangguhan diam-diam. Meski terlihat lembut atau tertutup di awal, tekadmu sangat keras ketika menyangkut keluarga, orang terdekat, atau karya yang punya ikatan emosional bagimu.',
+    strength: 'Intuisi sosial tajam, kesetiaan mendalam, dan kemampuan menciptakan ruang hangat tempat orang merasa pulang.',
+    shadow: 'Mudah menyimpan perasaan terlalu lama, terbawa suasana hati sekitar, atau memilih mundur ke cangkang saat terluka.',
+    advice: 'Ungkapkan kebutuhanmu secara jelas dan pasang batas sehat agar kepedulianmu tidak menguras dirimu sendiri.',
+  },
+  Leo: {
+    summary: 'Kamu hadir untuk membawa kehangatan dan kreativitas. Jati dirimu paling utuh saat berkarya sepenuh hati dan berani tampil autentik.',
+    portrait: 'Sun di Leo (Domicile) menempatkan daya hidupmu di titik paling murni. Kamu memiliki kebanggaan sehat, jiwa pemimpin alami, dan dorongan tulus untuk membuat kehadiranmu berdampak besar serta membesarkan hati orang-orang di sekitarmu.',
+    strength: 'Karisma hangat, kemurahan hati, dan keberanian menaruh tanda tangan personal pada setiap hal yang kamu kerjakan.',
+    shadow: 'Harga diri mudah tersentuh oleh pengabaian atau kritik tajam, atau merasa harus selalu terlihat sempurna di depan publik.',
+    advice: 'Berkaryalah dari kegembiraan hati, bukan semata demi tepuk tangan. Sinarmu paling kuat saat kamu tidak sedang membuktikan apa pun.',
+  },
+  Virgo: {
+    summary: 'Kamu menemukan kebanggaan lewat ketelitian dan manfaat nyata. Bagimu, kualitas sejati terlihat dari detail kecil yang sering dilewatkan orang lain.',
+    portrait: 'Dengan Sun di Virgo, cara kamu membangun jati diri sangat membumi: memperbaiki yang berantakan, mengasah keahlian, dan memastikan kehadiranmu benar-benar membantu. Kamu rendah hati, namun memiliki standar kerja dan integritas yang sangat tinggi.',
+    strength: 'Ketajaman analisis, keandalan yang bisa dipegang, dan kemampuan menyederhanakan hal rumit menjadi rapi.',
+    shadow: 'Kritik batin terlalu keras pada diri sendiri hingga sulit merasa puas, atau cemas berlebihan pada kekurangan minor.',
+    advice: 'Perlakukan dirimu dengan kebaikan yang sama seperti saat kamu membantu orang lain. Kemajuan nyata lebih penting daripada kesempurnaan mutlak.',
+  },
+  Libra: {
+    summary: 'Kamu paling hidup dalam harmoni, keadilan, dan kolaborasi. Jati dirimu terasah lewat cara kamu menyeimbangkan sudut pandang dan membangun relasi setara.',
+    portrait: 'Sun di Libra (Fall) membuat identitasmu tidak suka berjalan secara egois; kamu secara alami peka terhadap dinamika orang lain, etika, dan estetika. Tantangan unikmu adalah menjaga agar keinginan merangkul semua pihak tidak mengaburkan suara dirimu sendiri.',
+    strength: 'Diplomasi elegan, kemampuan melihat keadilan dari dua sisi, dan daya tarik sosial yang menenangkan.',
+    shadow: 'Sering menunda keputusan karena takut menimbulkan konflik, atau terlalu menyesuaikan diri dengan ekspektasi sekitar.',
+    advice: 'Berani mengambil sikap tegas tetap bisa dilakukan dengan santun. Kejujuran pada diri sendiri adalah pondasi harmoni sejati.',
+  },
+  Scorpio: {
+    summary: 'Kamu tidak pernah setengah-setengah. Jati dirimu ditempa lewat kedalaman, kejujuran emosional, dan kemampuan bangkit lebih kuat dari setiap perubahan besar.',
+    portrait: 'Sun di Scorpio memberimu fokus tajam dan daya tahan psikologis yang jarang tergoyahkan. Kamu peka membaca motif tersembunyi di balik permukaan, menghargai kesetiaan penuh, dan selalu mencari kebenaran yang utuh dalam karya maupun hubungan.',
+    strength: 'Determinasi baja, ketajaman intuisi, dan keberanian menghadapi sisi gelap hidup untuk melahirkan pembaruan.',
+    shadow: 'Sulit melepas kendali atau rasa curiga, cenderung menyimpan emosi diam-diam, atau terjebak sikap serba ekstrem.',
+    advice: 'Percayakan sebagian proses pada waktu dan pilih pertempuranmu. Energi dalammu jauh lebih dahsyat saat diarahkan untuk mencipta, bukan bertahan terus-menerus.',
+  },
+  Sagittarius: {
+    summary: 'Kamu adalah pencari makna dan kebebasan. Semangat hidupmu menyala paling terang saat terus belajar, melihat gambaran besar, dan melampaui batas lama.',
+    portrait: 'Dengan Sun di Sagittarius, dirimu butuh visi yang lebih luas daripada rutinitas sempit. Kamu tumbuh lewat pengalaman lintas sudut pandang, kejujuran apa adanya, dan keyakinan kuat bahwa selalu ada kemungkinan baru di depan cakrawala.',
+    strength: 'Optimisme menular, wawasan luas, kejujuran segar, dan kemampuan memberi semangat saat suasana terasa buntu.',
+    shadow: 'Kurang sabar menghadapi detail administratif, bicara terlalu blak-blakan, atau tergoda pindah arah sebelum satu komitmen tuntas.',
+    advice: 'Jangkar kebebasanmu pada satu atau dua tujuan besar yang kamu rawat sampai berbuah nyata.',
+  },
+  Capricorn: {
+    summary: 'Kamu adalah pembangun jangka panjang. Rasa banggamu lahir dari disiplin, tanggung jawab, dan pencapaian konkret yang berdiri kokoh melewati waktu.',
+    portrait: 'Sun di Capricorn memberi kedewasaan alami dan naluri strategis. Kamu tidak terkesan oleh janji manis tanpa bukti; bagimu, integritas dibuktikan lewat konsistensi kerja, ketahanan menghadapi tekanan, dan hasil nyata yang bisa dipertanggungjawabkan.',
+    strength: 'Etos kerja terstruktur, ketenangan mengambil keputusan realistis, dan wibawa yang tumbuh semakin kuat seiring usia.',
+    shadow: 'Terlalu keras menuntut diri sendiri, sulit benar-benar istirahat tanpa merasa bersalah, atau mengukur harga diri hanya dari prestasi.',
+    advice: 'Ingat bahwa hidup bukan hanya daftar target yang harus ditaklukkan, berbagi beban dan menikmati hasil kerjamu juga bagian dari kebijaksanaan.',
+  },
+  Aquarius: {
+    summary: 'Kamu terlahir untuk berpikir merdeka. Jati dirimu paling autentik saat membawa gagasan segar, menjaga otonomi, dan berkontribusi bagi kemajuan bersama.',
+    portrait: 'Sun di Aquarius (Detriment) membuatmu enggan sekadar menyalin jalan orang lain. Kamu melihat hidup dari sudut pandang objektif dan visioner, menghargai kesetaraan, serta sering menangkap pola masa depan lebih awal dibanding lingkungan sekitar.',
+    strength: 'Orisinalitas ide, kemandirian prinsip, dan kepedulian tulus pada kebaikan komunitas yang lebih luas.',
+    shadow: 'Terkadang terasa berjarak secara personal, bersikeras pada logika sendiri, atau memberontak semata-mata agar terlihat berbeda.',
+    advice: 'Jangan takut menunjukkan sisi hangat dan rentanmu. Ide brilianmu akan jauh lebih menyentuh saat dibarengi kedekatan manusiawi.',
+  },
+  Pisces: {
+    summary: 'Kamu bergerak lewat empati, imajinasi, dan kepekaan jiwa. Jati dirimu bersinar ketika kamu menyalurkan rasa welas asih dan kreativitas menjadi makna nyata.',
+    portrait: 'Dengan Sun di Pisces, batas antara dirimu dan suasana sekitar terasa sangat halus. Kamu mampu memahami nuansa batin yang tak terucap, punya daya cipta yang kaya, dan selalu merindukan sesuatu yang lebih dalam daripada sekadar hitungan materi.',
+    strength: 'Empati mendalam, kreativitas mengalir, dan kemampuan menenangkan serta menyembuhkan suasana di sekitarmu.',
+    shadow: 'Mudah kelelahan karena menyerap emosi orang lain, ragu memasang batas tegas, atau memilih menghindar saat realitas terasa keras.',
+    advice: 'Bangun rutinitas harian yang membumi dan batas energi yang jelas agar kepekaanmu menjadi anugerah, bukan beban.',
+  },
+};

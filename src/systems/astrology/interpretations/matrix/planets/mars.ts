@@ -1,0 +1,88 @@
+import { SignReadingMap } from '../types';
+
+export const MARS_SIGN_MATRIX: SignReadingMap = {
+  Aries: {
+    summary: 'Energi aksimu sangat cepat, berani, dan langsung. Saat menginginkan sesuatu, kamu langsung bergerak menembus hambatan tanpa menunggu sempurna.',
+    portrait: 'Mars di Aries (Domicile) memberi kamu stamina dorongan awal yang kuat dan nyali tinggi dalam kompetisi. Kamu tidak suka berkonflik di belakang layar; kalau ada masalah, kamu lebih memilih menyelesaikannya secara terbuka dan cepat selesai.',
+    strength: 'Keberanian bertindak, kecepatan eksekusi, dan kemandirian tinggi saat menghadapi krisis.',
+    shadow: 'Emosi cepat tersulut dan tenaga bisa cepat habis di tengah jalan jika proyek menuntut kesabaran jangka panjang.',
+    advice: 'Arahkan semangat tempurmu pada target yang terukur dan atur napas agar staminamu bertahan sampai garis akhir.',
+  },
+  Taurus: {
+    summary: 'Kamu tidak bergerak tergesa-gesa, tetapi sekali melangkah, daya tahan dan tekadmu hampir mustahil dihentikan oleh rintangan biasa.',
+    portrait: 'Mars di Taurus (Detriment) tidak menyukai reaksi panik atau kerja serabutan. Amarahmu jarang meledak mendadak. Kamu sangat sabar menahan diri, namun jika batasmu terus dilanggar, ketegasanmu sangat keras dan tidak mudah digoyahkan.',
+    strength: 'Stamina jangka panjang yang luar biasa, fokus pada hasil konkret, dan konsistensi eksekusi.',
+    shadow: 'Sulit memulai momentum pertama saat malas atau ragu, dan bisa keras kepala bertahan pada cara kerja lama.',
+    advice: 'Pecah target besar menjadi langkah pertama yang kecil agar mesin ketekunanmu segera menyala.',
+  },
+  Gemini: {
+    summary: 'Senjata utamamu adalah kecerdikan, kelincahan, dan kata-kata. Kamu menyelesaikan tantangan lewat strategi cerdas dan kemampuan multitasking yang cepat.',
+    portrait: 'Mars di Gemini membuat energimu paling aktif saat pikiranmu tertantang. Dalam perdebatan atau konflik, kamu mengandalkan ketajaman argumen dan kecepatan berpikir alih-alih adu otot atau emosi meledak-ledak.',
+    strength: 'Keluwesan taktis, kecepatan beradaptasi, dan kemampuan menangani beberapa jalur kerja secara paralel.',
+    shadow: 'Energi mudah tersebar ke terlalu banyak arah sekaligus, atau ucapan bisa menjadi sarkastik saat kesal.',
+    advice: 'Tentukan satu prioritas utama setiap hari agar kelincahanmu benar-benar menghasilkan terobosan besar.',
+  },
+  Cancer: {
+    summary: 'Tekadmu digerakkan oleh hati dan naluri melindungi. Kamu jarang menyerang secara frontal, tapi daya juangmu luar biasa kuat demi orang atau hal yang kamu cintai.',
+    portrait: 'Mars di Cancer (Fall) menyalurkan energi aksimu secara tidak langsung dan sangat dipengaruhi suasana batin. Ketika kecewa atau marah, kamu cenderung memendam dulu atau bersikap defensif alih-alih langsung berkonfrontasi terbuka.',
+    strength: 'Ketangguhan protektif yang hebat, ketekunan diam-diam, dan kepekaan membaca momentum tepat untuk bertindak.',
+    shadow: 'Rentan menyimpan kekesalan secara pasif-agresif atau kehilangan dorongan kerja saat suasana hati sedang drop.',
+    advice: 'Latih menyatakan ketidaksetujuanmu secara tenang dan langsung sejak awal agar energi juangmu tidak terkuras oleh rasa terpendam.',
+  },
+  Leo: {
+    summary: 'Kamu bertindak dengan keyakinan tinggi, kebanggaan, dan keberanian tampil di depan. Kamu paling bersemangat saat berjuang untuk karya yang membanggakan.',
+    portrait: 'Mars di Leo memberimu dorongan kreatif besar dan naluri kepemimpinan dalam mengambil keputusan. Kamu menyukai tantangan yang memberi ruang kehormatan serta apresiasi nyata, dan berjuang dengan gaya yang terbuka serta bermartabat.',
+    strength: 'Keberanian memimpin, daya cipta yang kuat, dan semangat besar yang mampu menggerakkan tim.',
+    shadow: 'Ego mudah terpancing dalam perdebatan atau merasa sulit menerima kekalahan secara santai.',
+    advice: 'Gunakan kebanggaanmu untuk menjaga standar karya, bukan untuk bertahan pada gengsi saat ada jalan yang lebih cerdas.',
+  },
+  Virgo: {
+    summary: 'Energi kerjamu rapi, presisi, dan sangat efisien. Kamu menaklukkan masalah bukan dengan teriakan, melainkan dengan ketelitian dan perbaikan nyata.',
+    portrait: 'Mars di Virgo membuatmu produktif saat memiliki sistem jelas dan tujuan yang berguna. Ketika kesal, kamu biasanya langsung mencari apa yang salah secara teknis dan memperbaikinya daripada larut dalam drama emosional.',
+    strength: 'Daya eksekusi presisi, ketekunan menyelesaikan detail rumit, dan konsistensi kualitas tinggi.',
+    shadow: 'Mudah stres jika lingkungan berantakan, atau energimu terkuras karena terlalu sibuk mengoreksi hal-hal kecil.',
+    advice: 'Fokus pada 20% pekerjaan yang memberi dampak terbesar agar energimu tidak habis oleh perfeksionisme.',
+  },
+  Libra: {
+    summary: 'Kamu lebih suka menyelesaikan persoalan lewat negosiasi cerdas dan strategi kolaboratif. Konflik terbuka yang kasar bukan gayamu, kecuali menyangkut keadilan.',
+    portrait: 'Mars di Libra (Detriment) selalu menimbang dampak tindakanmu terhadap orang lain sebelum bergerak. Kamu bisa sangat tajam dan gigih saat membela prinsip keadilan, tetapi sering ragu bertindak tegas bila menyangkut kepentingan pribadimu sendiri.',
+    strength: 'Kecerdasan taktis dalam negosiasi, kemampuan memadukan ketegasan dengan sopan santun, dan keberanian membela yang adil.',
+    shadow: 'Sering menunda tindakan karena menimbang terlalu banyak sisi, atau memendam kesal demi menjaga suasana tetap damai.',
+    advice: 'Ambil keputusan tegas tanpa menunggu semua orang setuju 100%. Ketegasan yang sehat justru dihormati.',
+  },
+  Scorpio: {
+    summary: 'Tekadmu tajam, sunyi, dan sangat fokus. Sekali kamu mengunci satu tujuan, kamu sanggup bertahan dan melaju menembus rintangan terberat sekalipun.',
+    portrait: 'Mars di Scorpio (Domicile) memberimu energi kendali diri dan daya tahan psikologis yang luar biasa. Kamu jarang membuang tenaga untuk keributan remeh; kamu mengamati dengan tenang, menyusun strategi matang, dan bergerak penuh intensitas.',
+    strength: 'Fokus laser, stamina mental baja, dan keberanian menghadapi situasi ekstrem tanpa panik.',
+    shadow: 'Cenderung menyimpan dendam lama atau menggunakan kendali diam-diam saat merasa tersakiti.',
+    advice: 'Arahkan intensitas luar biasamu ke proyek transformatif dan lepaskan pertarungan ego yang tidak lagi sepadan.',
+  },
+  Sagittarius: {
+    summary: 'Energi gerakmu melesat saat ada visi besar, kebebasan, dan tantangan baru. Kamu berjuang paling hebat untuk keyakinan dan tujuan yang kamu percayai.',
+    portrait: 'Mars di Sagittarius memberimu semangat petualang dan optimisme tinggi saat menghadapi hambatan. Kamu cepat kehilangan tenaga jika dipaksa bekerja di bawah aturan sempit tanpa makna, namun tak terbendung saat diberi ruang mengejar visi luas.',
+    strength: 'Antusiasme menular, keberanian mengambil lompatan jauh, dan kelincahan melihat solusi alternatif.',
+    shadow: 'Mudah terbakar semangat di awal lalu lupa merawat eksekusi teknis yang membosankan di tahap akhir.',
+    advice: 'Pasangkan lompatan besarmu dengan jadwal tindak lanjut yang konkret agar setiap visimu benar-benar terwujud.',
+  },
+  Capricorn: {
+    summary: 'Ambisimu terukur, disiplin, dan tak kenal menyerah. Kamu mengolah energi menjadi prestasi nyata lewat perencanaan matang dan kerja keras konsisten.',
+    portrait: 'Mars di Capricorn (Exaltation) adalah salah satu posisi aksi paling tangguh. Kamu tidak menyia-nyiakan tenaga pada ledakan emosi sesaat; kamu mengelola stamina seperti pelari maraton yang tahu persis cara menaklukkan puncak demi puncak.',
+    strength: 'Kendali diri luar biasa, daya eksekusi strategis, dan kemampuan meraih target besar secara konsisten.',
+    shadow: 'Rentan terlalu memforsir diri sendiri hingga kelelahan, atau bersikap terlalu keras pada orang yang ritmenya lebih santai.',
+    advice: 'Jadwalkan pemulihan dengan disiplin yang sama seperti jadwal kerjamu. Stamina jangka panjang adalah aset terbesarmu.',
+  },
+  Aquarius: {
+    summary: 'Kamu bergerak dengan caramu sendiri, tidak suka diperintah secara kaku, paling bersemangat saat memecahkan masalah unik atau memperjuangkan perubahan positif.',
+    portrait: 'Mars di Aquarius menyalurkan energimu lewat inovasi, kolaborasi setara, dan terobosan di luar kebiasaan. Dalam konflik, kamu cenderung tetap berkepala dingin dan melawan lewat logika atau prinsip daripada amarah personal.',
+    strength: 'Orisinalitas strategi, ketenangan objektif saat krisis, dan keberanian menantang sistem yang usang.',
+    shadow: 'Bisa keras kepala menolak arahan semata karena ingin bebas, atau tindakanmu sulit ditebak oleh rekan tim.',
+    advice: 'Komunikasikan rencana unikmu dengan jelas agar orang di sekitarmu bisa ikut mendukung terobosan yang kamu bangun.',
+  },
+  Pisces: {
+    summary: 'Energi aksimu mengalir mengikuti inspirasi, empati, dan momentum batin. Kamu paling kuat berkarya saat hatimu tergerak oleh makna, seni, atau keinginan menolong.',
+    portrait: 'Mars di Pisces tidak cocok dengan gaya kerja agresif penuh tekanan kasar. Kamu bergerak secara luwes, intuitif, dan kreatif, sering menemukan jalan memutar yang halus untuk menyelesaikan masalah tanpa perlu benturan keras.',
+    strength: 'Kreativitas aksi, ketahanan empatik, dan kemampuan bekerja mengalir tanpa menimbulkan gesekan.',
+    shadow: 'Motivasi naik-turun mengikuti suasana hati, mudah menunda saat tujuan terasa kabur, atau menghindari konfrontasi yang perlu.',
+    advice: 'Tentukan batas waktu kecil dan jaga alasan batin di balik tugasmu agar aliran kreatifmu konsisten menghasilkan karya nyata.',
+  },
+};

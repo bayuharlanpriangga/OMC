@@ -23,7 +23,7 @@ export function mapAstrologyResult(
       title: `Solar Vitality in ${sun.sign}`,
       category: 'Core Identity & Life Force',
       summary: `The Sun represents the conscious ego, self-expression, and core vitality in ${sun.sign}.`,
-      content: `With your Sun at ${sun.degree}°${sun.minute}' ${sun.sign}${sun.house ? ` in the ${getOrdinal(sun.house)} House` : ''}, your conscious purpose radiates through ${getSignKeywords(sun.sign)}. This is the central engine of your individuality—how you create meaning, assert your will, and build lasting legacy.`,
+      content: `With your Sun at ${sun.degree}°${sun.minute}' ${sun.sign}${sun.house ? ` in the ${getOrdinal(sun.house)} House` : ''}, your conscious purpose radiates through ${getSignKeywords(sun.sign)}. This is the central engine of your individuality: how you create meaning, assert your will, and build lasting legacy.`,
       keywords: [sun.sign, `${sun.element} Element`, `${sun.modality} Modality`],
       highlights: [
         { label: 'Degree', value: `${sun.degree}° ${sun.minute}'` },

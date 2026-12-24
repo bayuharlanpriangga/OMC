@@ -1,0 +1,88 @@
+import { SignReadingMap } from '../types';
+
+export const PLUTO_SIGN_MATRIX: SignReadingMap = {
+  Aries: {
+    summary: 'Daya transformasimu berpusat pada keberanian membentuk ulang jati diri. Kamu bangkit paling kuat saat mengambil kendali penuh atas arah hidupmu sendiri.',
+    portrait: 'Pluto di Aries memberi kamu tekad perintis yang sangat intens. Ketika menghadapi titik balik besar, kamu tidak menunggu diselamatkan. Kamu meruntuhkan versi lama dirimu dan melangkah keluar jauh lebih berani.',
+    strength: 'Ketangguhan personal, nyali memulai ulang dari nol, dan daya juang yang tak mudah dipatahkan.',
+    shadow: 'Kecenderungan memaksakan kehendak secara keras saat merasa terancam atau kehilangan kendali.',
+    advice: 'Gunakan kekuatan besarmu untuk memimpin perubahan yang sehat, bukan untuk menang dalam setiap pertarungan ego.',
+  },
+  Taurus: {
+    summary: 'Transformasi terdalammu menyentuh rasa aman, nilai hidup, dan kemandirian materi. Kamu belajar menemukan kekuatan yang tidak goyah meski keadaan berubah.',
+    portrait: 'Pluto di Taurus (Detriment) membuatmu sangat serius menjaga hal yang kamu nilai berharga. Pelajaran hidupmu sering mengajakmu melepaskan keterikatan materi yang usang agar kamu menemukan ketangguhan dari nilai dirimu sendiri.',
+    strength: 'Ketahanan luar biasa dalam membangun kekayaan/karya nyata dan kesetiaan yang amat dalam.',
+    shadow: 'Sangat berat melepaskan hal yang sudah nyaman meski waktunya berubah telah tiba.',
+    advice: 'Keluwesan melepas hal lama justru membuka ruang bagi kestabilan baru yang jauh lebih kokoh.',
+  },
+  Gemini: {
+    summary: 'Kekuatan transformasimu ada pada kata-kata, cara berpikir, dan keberanian membongkar kebenaran di balik informasi yang beredar.',
+    portrait: 'Pluto di Gemini membuat pikiranmu sangat tajam menyelidiki pola tersembunyi. Ucapan dan tulisanmu membawa bobot psikologis yang mampu mengubah cara orang memandang persoalan secara mendalam.',
+    strength: 'Daya analisis menembus permukaan, kekuatan persuasi, dan kelincahan memperbarui pola pikir.',
+    shadow: 'Pikiran mudah terobsesi pada satu informasi atau menggunakan kata-kata terlalu tajam saat bertahan diri.',
+    advice: 'Arahkan ketajaman pikiranmu untuk mencerahkan dan menyembuhkan percakapan, bukan sekadar membongkar kelemahan.',
+  },
+  Cancer: {
+    summary: 'Kedalaman jiwamu tertambat pada keluarga, akar emosional, dan upaya menyembuhkan pola lama agar generasi atau lingkaranmu tumbuh lebih aman.',
+    portrait: 'Pluto di Cancer membuat ikatan batin dan loyalitasmu sangat intens. Kamu sering menjadi sosok yang memutus pola emosional lama dalam keluarga dan membangun fondasi rasa aman yang jauh lebih jujur serta tangguh.',
+    strength: 'Ketahanan emosional luar biasa, kesetiaan penuh perlindungan, dan kepekaan psikologis mendalam.',
+    shadow: 'Sangat protektif hingga sulit melepas kendali atas orang tersayang atau menyimpan luka batin terlalu lama.',
+    advice: 'Mencintai secara dalam juga berarti memberi ruang bagi orang terdekat bertumbuh dengan jalannya sendiri.',
+  },
+  Leo: {
+    summary: 'Daya transformasimu bersinar lewat keberanian berkarya autentik dan kepemimpinan yang menggerakkan perubahan besar di sekitar.',
+    portrait: 'Pluto di Leo (Exaltation) memberimu magnetisme kreatif dan dorongan kuat meninggalkan warisan bermakna. Kamu belajar mengubah kebutuhan akan pengakuan luar menjadi kekuatan hati yang tulus dan tak tergoyahkan.',
+    strength: 'Karisma mendalam, daya cipta yang kuat, dan keberanian memimpin pembaruan.',
+    shadow: 'Konflik ego atau keinginan memegang panggung kendali terlalu ketat saat merasa tidak dihargai.',
+    advice: 'Kepemimpinan terbesarmu lahir saat kamu memakai kekuatanmu untuk memberdayakan cahaya orang lain.',
+  },
+  Virgo: {
+    summary: 'Kamu melakukan pembaruan mendalam lewat ketelitian, penyembuhan sistem, dan kemampuan memperbaiki akar masalah yang diabaikan orang lain.',
+    portrait: 'Pluto di Virgo membuatmu sangat fokus saat membedah cara kerja, kesehatan, dan kebiasaan hidup. Kamu tidak puas pada tambal sulam. Kamu ingin merapikan persoalan sampai tuntas dari akarnya.',
+    strength: 'Ketajaman diagnostik, disiplin transformasi diri, dan dedikasi tinggi pada kualitas nyata.',
+    shadow: 'Obsesi mengontrol detail kecil atau kritik batin yang kelewat keras saat sesuatu terasa berantakan.',
+    advice: 'Fokus pada perbaikan esensial dan izinkan proses pemulihan berjalan bertahap dengan tenang.',
+  },
+  Libra: {
+    summary: 'Titik balik terdalam dalam hidupmu paling sering hadir lewat relasi. Kamu ditempa membangun kemitraan yang jujur, setara, dan bebas dari permainan kuasa.',
+    portrait: 'Pluto di Libra membuat hubungan satu-lawan-satu bukan sekadar basa-basi bagimu, melainkan cermin transformasi jiwa. Kamu belajar melepaskan ketergantungan semu demi membangun koneksi yang benar-benar matang dan saling menguatkan.',
+    strength: 'Kepekaan tinggi membaca dinamika kekuasaan dalam relasi dan kemampuan menciptakan keadilan sejati.',
+    shadow: 'Tarik-menarik antara menjaga harmoni di luar dan menyimpan intensitas/tuntutan besar di dalam hati.',
+    advice: 'Relasi yang sehat berdiri di atas dua pribadi utuh. Kejujuran batas dirimu justru menjaga keseimbangan sejati.',
+  },
+  Scorpio: {
+    summary: 'Kamu memiliki daya tahan psikologis dan ketajaman batin paling kuat. Setiap krisis besar dalam hidupmu hampir selalu menjadi gerbang kelahiran kembali.',
+    portrait: 'Pluto di Scorpio (Domicile) menempatkan kekuatan transformasimu di akarnya sendiri. Kamu peka membaca kejujuran maupun kepalsuan dalam sekejap, berani menyelam ke sisi terdalam hidup, dan sanggup bangkit lebih bijaksana dari badai apa pun.',
+    strength: 'Ketangguhan mental tak tertandingi, intuisi tajam menembus topeng, dan kemampuan regenerasi total.',
+    shadow: 'Intensitas emosi yang berat, sulit memaafkan pengkhianatan, atau naluri bertahan dengan kendali mutlak.',
+    advice: 'Gunakan kedalamanmu untuk menyembuhkan dan membangun. Melepaskan dendam mengembalikan kekuatan penuh ke tanganmu.',
+  },
+  Sagittarius: {
+    summary: 'Transformasimu terjadi lewat pergeseran cara pandang. Kamu terus membongkar keyakinan lama yang sempit demi menemukan kebenaran hidup yang lebih luas dan autentik.',
+    portrait: 'Pluto di Sagittarius memberimu semangat mendalam dalam mencari makna, filosofi, dan kebebasan sejati. Setiap pengalaman lintas budaya atau studi serius sering mengubah peta hidupmu secara menyeluruh.',
+    strength: 'Visi transformatif yang kuat, keberanian menantang dogma usang, dan keyakinan hidup yang dalam.',
+    shadow: 'Terkadang terlalu fanatik membela satu kebenaran sebelum membuka ruang bagi sudut pandang lain.',
+    advice: 'Biarkan kebijaksanaanmu terus bertumbuh rendah hati. Kebenaran sejati selalu meluaskan hati, bukan menyempitkannya.',
+  },
+  Capricorn: {
+    summary: 'Kamu membawa daya bangun dan ketahanan besar di dunia nyata. Kamu ditempa merombak struktur karier, otoritas, dan fondasi hidup agar berdiri jauh lebih kokoh.',
+    portrait: 'Pluto di Capricorn membuatmu tidak takut pada tanggung jawab berat atau perombakan jangka panjang. Kamu melihat celah dalam sistem yang rapuh dan punya keteguhan untuk membangun otoritasmu sendiri dari dasar yang kuat.',
+    strength: 'Daya tahan ambisi yang tinggi, strategi matang, dan kemampuan memimpin perubahan struktural besar.',
+    shadow: 'Terlalu keras mengejar kendali/status hingga melupakan kehangatan hidup dan waktu istirahat.',
+    advice: 'Bangun puncak prestasimu di atas integritas dan keseimbangan batin agar kekuatanmu benar-benar lestari.',
+  },
+  Aquarius: {
+    summary: 'Kekuatan pembaruanmu tertuju pada ide masa depan, teknologi, dan keberanian membebaskan diri maupun komunitas dari sistem yang tidak lagi relevan.',
+    portrait: 'Pluto di Aquarius (Fall) mengarahkan intensitasmu ke ruang gagasan kolektif dan otonomi individu. Kamu terdorong mematahkan batasan lama dan menciptakan pola kolaborasi baru yang lebih jujur serta setara.',
+    strength: 'Visi perubahan zaman yang tajam, kemandirian prinsip, dan kekuatan menggerakkan komunitas.',
+    shadow: 'Bisa terlalu dingin secara personal saat fokus pada ideal besar atau bersikeras pada visi sendiri.',
+    advice: 'Pastikan setiap pembaruan besar yang kamu dorong tetap berakar pada empati terhadap manusia nyata.',
+  },
+  Pisces: {
+    summary: 'Transformasimu berlangsung sangat halus di kedalaman jiwa, melalui pelepasan pola lama, kreativitas murni, dan kebangkitan empati yang menyembuhkan.',
+    portrait: 'Pluto di Pisces membuat batas batinmu sangat peka terhadap arus kolektif dan makna spiritual. Kamu mengalami pembaruan hidup terdalam saat berani melepas rasa takut tak kasatmata dan percaya penuh pada kebijaksanaan intuisimu.',
+    strength: 'Kedalaman spiritual, kreativitas yang menyentuh jiwa, dan daya pulih batin yang luar biasa lembut.',
+    shadow: 'Rentan merasa kewalahan oleh beban batin tak terjelaskan atau mencari pelarian saat lelah.',
+    advice: 'Salurkan kepekaan terdalammu ke karya kreatif, refleksi, atau pelayanan yang memiliki batas sehat.',
+  },
+};

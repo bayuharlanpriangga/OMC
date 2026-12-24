@@ -1,0 +1,88 @@
+import { SignReadingMap } from '../types';
+
+export const MERCURY_SIGN_MATRIX: SignReadingMap = {
+  Aries: {
+    summary: 'Pikiranmu bekerja secepat kilat. Kamu berbicara lugas, langsung ke inti masalah, dan cepat mengambil kesimpulan tanpa berputar-putar.',
+    portrait: 'Mercury di Aries membuatmu gemar berdebat secara sehat dan menyukai gagasan yang bisa langsung dieksekusi. Kamu tidak sabar mendengar penjelasan bertele-tele dan selalu menjadi yang pertama menyuarakan ide segar di dalam rapat.',
+    strength: 'Ketegasan verbal, kecepatan mengambil keputusan, dan keberanian menyampaikan kebenaran secara langsung.',
+    shadow: 'Mudah menyela pembicaraan atau melontarkan ucapan terlalu tajam sebelum seluruh fakta terkumpul.',
+    advice: 'Beri ruang beberapa detik untuk mendengar lawan bicara sampai tuntas agar ketajaman pikiranmu semakin dihargai.',
+  },
+  Taurus: {
+    summary: 'Cara berpikirmu tenang, terukur, dan praktis. Kamu mungkin butuh waktu lebih lama untuk memutuskan, tapi sekali yakin, pendapatmu sangat kokoh.',
+    portrait: 'Mercury di Taurus tidak mudah terkecoh oleh teori muluk tanpa bukti nyata. Kamu mencerna informasi secara berurutan, mengingat detail konkret dengan sangat baik, dan berbicara dengan nada yang menenangkan serta meyakinkan.',
+    strength: 'Ketelitian berpikir, daya ingat jangka panjang yang kuat, dan kemampuan menyaring ide mana yang benar-benar bisa dijalankan.',
+    shadow: 'Bisa terlalu lambat mengubah pendapat meski fakta baru sudah muncul karena kamu menghargai kepastian.',
+    advice: 'Gunakan ketenangan berpikirmu untuk menguji ide baru tanpa langsung menolaknya sebelum dicoba.',
+  },
+  Gemini: {
+    summary: 'Otakmu seperti jaringan cepat yang selalu terhubung. Kamu mahir merangkai kata, menangkap pola cepat, dan menyesuaikan gaya bicara dengan siapa pun.',
+    portrait: 'Mercury di Gemini (Domicile) berada di kekuatan puncaknya. Rasa ingin tahumu meluas ke berbagai bidang, kamu cepat memahami konsep baru, dan hampir selalu punya cara kreatif atau jenaka untuk menjelaskan hal rumit.',
+    strength: 'Kecerdasan verbal luar biasa, kelincahan berpikir, dan kemampuan belajar lintas disiplin dengan cepat.',
+    shadow: 'Pikiran mudah melompat-lompat sehingga sulit diam di satu topik lama, atau terlalu banyak informasi membuatmu gelisah.',
+    advice: 'Tulis dan saring ide terbaikmu agar kecerdasanmu tidak habis hanya di obrolan, melainkan mewujud menjadi karya tuntas.',
+  },
+  Cancer: {
+    summary: 'Cara berpikirmu sangat dipengaruhi intuisi, ingatan, dan rasa. Kamu tidak hanya mendengar kata-kata, tapi juga nada emosi di baliknya.',
+    portrait: 'Mercury di Cancer memberimu daya ingat emosional yang tajam dan gaya komunikasi yang hangat serta protektif. Kamu pandai membaca apa yang sebenarnya dirasakan orang lain meski mereka tidak mengucapkannya secara gamblang.',
+    strength: 'Komunikasi penuh empati, ingatan kuat terhadap cerita personal, dan kepekaan membaca konteks tersirat.',
+    shadow: 'Mudah mengambil komentar netral secara terlalu personal, atau sulit berpikir objektif saat suasana hati sedang tersentuh.',
+    advice: 'Pisahkan fakta dari asumsi emosional saat menerima masukan agar ketajaman intuisimu selalu seimbang dengan logika.',
+  },
+  Leo: {
+    summary: 'Gaya bicaramu hangat, ekspresif, dan meyakinkan. Kamu pandai bercerita dan membuat gagasanmu terasa hidup serta menginspirasi.',
+    portrait: 'Dengan Mercury di Leo, pikiranmu berfokus pada gambaran besar dan pesan yang berkesan. Kamu berbicara dari hati dengan keyakinan tinggi, sehingga orang mudah tertarik mendengarkan presentasi atau ceritamu.',
+    strength: 'Kemampuan storytelling memikat, keberanian menyuarakan visi, dan karisma dalam komunikasi publik.',
+    shadow: 'Kadang terlalu melekatkan harga diri pada pendapat sendiri sehingga sulit menerima koreksi di depan umum.',
+    advice: 'Dengarkan masukan dengan lapang dada. Ketika pikiran besarmu dipadukan dengan kerendahan hati, pengaruhmu berlipat ganda.',
+  },
+  Virgo: {
+    summary: 'Pikiranmu tajam, rapi, dan analitis. Kamu secara alami melihat celah logika, merapikan data berantakan, dan menyusun solusi yang sangat akurat.',
+    portrait: 'Mercury di Virgo (Domicile) adalah mesin analisis terbaik di zodiak. Kamu tidak mudah puas dengan jawaban dangkal; kamu memeriksa fakta, membandingkan detail, dan menjelaskan gagasan dengan struktur yang jernih serta efisien.',
+    strength: 'Presisi berpikir, kemampuan problem-solving sistematis, dan komunikasi yang jelas serta bisa diandalkan.',
+    shadow: 'Rentan overthinking, terjebak detail kecil hingga lupa gambaran besar, atau terdengar terlalu kritis saat memberi masukan.',
+    advice: 'Sampaikan ketajaman analisismu dengan nada membangun dan tahu kapan harus berhenti menganalisis lalu mulai mengeksekusi.',
+  },
+  Libra: {
+    summary: 'Kamu berpikir secara seimbang dan diplomatis. Sebelum berpendapat, kamu hampir selalu menimbang berbagai sisi agar keputusanmu terasa adil.',
+    portrait: 'Mercury di Libra membuat caramu berbicara terdengar halus, terstruktur, dan enak didengar. Kamu unggul dalam negosiasi, mediasi, serta merumuskan ide dengan mempertimbangkan dampaknya bagi semua pihak terlibat.',
+    strength: 'Kefasihan berdiplomasi, objektivitas dalam menimbang dua sisi, dan gaya komunikasi yang elegan.',
+    shadow: 'Sering berlama-lama menimbang pro-kontra sampai sulit mengambil keputusan cepat, atau menghaluskan kebenaran terlalu jauh.',
+    advice: 'Berani menyimpulkan satu pilihan yang jelas lebih membantu semua pihak daripada terus menggantung keputusan.',
+  },
+  Scorpio: {
+    summary: 'Pikiranmu tajam seperti detektif. Kamu tidak mudah percaya kulit luar dan selalu menggali sampai menemukan akar persoalan yang sesungguhnya.',
+    portrait: 'Mercury di Scorpio memberimu fokus mendalam dan keberanian membicarakan topik yang sering dihindari orang lain. Kamu jarang bicara basa-basi; sekali berkomentar, analisismu biasanya langsung mengenai inti terdalam.',
+    strength: 'Kemampuan riset luar biasa, ketajaman membaca motif tersembunyi, dan ketekunan memecahkan masalah pelik.',
+    shadow: 'Pikiran mudah terpaku pada kecurigaan atau skenario terburuk, atau ucapanmu terdengar terlalu menusuk saat kesal.',
+    advice: 'Arahkan daya selidikmu untuk memahami dan membangun solusi, bukan untuk mengulang rasa curiga dalam kepala.',
+  },
+  Sagittarius: {
+    summary: 'Pikiranmu luas, filosofis, dan penuh rasa ingin tahu. Kamu senang menghubungkan ide besar, makna hidup, dan wawasan lintas budaya.',
+    portrait: 'Mercury di Sagittarius (Detriment) tidak betah terjebak di detail teknis yang sempit; kekuatanmu ada pada visi, sintesis makna, dan kejujuran berbicara apa adanya. Kamu belajar paling cepat lewat diskusi mendalam dan pengalaman langsung.',
+    strength: 'Wawasan luas, kemampuan melihat pola besar, dan gaya bicara jujur yang membangkitkan semangat.',
+    shadow: 'Terkadang melompati detail penting, kurang sabar mengecek fakta kecil, atau keceplosan terlalu blak-blakan.',
+    advice: 'Pasangkan visi besarmu dengan pengecekan detail praktis sebelum menyampaikan janji atau kesimpulan akhir.',
+  },
+  Capricorn: {
+    summary: 'Cara berpikirmu strategis, realistis, dan terarah. Kamu menyaring informasi berdasarkan kegunaan nyata dan dampaknya dalam jangka panjang.',
+    portrait: 'Mercury di Capricorn membuatmu jarang berbicara tanpa persiapan. Kamu menyusun argumen langkah demi langkah, menghargai data yang teruji, dan memiliki ketenangan mental yang membuatmu sangat andal dalam perencanaan kompleks.',
+    strength: 'Pemikiran terstruktur, disiplin belajar, dan kredibilitas tinggi setiap kali kamu menyampaikan pendapat.',
+    shadow: 'Bisa terlalu pesimis melihat risiko terlebih dahulu, atau kurang memberi ruang bagi ide spontan yang belum teruji.',
+    advice: 'Seimbangkan kehati-hatian strategismu dengan sedikit ruang bermain bagi gagasan kreatif di luar pola biasa.',
+  },
+  Aquarius: {
+    summary: 'Pikiranmu progresif, independen, dan sering melompat jauh ke depan. Kamu melihat solusi cerdas yang tidak terpikirkan oleh cara konvensional.',
+    portrait: 'Dengan Mercury di Aquarius, kamu mampu melihat persoalan secara objektif tanpa bias emosional berlebihan. Kamu tertarik pada sistem, teknologi, ide kemanusiaan, dan tidak takut mempertahankan argumen yang berbeda dari arus utama.',
+    strength: 'Kreativitas intelektual tinggi, objektivitas tajam, dan kemampuan merancang konsep inovatif.',
+    shadow: 'Terkadang keras kepala pada teori sendiri atau lupa menerjemahkan ide canggihmu ke bahasa sederhana bagi orang lain.',
+    advice: 'Pastikan lawan bicaramu menangkap jembatan logika di balik ide brilianmu agar gagasanmu mudah diterima dan dijalankan.',
+  },
+  Pisces: {
+    summary: 'Pikiranmu bekerja lewat imajinasi, simbol, dan intuisi. Kamu sering menangkap jawaban secara utuh sebelum sempat menjelaskannya dengan rumus kaku.',
+    portrait: 'Mercury di Pisces (Detriment) membuatmu lebih kuat dalam pola pikir kreatif, metafora, musik, dan empati dibanding hafalan mekanis. Cara bicaramu lembut dan mampu menyentuh hati orang lewat cerita atau nuansa rasa.',
+    strength: 'Daya imajinasi tinggi, kepekaan artistik dalam berbahasa, dan intuisi yang sering tepat secara mengejutkan.',
+    shadow: 'Mudah terdistraksi, kesulitan merapikan detail teknis yang kering, atau kalimatmu terasa kurang tegas saat diminta kepastian.',
+    advice: 'Catat inspirasi spontanmu dan gunakan kerangka sederhana agar ide-ide indahmu bisa dipahami jelas oleh orang lain.',
+  },
+};
