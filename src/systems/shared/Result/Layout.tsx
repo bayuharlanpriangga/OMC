@@ -4,7 +4,7 @@ import {
   OriasAstrologyIcon,
   OriasBaziArtwork,
   OriasInterpretationProvider,
-  OriasMetaphysicsLibraryCard,
+  OriasLibraryCard,
   OriasNumerologyArtwork,
   OriasPageStage,
   OriasSvgIcon,
@@ -155,7 +155,7 @@ export const ResultLayout: React.FC<ResultLayoutProps> = ({
 
           {/* Dedicated Enchanted Scroll Library CTA */}
           <div className="pt-1 sm:pt-2">
-            <OriasMetaphysicsLibraryCard
+            <OriasLibraryCard
               category={libraryMeta.category}
               title={libraryTitle}
               excerpt={libraryDescription}

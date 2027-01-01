@@ -35,7 +35,14 @@ import {
 } from '../types';
 import { calculateBaZi } from '../calculators';
 import { extractBannerProfile, ResultBannerActions } from '../../shared/Result/HeaderBanner';
-import { ResultInterpretations, ResultLayout, SystemResultPageProps } from '../../shared/Result/Layout';
+import { ResultLayout, SystemResultPageProps } from '../../shared/Result/Layout';
+import {
+  buildInteractionInterpretation,
+  buildPillarInterpretation,
+  buildShenShaInterpretation,
+  buildTenGodInterpretation,
+  buildWuXingInterpretation,
+} from '../interpretations';
 
 type BaZiTabId = 'elements' | 'shensha' | 'interactions';
 
@@ -139,15 +146,15 @@ export const BaZiResult: React.FC<SystemResultPageProps<BaZiCalculationResult>> 
     : undefined;
 
   const oriasPillars = useMemo<OriasBaziPillarEntry[]>(() => {
-    const ordered: Array<{ pillar: BaZiPillar; isDayMaster: boolean }> = [
-      { pillar: pillars.year, isDayMaster: false },
-      { pillar: pillars.month, isDayMaster: false },
-      { pillar: pillars.day, isDayMaster: true },
-      { pillar: pillars.hour, isDayMaster: false },
+    const ordered: Array<{ key: PillarKey; pillar: BaZiPillar; isDayMaster: boolean }> = [
+      { key: 'Year', pillar: pillars.year, isDayMaster: false },
+      { key: 'Month', pillar: pillars.month, isDayMaster: false },
+      { key: 'Day', pillar: pillars.day, isDayMaster: true },
+      { key: 'Hour', pillar: pillars.hour, isDayMaster: false },
     ];
 
     const out: OriasBaziPillarEntry[] = [];
-    for (const { pillar, isDayMaster } of ordered) {
+    for (const { key, pillar, isDayMaster } of ordered) {
       if (pillar.isUnknown || !pillar.heavenlyStem || !pillar.earthlyBranch) continue;
       const cfg = PILLAR_CONFIG[pillar.title];
       const stemSym = getBaziSymbolByHanzi(pillar.heavenlyStem.chinese);
@@ -187,10 +194,11 @@ export const BaZiResult: React.FC<SystemResultPageProps<BaZiCalculationResult>> 
           ? `${pillar.lifeStage.name} · ${pillar.lifeStage.chinese}`
           : undefined,
         isDayMaster,
+        interpretation: buildPillarInterpretation(key, pillar, data),
       });
     }
     return out;
-  }, [pillars]);
+  }, [data, pillars]);
 
   const constitution = useMemo(
     () => ({
@@ -230,8 +238,9 @@ export const BaZiResult: React.FC<SystemResultPageProps<BaZiCalculationResult>> 
         : unfavorableElements.includes(elem)
           ? 'unfavorable'
           : 'neutral',
+      interpretation: buildWuXingInterpretation(elem, data),
     }));
-  }, [elementPercentages, favorableElements, tenGodsGroupSummary, unfavorableElements]);
+  }, [data, elementPercentages, favorableElements, tenGodsGroupSummary, unfavorableElements]);
 
   const tenGodEntries = useMemo<OriasBaziTenGodEntry[]>(
     () =>
@@ -245,8 +254,9 @@ export const BaZiResult: React.FC<SystemResultPageProps<BaZiCalculationResult>> 
         polarity: DIRECT_TEN_GODS.has(tg.id) ? 'Direct' : 'Indirect',
         percent: tg.percentage,
         pillars: tg.pillars.map((p) => PILLAR_SHORT_ID[p]),
+        interpretation: buildTenGodInterpretation(tg, data),
       })),
-    [tenGodsDistribution]
+    [data, tenGodsDistribution]
   );
 
   const shenShaEntries = useMemo<OriasBaziShenShaEntry[]>(
@@ -260,8 +270,9 @@ export const BaZiResult: React.FC<SystemResultPageProps<BaZiCalculationResult>> 
         source: `Pilar: ${star.pillars.map((p) => PILLAR_SHORT_ID[p]).join(', ')} · ${star.triggerBasis}`,
         tier: SHEN_SHA_TIER_MAP[star.tier || 'Support'],
         polarity: SHEN_SHA_NATURE_MAP[star.nature],
+        interpretation: buildShenShaInterpretation(star, data),
       })),
-    [shenSha]
+    [data, shenSha]
   );
 
   const interactionRows = useMemo<OriasBaziInteractionRow[]>(() => {
@@ -291,10 +302,11 @@ export const BaZiResult: React.FC<SystemResultPageProps<BaZiCalculationResult>> 
         nature: item.nature === 'Challenging' ? 'challenging' : 'harmonious',
         resultElement: item.resultElement ? ELEMENT_TO_ORIAS[item.resultElement] : undefined,
         summary: item.summary,
+        interpretation: buildInteractionInterpretation(item, data),
       });
     }
     return out;
-  }, [interactions]);
+  }, [data, interactions]);
 
   const tabs = useMemo<readonly OriasTabOption<BaZiTabId>[]>(
     () => [
@@ -400,9 +412,6 @@ export const BaZiResult: React.FC<SystemResultPageProps<BaZiCalculationResult>> 
           )}
         </OriasTabPanel>
       </section>
-
-      {/* Interpretations */}
-      <ResultInterpretations interpretations={result.interpretations} idPrefix="bazi" />
     </ResultLayout>
   );
 };

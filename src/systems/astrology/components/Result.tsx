@@ -22,7 +22,8 @@ import {
   type OriasBirthChartPlacement,
 } from '@bayuharlanpriangga/orias-ui';
 import { AstrologyCalculationResult } from '../types';
-import { downloadSvgAsPng, findPrimaryChartSvg } from '../../shared/export-chart-png';
+import { downloadAstrologyChartSheetPng } from '../export/chart-sheet-png';
+import { findPrimaryChartSvg } from '../../shared/export-chart-png';
 import { extractBannerProfile, ResultBannerActions } from '../../shared/Result/HeaderBanner';
 import { ResultLayout, SystemResultPageProps } from '../../shared/Result/Layout';
 import {
@@ -293,7 +294,7 @@ export const AstrologyResult: React.FC<SystemResultPageProps<AstrologyCalculatio
     setDownloading(true);
     try {
       const name = (result.profiles[0]?.name || 'chart').replace(/\s+/g, '-').toLowerCase();
-      await downloadSvgAsPng(svg, `metaphysica-astrology-${name}.png`);
+      await downloadAstrologyChartSheetPng(svg, result, `metaphysica-astrology-${name}.png`);
     } catch (err) {
       console.error('Gagal mengunduh chart:', err);
     } finally {

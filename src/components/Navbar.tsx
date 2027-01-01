@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import {
-  OriasAstrologyIcon,
   OriasAvatar,
   OriasButton,
   OriasFloatingHeader,
@@ -9,6 +8,7 @@ import {
   type OriasSideNavItem,
 } from '@bayuharlanpriangga/orias-ui';
 import { User as SupabaseUser } from '@supabase/supabase-js';
+import { OriasLogo } from './OriasLogo';
 
 export type AppNavTab = 'home' | 'library' | 'result' | 'login';
 
@@ -208,11 +208,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         brand={{
           title: 'Orias',
           ariaLabel: 'Orias Beranda',
-          logo: (
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl border border-[#93D2FF]/80 bg-gradient-to-br from-[#EFEAFE] via-[#E5F4FF] to-[#FFF8D4]">
-              <OriasAstrologyIcon id="sun" size={18} active showSpark />
-            </span>
-          ),
+          logo: <OriasLogo size={28} />,
           onClick: () => {
             setMobileMenuOpen(false);
             onNavigate('home');

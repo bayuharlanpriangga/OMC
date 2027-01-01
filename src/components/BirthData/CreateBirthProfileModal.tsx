@@ -8,7 +8,7 @@ import {
   OriasRadioGroup,
   OriasBanner,
   OriasButton,
-  OriasSpinner,
+  OriasLoader,
   OriasCard,
   OriasSvgIcon,
   parseOriasTime,
@@ -539,7 +539,7 @@ export const CreateBirthProfileModal: React.FC<CreateBirthProfileModalProps> = (
                     />
                     <div className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center justify-center text-[#545A6E]">
                       {isSearchingCity ? (
-                        <OriasSpinner size="sm" />
+                        <OriasLoader size="xs" />
                       ) : (
                         <OriasSvgIcon id="search" size={16} />
                       )}
@@ -550,7 +550,7 @@ export const CreateBirthProfileModal: React.FC<CreateBirthProfileModalProps> = (
                     <div className="orias-dropdown-prism relative z-20 mt-2 max-h-56 overflow-y-auto rounded-2xl border border-[#D4DBE6] bg-white p-1.5 shadow-[0_14px_34px_rgba(26,20,41,0.12)]">
                       {isSearchingCity ? (
                         <div className="flex items-center justify-center gap-2.5 py-4 text-xs font-medium text-[#545A6E]">
-                          <OriasSpinner size="sm" />
+                          <OriasLoader size="xs" />
                           Mencari koordinat kota...
                         </div>
                       ) : cityOptions.length === 0 ? (

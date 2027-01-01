@@ -31,26 +31,36 @@ export function findPrimaryChartSvg(container: HTMLElement | null): SVGSVGElemen
   return best;
 }
 
-/** Ekspor elemen <svg> chart ke PNG 2x berlatar Putih Perak Orias (glyph <image> di-inline sebagai data URI). */
-export async function downloadSvgAsPng(svg: SVGSVGElement, filename: string) {
+export interface RasterizedSvg {
+  image: HTMLImageElement;
+  baseWidth: number;
+  baseHeight: number;
+  drawWidth: number;
+  drawHeight: number;
+}
+
+/**
+ * Mengonversi elemen <svg> (termasuk <image> eksternal yang di-inline sebagai data URI)
+ * menjadi HTMLImageElement siap gambar di Canvas 2D.
+ */
+export async function rasterizeSvgToImage(
+  svg: SVGSVGElement,
+  scale = 2
+): Promise<RasterizedSvg> {
   const vb = svg.viewBox.baseVal;
   const rect = svg.getBoundingClientRect();
-  const baseW = vb && vb.width > 0 ? vb.width : rect.width || 600;
-  const baseH = vb && vb.height > 0 ? vb.height : rect.height || 600;
-  const scale = 2;
-  const padding = 24 * scale;
-  const drawW = Math.round(baseW * scale);
-  const drawH = Math.round(baseH * scale);
-  const w = drawW + padding * 2;
-  const h = drawH + padding * 2;
+  const baseWidth = vb && vb.width > 0 ? vb.width : rect.width || 600;
+  const baseHeight = vb && vb.height > 0 ? vb.height : rect.height || 600;
+  const drawWidth = Math.round(baseWidth * scale);
+  const drawHeight = Math.round(baseHeight * scale);
 
   const clone = svg.cloneNode(true) as SVGSVGElement;
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
-  clone.setAttribute('width', String(drawW));
-  clone.setAttribute('height', String(drawH));
+  clone.setAttribute('width', String(drawWidth));
+  clone.setAttribute('height', String(drawHeight));
   if (!clone.getAttribute('viewBox')) {
-    clone.setAttribute('viewBox', `0 0 ${baseW} ${baseH}`);
+    clone.setAttribute('viewBox', `0 0 ${baseWidth} ${baseHeight}`);
   }
 
   await Promise.all(
@@ -78,18 +88,54 @@ export async function downloadSvgAsPng(svg: SVGSVGElement, filename: string) {
       image.onerror = reject;
       image.src = url;
     });
-    const canvas = document.createElement('canvas');
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext('2d')!;
-    ctx.fillStyle = '#F4F5F8';
-    ctx.fillRect(0, 0, w, h);
-    ctx.drawImage(image, padding, padding, drawW, drawH);
-    const a = document.createElement('a');
-    a.href = canvas.toDataURL('image/png');
-    a.download = filename;
-    a.click();
+    return { image, baseWidth, baseHeight, drawWidth, drawHeight };
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+/** Mengunduh HTMLCanvasElement sebagai file PNG dengan fallback data URL. */
+export async function downloadCanvasAsPng(
+  canvas: HTMLCanvasElement,
+  filename: string
+): Promise<void> {
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob((b) => resolve(b), 'image/png')
+  );
+
+  if (blob) {
+    const url = URL.createObjectURL(blob);
+    try {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+    } finally {
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    return;
+  }
+
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = filename;
+  a.click();
+}
+
+/** Ekspor elemen <svg> chart ke PNG 2x berlatar Putih Perak Orias (glyph <image> di-inline sebagai data URI). */
+export async function downloadSvgAsPng(svg: SVGSVGElement, filename: string) {
+  const scale = 2;
+  const padding = 24 * scale;
+  const { image, drawWidth, drawHeight } = await rasterizeSvgToImage(svg, scale);
+  const w = drawWidth + padding * 2;
+  const h = drawHeight + padding * 2;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#F4F5F8';
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(image, padding, padding, drawWidth, drawHeight);
+  await downloadCanvasAsPng(canvas, filename);
 }

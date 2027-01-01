@@ -2,7 +2,7 @@ import React from 'react';
 import {
   OriasAstrologyIcon,
   OriasBaziArtwork,
-  OriasMetaphysicsLibraryCard,
+  OriasLibraryCard,
   OriasNumerologyArtwork,
   OriasSvgIcon,
   OriasTzolkinCastleArtwork,
@@ -250,7 +250,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
   const tags = [article.level, ...article.tags.filter((t) => t !== article.level)].slice(0, 3);
 
   return (
-    <OriasMetaphysicsLibraryCard
+    <OriasLibraryCard
       category={formatTopicLine(article)}
       readingTime={article.readTime}
       title={formatCardTitle(article)}
